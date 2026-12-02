@@ -1049,7 +1049,7 @@
     display: none;
   }
 
-  @media (min-width: 1380px) {
+  @media (min-width: 1720px) {
     .tb-sub { display: inline; }
   }
 
@@ -1059,10 +1059,13 @@
     gap: 4px;
     overflow-x: auto;
     scrollbar-width: none;
+    flex: 1;
+    justify-content: center;
   }
   .tb-nav::-webkit-scrollbar { display: none; }
 
   .tb-nav a {
+    flex-shrink: 0;
     color: #cbd5e1;
     text-decoration: none;
     font-size: 10.5px;
