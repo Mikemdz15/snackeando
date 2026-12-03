@@ -929,37 +929,266 @@
     color: #0f172a;
   }
 
-  /* ==================== INTERACTIVE LANDING PAGE SHELL (SCREEN ONLY) ==================== */
+  /* ==================== SEAMLESS WHITE CORPORATE LANDING PAGE (SCREEN MODE) ==================== */
   @media screen {
     html, body {
       width: 100% !important;
       min-height: 100vh;
-      background: radial-gradient(circle at top, #172554 0%, #0b1220 55%, #060a13 100%) !important;
-      padding-top: 66px;
-      padding-bottom: 48px;
-      overflow-x: auto;
+      background: #ffffff !important;
+      color: #0f172a;
+      font-size: 9.5pt !important;
+      line-height: 1.5 !important;
+      padding-top: 64px;
+      padding-bottom: 40px;
+      overflow-x: hidden;
     }
 
     #deck-container {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 28px;
-      padding: 18px 20px 30px 20px;
+      width: 100%;
+      display: block;
+      background: #ffffff;
     }
 
+    /* Reset fixed paper dimensions -> Fluid Corporate Web Sections */
     .page {
-      box-shadow: 0 22px 50px rgba(0, 0, 0, 0.52), 0 0 0 1px rgba(255, 255, 255, 0.08);
+      width: 100% !important;
+      max-width: 1360px !important;
+      height: auto !important;
+      min-height: 0 !important;
+      overflow: visible !important;
+      margin: 0 auto !important;
+      padding: 44px 36px 48px 36px !important;
+      background: #ffffff !important;
+      box-shadow: none !important;
+      border-radius: 0 !important;
+      border-bottom: 1px solid #e2e8f0;
+      scroll-margin-top: 72px;
+    }
+
+    /* Full-bleed Corporate Hero Cover */
+    .page.cover-page {
+      max-width: 100% !important;
+      padding: 0 !important;
+      border-bottom: 1px solid #cbd5e1;
+    }
+
+    .cover-top, .cover-bot {
+      height: auto !important;
+      padding: 20px max(36px, calc((100vw - 1360px) / 2 + 36px)) !important;
+    }
+
+    .cover-band {
+      height: auto !important;
+      min-height: 360px;
+      padding: 48px max(36px, calc((100vw - 1360px) / 2 + 36px)) !important;
+    }
+
+    /* Hide PDF paper running footers & page-9 split container on screen */
+    .run-ftr {
+      display: none !important;
+    }
+
+    #page-9.screen-merged {
+      display: none !important;
+    }
+
+    .run-hdr {
+      margin-bottom: 20px !important;
+    }
+
+    .run-badge {
+      font-size: 8.5pt !important;
+      padding: 4px 11px !important;
+      border-radius: 4px !important;
+    }
+
+    .run-meta {
+      font-size: 8.5pt !important;
+    }
+
+    /* Comfortable Web Typography */
+    .sec-h1 {
+      font-size: 21pt !important;
+      margin-bottom: 4px !important;
+    }
+
+    .sec-lead {
+      font-size: 10.5pt !important;
+      margin-bottom: 14px !important;
+    }
+
+    .prose {
+      font-size: 9.8pt !important;
+      line-height: 1.58 !important;
+      margin-bottom: 12px !important;
+    }
+
+    .ed-card {
+      padding: 12px 14px !important;
+      margin-bottom: 10px !important;
+      border-radius: 6px !important;
+    }
+
+    .ed-card-hd {
+      font-size: 9.5pt !important;
+      margin-bottom: 4px !important;
+    }
+
+    .ed-card-bd {
+      font-size: 9pt !important;
+      line-height: 1.48 !important;
+    }
+
+    .cobalt-banner {
+      padding: 14px 18px !important;
+      border-radius: 6px !important;
+      font-size: 9pt !important;
+      line-height: 1.48 !important;
+    }
+
+    .cb-title {
+      font-size: 8.5pt !important;
+      margin-bottom: 4px !important;
+    }
+
+    .corp-kpi {
+      padding: 14px 16px !important;
+      border-radius: 6px !important;
+    }
+
+    .ck-lbl { font-size: 7.5pt !important; }
+    .ck-val { font-size: 18pt !important; margin: 4px 0 !important; }
+    .ck-sub { font-size: 8pt !important; }
+
+    .tbl-hdr-bar {
+      margin-top: 18px !important;
+      margin-bottom: 8px !important;
+    }
+
+    .tbl-hdr-bar h3 {
+      font-size: 10.5pt !important;
+    }
+
+    .tbl-tag {
+      font-size: 7.8pt !important;
+      padding: 3px 9px !important;
+    }
+
+    /* Unclamp 2-column PDF split grids on Pages 3, 4, 5, 6 so wide tables get 100% full width and NEVER clip! */
+    #page-3 > div[style*="grid-template-columns"],
+    #page-4 > div[style*="grid-template-columns"],
+    #page-5 > div[style*="grid-template-columns"],
+    #page-6 > div[style*="grid-template-columns"] {
+      display: flex !important;
+      flex-direction: column !important;
+      gap: 22px !important;
+    }
+
+    /* Remove vertical right-border divider when stacked cleanly on web */
+    #page-3 > div > div:first-child,
+    #page-4 > div > div:first-child,
+    #page-5 > div > div:first-child,
+    #page-6 > div > div:first-child {
+      border-right: none !important;
+      padding-right: 0 !important;
+      border-bottom: 1px solid #f1f5f9;
+      padding-bottom: 16px !important;
+    }
+
+    /* Arrange narrative cards horizontally in a sleek 2-column / 3-column grid on web! */
+    #page-4 > div > div:first-child > div:first-child,
+    #page-6 > div > div:first-child > div:first-child {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      align-items: stretch;
+    }
+
+    #page-4 > div > div:first-child > div:first-child > .sec-h1,
+    #page-4 > div > div:first-child > div:first-child > .sec-lead,
+    #page-4 > div > div:first-child > div:first-child > .prose,
+    #page-6 > div > div:first-child > div:first-child > .sec-h1,
+    #page-6 > div > div:first-child > div:first-child > .sec-lead,
+    #page-6 > div > div:first-child > div:first-child > .prose {
+      grid-column: 1 / -1;
+      margin-bottom: 2px !important;
+    }
+
+    #page-5 .highlights-cobalt-box {
+      display: grid !important;
+      grid-template-columns: repeat(3, 1fr) !important;
+      gap: 16px !important;
+      padding: 16px 20px !important;
+      border-radius: 8px !important;
+      margin-top: 8px !important;
+    }
+
+    /* Page 7 Forecast Grid: generous spacing */
+    #page-7 > div[style*="grid-template-columns"] {
+      display: flex !important;
+      flex-direction: column !important;
+      gap: 20px !important;
+    }
+
+    .proc-step {
+      padding: 12px 14px !important;
+      border-radius: 6px !important;
+    }
+    .proc-wk { font-size: 8pt !important; }
+    .proc-quota { font-size: 10.5pt !important; }
+    .proc-desc { font-size: 8.2pt !important; line-height: 1.42 !important; }
+    .pillar-ribbon { font-size: 8.2pt !important; padding: 7px 12px !important; }
+    .pillar-body { font-size: 8.5pt !important; padding: 10px 12px !important; line-height: 1.45 !important; }
+
+    /* Responsive Full-Width Tables — Crisp, Roomy, ZERO Clipping! */
+    .table-web-scroll {
+      width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
       border-radius: 6px;
-      scroll-margin-top: 82px;
-      transition: transform 0.18s ease;
+      border: 1px solid #e2e8f0;
+    }
+
+    table.data-table,
+    table.data-table.compact-q,
+    table.data-table.ultra-compact,
+    table.data-table.anexo-land {
+      width: 100% !important;
+      border-collapse: collapse;
+    }
+
+    table.data-table th,
+    table.data-table.compact-q th,
+    table.data-table.ultra-compact th,
+    table.data-table.anexo-land th {
+      font-size: 7.6pt !important;
+      padding: 8px 8px !important;
+      white-space: nowrap !important;
+    }
+
+    table.data-table td,
+    table.data-table.compact-q td,
+    table.data-table.ultra-compact td,
+    table.data-table.anexo-land td {
+      font-size: 8.4pt !important;
+      padding: 7px 8px !important;
+      white-space: nowrap !important;
+    }
+
+    table.data-table td.mono {
+      font-size: 7.8pt !important;
+    }
+
+    .pill {
+      font-size: 7.2pt !important;
+      padding: 2px 7px !important;
+      border-radius: 4px !important;
     }
 
     /* Interactive Sortable Headers */
     table.data-table thead th.sortable-th {
       cursor: pointer;
       user-select: none;
-      position: relative;
       transition: background 0.15s ease, color 0.15s ease;
     }
 
@@ -970,14 +1199,14 @@
 
     table.data-table thead th.sortable-th.sorted-asc,
     table.data-table thead th.sortable-th.sorted-desc {
-      background: #0369a1 !important;
+      background: #003b6f !important;
       color: #fde047 !important;
     }
 
     .sort-ind {
       display: inline-block;
-      font-size: 5.5pt;
-      margin-left: 2px;
+      font-size: 6.5pt;
+      margin-left: 3px;
       opacity: 0.55;
       vertical-align: middle;
     }
@@ -990,39 +1219,62 @@
     }
 
     table.data-table tbody tr:not(.subtotal-row):not(.grand-total-row):hover td {
-      background: #e0f2fe !important;
+      background: #f0f9ff !important;
     }
 
     tr.filtered-out {
       display: none !important;
     }
+
+    #web-cert-footer {
+      margin-top: 22px;
+      display: grid;
+      grid-template-columns: 68fr 32fr;
+      gap: 16px;
+      align-items: stretch;
+    }
+
+    @media (max-width: 960px) {
+      .page { padding: 28px 18px !important; }
+      .p2-grid,
+      #page-4 > div > div:first-child > div:first-child,
+      #page-6 > div > div:first-child > div:first-child,
+      #page-5 .highlights-cobalt-box,
+      .process-strip,
+      .pillars-3,
+      .kpi-row-4,
+      .kpi-row-3,
+      #web-cert-footer {
+        grid-template-columns: 1fr !important;
+      }
+    }
   }
 
-  /* Sticky Top Executive Toolbar */
+  /* ==================== STICKY WHITE CORPORATE NAVBAR ==================== */
   #exec-toolbar {
     position: fixed;
     top: 0;
     left: 0;
     right: 0;
-    height: 58px;
-    background: rgba(11, 18, 32, 0.94);
+    height: 60px;
+    background: rgba(255, 255, 255, 0.97);
     backdrop-filter: blur(12px);
-    border-bottom: 1px solid rgba(56, 189, 248, 0.25);
+    border-bottom: 1px solid #e2e8f0;
     z-index: 9999;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 0 18px;
+    padding: 0 24px;
     gap: 12px;
-    color: #f8fafc;
+    color: #0f172a;
     font-family: 'Inter', sans-serif;
-    box-shadow: 0 8px 28px rgba(0, 0, 0, 0.4);
+    box-shadow: 0 2px 12px rgba(15, 23, 42, 0.05);
   }
 
   .tb-brand {
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: 9px;
     flex-shrink: 0;
   }
 
@@ -1030,27 +1282,15 @@
     width: 9px;
     height: 9px;
     border-radius: 999px;
-    background: #38bdf8;
-    box-shadow: 0 0 10px #38bdf8;
+    background: #005A9C;
   }
 
   .tb-title {
-    font-size: 11.5px;
-    font-weight: 800;
-    letter-spacing: 0.3px;
-    color: #ffffff;
+    font-size: 12px;
+    font-weight: 900;
+    letter-spacing: 0.4px;
+    color: #005A9C;
     white-space: nowrap;
-  }
-
-  .tb-sub {
-    font-size: 10px;
-    color: #94a3b8;
-    font-weight: 500;
-    display: none;
-  }
-
-  @media (min-width: 1720px) {
-    .tb-sub { display: inline; }
   }
 
   .tb-nav {
@@ -1066,21 +1306,25 @@
 
   .tb-nav a {
     flex-shrink: 0;
-    color: #cbd5e1;
+    color: #475569;
     text-decoration: none;
-    font-size: 10px;
+    font-size: 11px;
     font-weight: 600;
-    padding: 4px 6px;
-    border-radius: 5px;
+    padding: 6px 9px;
+    border-radius: 6px;
     white-space: nowrap;
     transition: all 0.15s ease;
-    border: 1px solid transparent;
   }
 
-  .tb-nav a:hover, .tb-nav a.active {
-    color: #ffffff;
-    background: rgba(2, 132, 199, 0.28);
-    border-color: rgba(56, 189, 248, 0.4);
+  .tb-nav a:hover {
+    color: #005A9C;
+    background: #f1f5f9;
+  }
+
+  .tb-nav a.active {
+    color: #005A9C;
+    background: #e0f2fe;
+    font-weight: 700;
   }
 
   .tb-controls {
@@ -1091,29 +1335,30 @@
   }
 
   .tb-input, .tb-select {
-    height: 32px;
-    background: rgba(30, 41, 59, 0.9);
-    border: 1px solid rgba(148, 163, 184, 0.35);
+    height: 34px;
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
     border-radius: 6px;
-    color: #f8fafc;
-    font-size: 11px;
+    color: #0f172a;
+    font-size: 11.5px;
     font-family: inherit;
-    padding: 0 9px;
+    padding: 0 10px;
     outline: none;
   }
 
-  .tb-input { width: 155px; }
-  .tb-input::placeholder { color: #94a3b8; }
+  .tb-input { width: 165px; }
+  .tb-input::placeholder { color: #64748b; }
   .tb-input:focus, .tb-select:focus {
-    border-color: #38bdf8;
-    box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.2);
+    border-color: #005A9C;
+    background: #ffffff;
+    box-shadow: 0 0 0 2px rgba(0, 90, 156, 0.12);
   }
 
   .tb-btn {
-    height: 32px;
-    padding: 0 11px;
+    height: 34px;
+    padding: 0 12px;
     border-radius: 6px;
-    font-size: 11px;
+    font-size: 11.5px;
     font-weight: 700;
     font-family: inherit;
     cursor: pointer;
@@ -1127,52 +1372,35 @@
   }
 
   .tb-btn-ghost {
-    background: rgba(30, 41, 59, 0.85);
-    border-color: rgba(148, 163, 184, 0.3);
-    color: #e2e8f0;
+    background: #f8fafc;
+    border-color: #cbd5e1;
+    color: #334155;
   }
   .tb-btn-ghost:hover {
-    background: rgba(51, 65, 85, 0.95);
-    color: #ffffff;
+    background: #f1f5f9;
+    color: #0f172a;
   }
 
   .tb-btn-primary {
-    background: linear-gradient(135deg, #005A9C 0%, #0284c7 100%);
+    background: #005A9C;
     color: #ffffff;
-    border-color: rgba(125, 211, 252, 0.4);
-    box-shadow: 0 2px 10px rgba(2, 132, 199, 0.35);
   }
   .tb-btn-primary:hover {
-    filter: brightness(1.1);
+    background: #00447c;
   }
 
   .tb-btn-emerald {
-    background: linear-gradient(135deg, #047857 0%, #059669 100%);
+    background: #059669;
     color: #ffffff;
-    border-color: rgba(110, 231, 183, 0.35);
   }
   .tb-btn-emerald:hover {
-    filter: brightness(1.1);
+    background: #047857;
   }
 
-  /* Filter Status Pill Banner inside Anexo */
-  #anexo-filter-banner {
-    display: none;
-    background: #eff6ff;
-    border: 1px solid #93c5fd;
-    color: #1e3a8a;
-    font-size: 7.1pt;
-    font-weight: 700;
-    padding: 3px 9px;
-    border-radius: 4px;
-    margin-bottom: 4px;
-    justify-content: space-between;
-    align-items: center;
-  }
-
-  /* Print Rules — Exact 9-Page Landscape Corporate Annual Report */
+  /* ==================== PRINT MODE: EXACT 9-PAGE LANDSCAPE ANNUAL REPORT ==================== */
   @media print {
-    #exec-toolbar {
+    #exec-toolbar,
+    #web-cert-footer {
       display: none !important;
     }
     html, body {
@@ -1186,10 +1414,9 @@
       padding: 0 !important;
       margin: 0 !important;
     }
-    .page {
-      box-shadow: none !important;
-      border-radius: 0 !important;
-      margin: 0 !important;
+    .table-web-scroll {
+      border: none !important;
+      overflow: visible !important;
     }
     .sort-ind {
       display: none !important;
@@ -1203,37 +1430,34 @@
 <div id="exec-toolbar">
   <div class="tb-brand">
     <span class="tb-dot"></span>
-    <div>
-      <span class="tb-title">SNACKEANDO</span>
-      <span class="tb-sub"> · Haz clic en cualquier columna para ordenar Asc/Desc</span>
-    </div>
+    <span class="tb-title">SNACKEANDO</span>
   </div>
 
   <nav class="tb-nav" id="tb-nav">
-    <a href="#page-1" class="active">Portada</a>
+    <a href="#page-1" class="active">Inicio</a>
     <a href="#page-2">Índice</a>
     <a href="#page-3">01 Panorama</a>
-    <a href="#page-4">02 Elasticidad</a>
+    <a href="#page-4">02 Precios</a>
     <a href="#page-5">03 Semillas</a>
     <a href="#page-6">04 Modelo IA</a>
     <a href="#page-7">05 Forecast</a>
-    <a href="#page-8">06 Catálogo (39)</a>
+    <a href="#page-8">06 Catálogo</a>
   </nav>
 
   <div class="tb-controls">
-    <input type="text" id="sku-search" class="tb-input" placeholder="🔍 Filtrar SKU o producto..." oninput="applyGlobalFilters()">
-    <select id="quad-filter" class="tb-select" onchange="applyGlobalFilters()" title="Filtrar Anexo Maestro por Clasificación">
-      <option value="ALL">Todos los Bloques (39)</option>
+    <input type="text" id="sku-search" class="tb-input" style="width:138px;" placeholder="🔍 Buscar SKU..." oninput="applyGlobalFilters()">
+    <select id="quad-filter" class="tb-select" onchange="applyGlobalFilters()" title="Filtrar Catálogo Activo por Bloque">
+      <option value="ALL">Todos (39 SKUs)</option>
       <option value="Inelástico">Inelásticos (8)</option>
-      <option value="Sensible">Sensibles al Precio (5)</option>
-      <option value="Compresión">Compresión / Baja P. (4)</option>
-      <option value="Nuevo SKU">Nuevos SKUs / Semillas (11)</option>
-      <option value="Orgánico">Crecimiento Orgánico (5)</option>
-      <option value="Estable">Estables / Maduros (6)</option>
+      <option value="Sensible">Sensibles (5)</option>
+      <option value="Compresión">Compresión (4)</option>
+      <option value="Nuevo SKU">Nuevos / Semillas (11)</option>
+      <option value="Orgánico">Orgánicos (5)</option>
+      <option value="Estable">Estables (6)</option>
     </select>
     <button type="button" class="tb-btn tb-btn-ghost" onclick="resetAllTables()" title="Restablecer orden original y limpiar filtros">↺ Reset</button>
-    <button type="button" class="tb-btn tb-btn-primary" onclick="window.print()" title="Imprimir o guardar vista actual como PDF Horizontal">🖨️ Exportar Vista PDF</button>
-    <a class="tb-btn tb-btn-emerald" href="./Analisis_Ejecutivo_Margen_y_Elasticidad_Nov2026_Snackeando.pdf" download="Analisis_Ejecutivo_Margen_y_Elasticidad_Nov2026_Snackeando.pdf" title="Descargar archivo PDF oficial auditado">⬇ PDF Oficial</a>
+    <button type="button" class="tb-btn tb-btn-primary" onclick="window.print()" title="Imprimir o guardar vista actual en PDF Horizontal">🖨️ Exportar PDF</button>
+    <a class="tb-btn tb-btn-emerald" href="./Analisis_Ejecutivo_Margen_y_Elasticidad_Nov2026_Snackeando.pdf" download="Analisis_Ejecutivo_Margen_y_Elasticidad_Nov2026_Snackeando.pdf" title="Descargar PDF Oficial de 9 páginas">⬇ PDF Oficial</a>
   </div>
 </div>
 
@@ -1242,7 +1466,7 @@
 <!-- ==========================================================================================
      PÁGINA 01 — PORTADA CORPORATIVA FULL-BLEED ("ANNUAL REPORT" REFERENCE DESIGN)
      ========================================================================================== -->
-<div class="page cover-page">
+<div id="page-1" class="page cover-page">
   <div class="cover-top">
     <div class="cov-meta-blk">
       <div class="cov-icon">
@@ -1343,7 +1567,7 @@
 <!-- ==========================================================================================
      PÁGINA 02 — CONTENIDO EJECUTIVO & INTRODUCCIÓN ("HELLO & WELCOME + CONTENTS" SPREAD)
      ========================================================================================== -->
-<div class="page">
+<div id="page-2" class="page">
   
     <div class="run-hdr">
       <div class="run-badge">02</div>
@@ -1451,7 +1675,7 @@
 <!-- ==========================================================================================
      PÁGINA 03 — PANORAMA EJECUTIVO: ¿QUÉ SUCEDIÓ EN AGOSTO–NOVIEMBRE? ("OVERVIEW + SOLUTIONS")
      ========================================================================================== -->
-<div class="page">
+<div id="page-3" class="page">
   
     <div class="run-hdr">
       <div class="run-badge">03</div>
@@ -1663,7 +1887,7 @@
 <!-- ==========================================================================================
      PÁGINA 04 — RADIOGRAFÍA DE PRECIOS: INELÁSTICOS VS. SENSIBLES Y COMPRESIÓN
      ========================================================================================== -->
-<div class="page">
+<div id="page-4" class="page">
   
     <div class="run-hdr">
       <div class="run-badge">04</div>
@@ -2139,7 +2363,7 @@
 <!-- ==========================================================================================
      PÁGINA 05 — EL MOTOR ESTRUCTURAL: SEMILLAS Y CRECIMIENTO ORGÁNICO ("GLOBAL HIGHLIGHTS")
      ========================================================================================== -->
-<div class="page">
+<div id="page-5" class="page">
   
     <div class="run-hdr">
       <div class="run-badge">05</div>
@@ -2580,7 +2804,7 @@
 <!-- ==========================================================================================
      PÁGINA 06 — MODELO CLÍNICO IA ("LA CEREZA DEL PASTEL"): 9 SKUs Y NOVIEMBRE PROFORMA
      ========================================================================================== -->
-<div class="page">
+<div id="page-6" class="page">
   
     <div class="run-hdr">
       <div class="run-badge">06</div>
@@ -2918,7 +3142,7 @@
 <!-- ==========================================================================================
      PÁGINA 07 — FORECAST DICIEMBRE 2026 ($26,640.48) Y PLAN DE ACCIÓN ("THE PROCESS + FUTURE PLAN")
      ========================================================================================== -->
-<div class="page">
+<div id="page-7" class="page">
   
     <div class="run-hdr">
       <div class="run-badge">07</div>
@@ -3260,7 +3484,7 @@
 <!-- ==========================================================================================
      PÁGINA 08 — ANEXO MAESTRO EJECUTIVO (PARTE 1/2: PRODUCTOS ACTIVOS #1 AL #23)
      ========================================================================================== -->
-<div class="page">
+<div id="page-8" class="page">
   
     <div class="run-hdr">
       <div class="run-badge">08</div>
@@ -3741,7 +3965,7 @@
 <!-- ==========================================================================================
      PÁGINA 09 — ANEXO MAESTRO EJECUTIVO (PARTE 2/2: SKUs #23 AL #39, TOTALES Y CERTIFICACIÓN)
      ========================================================================================== -->
-<div class="page">
+<div id="page-9" class="page">
   
     <div class="run-hdr">
       <div class="run-badge">09</div>
@@ -4199,14 +4423,11 @@
 
 <script>
 (function() {
-  // Parse cell text into sortable number or lowercase string
   function parseSortValue(rawText) {
     const s = (rawText || '').replace(/\s+/g, ' ').trim();
     if (!s || s === '—' || s === '-' || s === 'Nuevo') {
       return { isNum: false, num: -Infinity, str: s.toLowerCase(), empty: (s === '—' || s === '-' || !s) };
     }
-    // Check if starts with or contains primary numeric metric (currency, %, units, velocity)
-    // Examples: "$22,669.76", "+$674.42", "-$408.90", "+150.9%", "15.29/d", "24–25d", "31d", "1,567"
     const m = s.match(/^([+-]?)\s*\$?\s*([0-9]{1,3}(?:,[0-9]{3})+|[0-9]+)(?:\.([0-9]+))?/);
     if (m && !/^[A-Za-z]/.test(s)) {
       const sign = m[1] === '-' ? -1 : 1;
@@ -4223,7 +4444,6 @@
   function compareCells(aText, bText, dir) {
     const a = parseSortValue(aText);
     const b = parseSortValue(bText);
-    // Always push empty "—" cells to bottom regardless of asc/desc
     if (a.empty && !b.empty) return 1;
     if (!a.empty && b.empty) return -1;
     if (a.empty && b.empty) return 0;
@@ -4232,7 +4452,6 @@
       return dir === 'asc' ? (a.num - b.num) : (b.num - a.num);
     }
     if (a.isNum !== b.isNum) {
-      // e.g. "Nuevo" vs percentage
       return a.isNum ? -1 : 1;
     }
     return dir === 'asc'
@@ -4240,13 +4459,13 @@
       : b.str.localeCompare(a.str, 'es', { numeric: true });
   }
 
-  // Store original state for full reset
   const standardTables = [];
-  let anexoMasterRows = []; // Unified 39 SKU <tr> clones
-  let anexoFooterRows = []; // SUBTOTAL, ROTACIÓN, TOTAL <tr> clones
+  let anexoMasterRows = [];
+  let anexoFooterRows = [];
   let anexoTableP8 = null;
   let anexoTableP9 = null;
   let anexoSortState = { col: null, dir: null };
+  let isPrintMode = false;
 
   function isFooterRow(tr) {
     return tr.classList.contains('subtotal-row') || tr.classList.contains('grand-total-row');
@@ -4281,12 +4500,22 @@
     });
   }
 
-  // Initialize all tables
+  function wrapTablesForWebScroll() {
+    document.querySelectorAll('table.data-table').forEach(tbl => {
+      if (tbl.parentElement && tbl.parentElement.classList.contains('table-web-scroll')) return;
+      const wrapper = document.createElement('div');
+      wrapper.className = 'table-web-scroll';
+      tbl.parentNode.insertBefore(wrapper, tbl);
+      wrapper.appendChild(tbl);
+    });
+  }
+
   function initTables() {
-    // Assign IDs to pages for smooth navbar jumping
     document.querySelectorAll('.page').forEach((p, idx) => {
       p.id = 'page-' + (idx + 1);
     });
+
+    wrapTablesForWebScroll();
 
     const anexoTables = Array.from(document.querySelectorAll('table.anexo-land'));
     if (anexoTables.length === 2) {
@@ -4305,10 +4534,30 @@
         }
       });
 
+      // Clone the Certification Banner from Page 9 into Page 8 for seamless unified web view!
+      const p9El = document.getElementById('page-9');
+      const p8El = document.getElementById('page-8');
+      if (p9El && p8El) {
+        p9El.classList.add('screen-merged');
+        // Update Page 8 subtitle for web view (preserving max-width so print pill never wraps)
+        const subDiv = p8El.querySelector('div[style*="font-size:7.4pt"]');
+        if (subDiv) {
+          subDiv.dataset.origHtml = subDiv.innerHTML;
+          subDiv.innerHTML = 'Tabla interactiva unificada con los <strong>39 SKUs Activos vigentes</strong> más cierre contable conciliado (clic en cualquier columna para ordenar Asc/Desc).';
+        }
+        const certBlocks = p9El.querySelectorAll(':scope > div');
+        if (certBlocks.length >= 3) {
+          const certClone = certBlocks[certBlocks.length - 1].cloneNode(true);
+          certClone.id = 'web-cert-footer';
+          certClone.removeAttribute('style');
+          p8El.appendChild(certClone);
+        }
+      }
+
       const handleAnexoSort = (colIdx) => {
         let nextDir = 'desc';
         if (colIdx === 1 || colIdx === 2 || colIdx === 3) {
-          nextDir = 'asc'; // Default A-Z for SKU, Name, Classification
+          nextDir = 'asc';
         }
         if (anexoSortState.col === colIdx) {
           nextDir = anexoSortState.dir === 'desc' ? 'asc' : 'desc';
@@ -4321,12 +4570,10 @@
       decorateHeaders(anexoTableP9, handleAnexoSort);
     }
 
-    // Standard tables (Pages 3, 4, 5, 6, 7)
     document.querySelectorAll('table.data-table:not(.anexo-land)').forEach((tbl) => {
       const tbody = tbl.querySelector('tbody');
       if (!tbody) return;
       const allRows = Array.from(tbody.querySelectorAll('tr'));
-      // Check if table has intermediate subtotals (like Tabla 4 Clinical with SUB 1 and SUB 2)
       const hasMidSubtotals = allRows.slice(0, -1).some(r => isFooterRow(r));
       const origSnapshot = allRows.map(r => r.cloneNode(true));
       const state = { tbl, origSnapshot, col: null, dir: null, hasMidSubtotals };
@@ -4342,6 +4589,9 @@
         sortStandardTable(state);
       });
     });
+
+    // Render unified 39-SKU table on screen immediately
+    renderAnexoUnified();
   }
 
   function sortStandardTable(state) {
@@ -4360,7 +4610,6 @@
       dataRows.forEach(r => tbody.appendChild(r));
       footRows.forEach(r => tbody.appendChild(r));
     } else {
-      // Segmented sort (e.g. Tabla 4: sorts Elastic block above SUB 1, and Compression block above SUB 2!)
       const segments = [];
       let bucket = [];
       rows.forEach(r => {
@@ -4395,7 +4644,6 @@
 
     let working = anexoMasterRows.map(r => r.cloneNode(true));
 
-    // Filter
     working = working.filter(tr => {
       const skuTxt = (tr.children[1]?.innerText || '').toLowerCase();
       const nameTxt = (tr.children[2]?.innerText || '').toLowerCase();
@@ -4405,7 +4653,6 @@
       return matchQ && matchQuad;
     });
 
-    // Sort
     if (anexoSortState.col !== null && anexoSortState.dir) {
       working.sort((ra, rb) => {
         const ca = ra.children[anexoSortState.col]?.innerText || '';
@@ -4414,7 +4661,6 @@
       });
     }
 
-    // Re-number rank column (#1..#N)
     working.forEach((tr, i) => {
       if (tr.children[0]) tr.children[0].textContent = String(i + 1);
     });
@@ -4424,17 +4670,10 @@
     p8Body.innerHTML = '';
     p9Body.innerHTML = '';
 
-    const chunk1 = working.slice(0, 22);
-    const chunk2 = working.slice(22);
-
-    chunk1.forEach(r => p8Body.appendChild(r));
-    chunk2.forEach(r => p9Body.appendChild(r));
-
     const isFiltered = (q !== '' || quad !== 'ALL');
-    if (!isFiltered) {
-      anexoFooterRows.forEach(r => p9Body.appendChild(r.cloneNode(true)));
-    } else {
-      // Compute dynamic subtotal for filtered selection!
+
+    // Build footer row(s)
+    const buildFilteredRow = () => {
       let sumOctU = 0, sumNovU = 0, sumNovRev = 0, sumOctProf = 0, sumNovProf = 0;
       const cleanMoney = (s) => parseFloat((s || '0').replace(/[^0-9.-]/g, '')) || 0;
       working.forEach(tr => {
@@ -4469,17 +4708,52 @@
         <td class="r ${dProf >= 0 ? 'pos' : 'neg'}"><strong>${fmtM(dProf, true)}</strong></td>
         <td class="r"><strong>${mgn.toFixed(2)}%</strong></td>
       `;
-      (chunk2.length > 0 ? p9Body : p8Body).appendChild(dynRow);
+      return dynRow;
+    };
+
+    if (!isPrintMode) {
+      // SCREEN MODE: All 39 rows + Totals inside ONE unified table on Page 8!
+      working.forEach(r => p8Body.appendChild(r));
+      if (!isFiltered) {
+        anexoFooterRows.forEach(r => p8Body.appendChild(r.cloneNode(true)));
+      } else {
+        p8Body.appendChild(buildFilteredRow());
+      }
+    } else {
+      // PRINT MODE: Exact 2-page split (#1..#22 on Page 8, #23..#39 + Totals on Page 9)
+      const chunk1 = working.slice(0, 22);
+      const chunk2 = working.slice(22);
+      chunk1.forEach(r => p8Body.appendChild(r));
+      chunk2.forEach(r => p9Body.appendChild(r));
+      if (!isFiltered) {
+        anexoFooterRows.forEach(r => p9Body.appendChild(r.cloneNode(true)));
+      } else {
+        (chunk2.length > 0 ? p9Body : p8Body).appendChild(buildFilteredRow());
+      }
     }
 
     updateHeaderIndicators([anexoTableP8, anexoTableP9], anexoSortState.col, anexoSortState.dir);
   }
 
+  window.addEventListener('beforeprint', () => {
+    isPrintMode = true;
+    document.getElementById('page-9')?.classList.remove('screen-merged');
+    const subDiv = document.querySelector('#page-8 div[style*="font-size:7.4pt"]');
+    if (subDiv && subDiv.dataset.origHtml) subDiv.innerHTML = subDiv.dataset.origHtml;
+    renderAnexoUnified();
+  });
+
+  window.addEventListener('afterprint', () => {
+    isPrintMode = false;
+    document.getElementById('page-9')?.classList.add('screen-merged');
+    const subDiv = document.querySelector('#page-8 div[style*="font-size:7.4pt"]');
+    if (subDiv) subDiv.innerHTML = 'Tabla interactiva unificada con los <strong>39 SKUs Activos vigentes</strong> más cierre contable conciliado (clic en cualquier columna para ordenar Asc/Desc).';
+    renderAnexoUnified();
+  });
+
   window.applyGlobalFilters = function() {
     const q = (document.getElementById('sku-search')?.value || '').trim().toLowerCase();
-    // Filter product rows on Pages 4, 5, 6 when searching by SKU/product text
     standardTables.forEach(st => {
-      // Only filter SKU tables (skip Monthly summary & Scenario summary tables)
       const firstHeader = (st.tbl.querySelector('thead th')?.innerText || '').toUpperCase();
       if (!firstHeader.includes('SKU')) return;
       st.tbl.querySelectorAll('tbody tr').forEach(tr => {
@@ -4489,7 +4763,6 @@
       });
     });
     renderAnexoUnified();
-    // Auto-scroll to Page 8 if user selects a Quadrant filter
     if (document.activeElement && document.activeElement.id === 'quad-filter' && document.activeElement.value !== 'ALL') {
       document.getElementById('page-8')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
@@ -4514,15 +4787,13 @@
     renderAnexoUnified();
   };
 
-  // Highlight active section pill on scroll
   window.addEventListener('scroll', () => {
-    const pages = document.querySelectorAll('.page');
+    const pages = document.querySelectorAll('.page:not(.screen-merged)');
     let currentId = 'page-1';
     pages.forEach(p => {
       const rect = p.getBoundingClientRect();
-      if (rect.top <= 160) currentId = p.id;
+      if (rect.top <= 140) currentId = p.id;
     });
-    if (currentId === 'page-9') currentId = 'page-8';
     document.querySelectorAll('#tb-nav a').forEach(a => {
       a.classList.toggle('active', a.getAttribute('href') === '#' + currentId);
     });
