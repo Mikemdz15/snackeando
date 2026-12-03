@@ -931,14 +931,21 @@
 
   /* ==================== SEAMLESS WHITE CORPORATE LANDING PAGE (SCREEN MODE) ==================== */
   @media screen {
-    html, body {
+    html {
+      width: 100% !important;
+      background: #ffffff !important;
+      padding: 0 !important;
+      overflow-x: hidden;
+    }
+
+    body {
       width: 100% !important;
       min-height: 100vh;
       background: #ffffff !important;
       color: #0f172a;
       font-size: 9.5pt !important;
       line-height: 1.5 !important;
-      padding-top: 64px;
+      padding-top: 86px !important;
       padding-bottom: 40px;
       overflow-x: hidden;
     }
@@ -1256,16 +1263,16 @@
     top: 0;
     left: 0;
     right: 0;
-    height: 60px;
-    background: rgba(255, 255, 255, 0.97);
+    height: 86px;
+    background: rgba(255, 255, 255, 0.98);
     backdrop-filter: blur(12px);
     border-bottom: 1px solid #e2e8f0;
     z-index: 9999;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 0 24px;
-    gap: 12px;
+    padding: 0 32px;
+    gap: 16px;
     color: #0f172a;
     font-family: 'Inter', sans-serif;
     box-shadow: 0 2px 12px rgba(15, 23, 42, 0.05);
@@ -1279,11 +1286,12 @@
   }
 
   .tb-logo {
-    height: 36px;
+    height: 68px;
     width: auto;
-    border-radius: 5px;
+    border-radius: 7px;
     object-fit: contain;
     display: block;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
   }
 
   .tb-nav {
