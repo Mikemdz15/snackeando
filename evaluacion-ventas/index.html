@@ -1400,7 +1400,7 @@
             <!-- Clients Header -->
             <div class="no-print" style="display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; margin-bottom: 24px;">
                 <div>
-                    <span class="badge badge-green" style="margin-bottom: 6px;">Comercial &amp; Operaciones · INDW TRADING (Snackeando)</span>
+                    <span class="badge badge-green" style="margin-bottom: 6px;">Comercial &amp; Operaciones · SNACKEANDO</span>
                     <h1 class="serif" style="font-size: 2rem; color: #fff;">Clientes B2B y Levantamiento Maestro</h1>
                 </div>
                 <div style="display: flex; gap: 10px; flex-wrap: wrap;">
@@ -1940,7 +1940,7 @@
                     <div class="q-block-card">
                         <div class="q-block-header">
                             <div>
-                                <div class="q-step-tag"><i data-lucide="shield-check" style="width: 14px; height: 14px;"></i> Bloque 06 · Respaldo Jurídico INDW TRADING, S.A. DE C.V.</div>
+                                <div class="q-step-tag"><i data-lucide="shield-check" style="width: 14px; height: 14px;"></i> Bloque 06 · Respaldo Jurídico SNACKEANDO</div>
                                 <div class="q-block-title">6. Contrato Corporativo (12 Meses) y Expediente Legal KYC</div>
                                 <div class="q-block-desc">Protege la propiedad inalienable de la máquina e inventario (vigencia 12 meses, salida sin penalización con preaviso de 30 días).</div>
                             </div>
@@ -2396,7 +2396,7 @@
                 <div class="q-block-card">
                     <div class="q-block-header">
                         <div>
-                            <div class="q-step-tag">Sección 6 de 6 · Formalización sin Costo (INDW TRADING, S.A. DE C.V.)</div>
+                            <div class="q-step-tag">Sección 6 de 6 · Formalización sin Costo · Snackeando</div>
                             <div class="q-block-title">Contacto para Contrato Corporativo y Comentarios Finales</div>
                             <div class="q-block-desc">El convenio respalda la propiedad del equipo a Costo $0 para su empresa (vigencia 12 meses, con salida libre sin penalización avisando con 30 días).</div>
                         </div>
@@ -2443,7 +2443,7 @@
                 ¡Información Operativa Recibida!
             </h2>
             <p style="font-size: 0.95rem; color: #d1d5db; max-width: 560px; margin: 0 auto 22px; line-height: 1.65;">
-                Muchas gracias. Nuestra Dirección de Operaciones y Logística de <strong>Snackeando (INDW TRADING, S.A. de C.V.)</strong> ya recibió sus lineamientos para garantizar un servicio impecable.
+                Muchas gracias. Nuestra Dirección de Operaciones y Logística de <strong>Snackeando</strong> ya recibió sus lineamientos para garantizar un servicio impecable.
             </p>
 
             <div style="background: rgba(255,255,255,0.03); border: 1px solid rgba(197, 168, 128, 0.32); border-radius: 14px; padding: 18px 20px; text-align: left; margin-bottom: 22px;">
@@ -5576,7 +5576,7 @@ create policy "Permitir acceso publico b2b_clients" on public.snackeando_b2b_cli
                         <div style="text-align: right;">
                             <img src="../Imagenes Web/Logo_Snackeando.jpeg" alt="Snackeando" style="width: 48px; height: 48px; border-radius: 10px; object-fit: cover; border: 1px solid rgba(255,255,255,0.25); margin-bottom: 4px;" onerror="this.style.display='none'">
                             <div style="font-size: 0.72rem; font-weight: 800; letter-spacing: 1.2px; color: #fff;">SNACKEANDO</div>
-                            <div style="font-size: 0.65rem; color: #7dd3fc;">INDW TRADING, S.A. DE C.V.</div>
+                            <div style="font-size: 0.65rem; color: #7dd3fc;">OPERACIONES &amp; BIENESTAR B2B</div>
                         </div>
                         <div class="no-print" style="display: flex; flex-direction: column; gap: 6px;">
                             <button type="button" id="btn-download-client-pdf" class="btn btn-sm" onclick="downloadClientSheetPdf()" style="background: #10b981; color: #052e16; font-weight: 800;">
@@ -5694,7 +5694,7 @@ create policy "Permitir acceso publico b2b_clients" on public.snackeando_b2b_cli
 
                     <!-- BLOCK 6: LEGAL & KYC + NEXT STEPS -->
                     <div class="exec-panel" style="background: #f8fafc;">
-                        <div class="exec-section-title">6. Formalización Jurídica (INDW TRADING, S.A. DE C.V.) y Siguientes Pasos</div>
+                        <div class="exec-section-title">6. Formalización Jurídica (Snackeando) y Siguientes Pasos</div>
                         <div style="font-size: 0.83rem; color: #1e293b; margin-bottom: 12px;">
                             <strong>Instrumento:</strong> ${escapeHtml(c.contract_type)} ·
                             <strong>Estatus:</strong> ${escapeHtml(c.contract_status)} ·
@@ -5805,8 +5805,8 @@ create policy "Permitir acceso publico b2b_clients" on public.snackeando_b2b_cli
         function buildClientInviteText(companyName, contactName, linkUrl) {
             const greeting = contactName ? `Hola ${contactName}` : `Hola`;
             const compPart = companyName ? ` en *${companyName}*` : '';
-            return `${greeting}, un gusto saludarte de parte del equipo de *Snackeando* (INDW TRADING).\n\n` +
-                `Para dejar perfectamente coordinada la operación llave en mano bajo nuestro esquema *Renta Cero ($0 MXN de costo para la empresa)*${compPart} —incluyendo horarios de acceso a ruta, validación de toma eléctrica 110V, uso gratuito de la pantalla superior para sus comunicados internos y datos de convenio—, ¿nos ayudas completando esta breve ficha operativa (toma 3 minutos)?\n\n` +
+            return `${greeting}, un gusto saludarte de parte del equipo de *Snackeando*.\n\n` +
+                `Para dejar perfectamente coordinada la operación llave en mano bajo nuestro esquema *Renta Cero ($0 MXN de costo para la empresa)*${compPart} —incluyendo horarios de acceso a ruta y validación de toma eléctrica 110V—, ¿nos ayudas completando esta breve ficha operativa (toma 3 minutos)?\n\n` +
                 `🔗 *Ficha de Alta Operativa Snackeando:*\n${linkUrl}\n\n` +
                 `Quedo atento a cualquier duda. ¡Muchas gracias!`;
         }
