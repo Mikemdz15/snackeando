@@ -530,6 +530,199 @@
             color: #0f294a;
         }
 
+
+        /* ========================================================= */
+        /* CLIENTS B2B CRM & DIGITAL QUESTIONNAIRE STYLES            */
+        /* ========================================================= */
+        .module-switcher {
+            display: inline-flex;
+            background: rgba(10, 15, 28, 0.92);
+            border: 1px solid rgba(197, 168, 128, 0.32);
+            border-radius: 12px;
+            padding: 5px;
+            gap: 6px;
+            margin-bottom: 24px;
+            flex-wrap: wrap;
+        }
+        .mod-switch-btn {
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            padding: 10px 18px;
+            border-radius: 9px;
+            font-family: inherit;
+            font-size: 0.86rem;
+            font-weight: 700;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.2s ease;
+        }
+        .mod-switch-btn:hover {
+            color: #fff;
+            background: rgba(255, 255, 255, 0.04);
+        }
+        .mod-switch-btn.active {
+            background: linear-gradient(135deg, var(--accent-bronze), #a6885e);
+            color: #090d16;
+            box-shadow: 0 4px 14px rgba(197, 168, 128, 0.25);
+        }
+        .mod-count-pill {
+            padding: 1px 8px;
+            border-radius: 999px;
+            font-size: 0.72rem;
+            font-weight: 800;
+            background: rgba(255, 255, 255, 0.14);
+            color: inherit;
+        }
+        .mod-switch-btn.active .mod-count-pill {
+            background: rgba(9, 13, 22, 0.2);
+            color: #090d16;
+        }
+
+        .q-block-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 24px;
+            margin-bottom: 20px;
+            box-shadow: 0 14px 36px rgba(0, 0, 0, 0.35);
+        }
+        .q-block-card.highlight-bronze {
+            border-color: rgba(197, 168, 128, 0.42);
+            background: linear-gradient(180deg, rgba(25, 32, 52, 0.92) 0%, rgba(15, 21, 36, 0.92) 100%);
+        }
+        .q-block-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 12px;
+            flex-wrap: wrap;
+            padding-bottom: 14px;
+            margin-bottom: 18px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        }
+        .q-step-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.72rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--accent-bronze);
+            margin-bottom: 4px;
+        }
+        .q-block-title {
+            font-size: 1.18rem;
+            font-weight: 700;
+            color: #fff;
+        }
+        .q-block-desc {
+            font-size: 0.82rem;
+            color: var(--text-muted);
+            margin-top: 2px;
+        }
+
+        .chk-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+        }
+        .chk-grid-3 {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+        }
+        @media (max-width: 768px) {
+            .chk-grid, .chk-grid-3 { grid-template-columns: 1fr; }
+        }
+        .chk-tile {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            padding: 11px 13px;
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.025);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            cursor: pointer;
+            transition: all 0.18s ease;
+            font-size: 0.84rem;
+            color: #e5e7eb;
+            line-height: 1.4;
+        }
+        .chk-tile:hover {
+            border-color: rgba(197, 168, 128, 0.4);
+            background: rgba(197, 168, 128, 0.06);
+        }
+        .chk-tile input[type="checkbox"] {
+            width: 17px;
+            height: 17px;
+            margin-top: 2px;
+            accent-color: var(--accent-emerald);
+            flex-shrink: 0;
+            cursor: pointer;
+        }
+        .chk-tile.checked {
+            background: rgba(16, 185, 129, 0.1);
+            border-color: rgba(16, 185, 129, 0.42);
+        }
+
+        .progress-track {
+            width: 100%;
+            height: 7px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 999px;
+            overflow: hidden;
+        }
+        .progress-fill {
+            height: 100%;
+            border-radius: 999px;
+            background: linear-gradient(90deg, var(--accent-bronze), var(--accent-emerald));
+            transition: width 0.25s ease;
+        }
+
+        .q-sticky-bar {
+            position: sticky;
+            top: 72px;
+            z-index: 35;
+            background: rgba(11, 16, 29, 0.95);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(197, 168, 128, 0.38);
+            border-radius: 14px;
+            padding: 14px 20px;
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 14px;
+            flex-wrap: wrap;
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+        }
+
+        .script-tip-box {
+            background: rgba(59, 130, 246, 0.08);
+            border: 1px solid rgba(59, 130, 246, 0.28);
+            border-radius: 12px;
+            padding: 14px 16px;
+            margin-bottom: 16px;
+            font-size: 0.83rem;
+            color: #dbeafe;
+            line-height: 1.55;
+        }
+
+        input[type="date"] {
+            width: 100%;
+            background: rgba(5, 8, 15, 0.85);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            border-radius: 10px;
+            padding: 12px 14px;
+            color: #fff;
+            font-family: inherit;
+            font-size: 0.92rem;
+        }
+
         /* Print Styles for Clinical Dossier */
         @media print {
             * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
@@ -831,6 +1024,23 @@
             </div>
         </div>
 
+        <!-- Top-Level Admin Module Switcher -->
+        <div class="no-print" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
+            <div class="module-switcher">
+                <button type="button" id="mod-btn-talent" class="mod-switch-btn active" onclick="switchAdminModule('talent')">
+                    <i data-lucide="award" style="width: 16px; height: 16px;"></i>
+                    Evaluación de Vendedores
+                    <span id="mod-pill-talent" class="mod-count-pill">0</span>
+                </button>
+                <button type="button" id="mod-btn-clients" class="mod-switch-btn" onclick="switchAdminModule('clients')">
+                    <i data-lucide="building-2" style="width: 16px; height: 16px;"></i>
+                    Clientes B2B &amp; Cuestionario Digital
+                    <span id="mod-pill-clients" class="mod-count-pill">0</span>
+                </button>
+            </div>
+        </div>
+
+        <div id="admin-module-talent">
         <!-- Admin Header -->
         <div style="display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; margin-bottom: 24px;">
             <div>
@@ -1174,6 +1384,608 @@
                 </div>
             </div>
         </div>
+        </div><!-- /#admin-module-talent -->
+
+        <!-- ========================================================= -->
+        <!-- ADMIN MODULE 2: CLIENTS B2B & DIGITAL QUESTIONNAIRE       -->
+        <!-- ========================================================= -->
+        <div id="admin-module-clients" class="hidden">
+            <!-- Clients Header -->
+            <div class="no-print" style="display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; margin-bottom: 24px;">
+                <div>
+                    <span class="badge badge-green" style="margin-bottom: 6px;">Comercial &amp; Operaciones · INDW TRADING (Snackeando)</span>
+                    <h1 class="serif" style="font-size: 2rem; color: #fff;">Clientes B2B y Levantamiento Maestro</h1>
+                </div>
+                <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+                    <button type="button" class="btn btn-outline btn-sm" onclick="refreshClientsData(true)">
+                        <i data-lucide="refresh-cw" style="width: 14px; height: 14px;"></i>
+                        Actualizar
+                    </button>
+                    <button type="button" class="btn btn-outline btn-sm" style="border-color: rgba(197, 168, 128, 0.45); color: var(--accent-bronze);" onclick="startNewClientQuestionnaire('Lead por Contratar')">
+                        <i data-lucide="plus-circle" style="width: 14px; height: 14px;"></i>
+                        Nuevo Lead por Contratar
+                    </button>
+                    <button type="button" class="btn btn-emerald btn-sm" onclick="startNewClientQuestionnaire('Cliente Contratado')">
+                        <i data-lucide="check-square" style="width: 14px; height: 14px;"></i>
+                        Alta Cliente Contratado / Máquina Colocada
+                    </button>
+                </div>
+            </div>
+
+            <!-- Clients KPI Strip -->
+            <div class="grid-4 no-print" style="margin-bottom: 24px;">
+                <div class="card" style="padding: 18px;">
+                    <div style="font-size: 0.74rem; color: var(--text-muted); text-transform: uppercase;">Total Cuentas Registradas</div>
+                    <div id="cli-kpi-total" style="font-size: 1.8rem; font-weight: 800; color: #fff; margin-top: 4px;">0</div>
+                </div>
+                <div class="card" style="padding: 18px;">
+                    <div style="font-size: 0.74rem; color: var(--text-muted); text-transform: uppercase;">Leads por Contratar</div>
+                    <div id="cli-kpi-leads" style="font-size: 1.8rem; font-weight: 800; color: var(--accent-amber); margin-top: 4px;">0</div>
+                </div>
+                <div class="card" style="padding: 18px;">
+                    <div style="font-size: 0.74rem; color: var(--text-muted); text-transform: uppercase;">Contratados / Máquina Colocada</div>
+                    <div id="cli-kpi-contracted" style="font-size: 1.8rem; font-weight: 800; color: var(--accent-emerald); margin-top: 4px;">0</div>
+                </div>
+                <div class="card" style="padding: 18px;">
+                    <div style="font-size: 0.74rem; color: var(--text-muted); text-transform: uppercase;">Avance Promedio Cuestionario</div>
+                    <div id="cli-kpi-progress" style="font-size: 1.8rem; font-weight: 800; color: var(--accent-bronze); margin-top: 4px;">0%</div>
+                </div>
+            </div>
+
+            <!-- Clients Sub-Tabs -->
+            <div class="tabs no-print">
+                <button type="button" class="tab-btn active" id="cli-tab-btn-list" onclick="switchClientsTab('list')">
+                    <i data-lucide="list-checks" style="width: 16px; height: 16px;"></i>
+                    Cartera de Leads y Clientes
+                </button>
+                <button type="button" class="tab-btn" id="cli-tab-btn-form" onclick="switchClientsTab('form')">
+                    <i data-lucide="clipboard-edit" style="width: 16px; height: 16px;"></i>
+                    Cuestionario Digital (6 Bloques + Renta Cero)
+                </button>
+                <button type="button" class="tab-btn" id="cli-tab-btn-sheet" onclick="switchClientsTab('sheet')">
+                    <i data-lucide="file-text" style="width: 16px; height: 16px;"></i>
+                    Ficha Maestra Ejecutiva (PDF)
+                </button>
+            </div>
+
+            <!-- SUB-TAB 1: CLIENTS & LEADS DIRECTORY -->
+            <div id="cli-view-list" class="card no-print">
+                <div style="display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 12px; margin-bottom: 18px;">
+                    <div>
+                        <input type="text" id="cli-search-input" placeholder="Buscar por empresa, contacto, municipio o ID de máquina (ej. IB0011)..." oninput="renderClientsTable()">
+                    </div>
+                    <div>
+                        <select id="cli-filter-class" onchange="renderClientsTable()">
+                            <option value="ALL">Todas las Clasificaciones</option>
+                            <option value="Cliente Contratado">Clientes Contratados / Máquina Colocada</option>
+                            <option value="Lead por Contratar">Leads por Contratar</option>
+                        </select>
+                    </div>
+                    <div>
+                        <select id="cli-filter-rep" onchange="renderClientsTable()">
+                            <option value="ALL">Todos los Ejecutivos</option>
+                            <option value="Jacobo Masri">Jacobo Masri</option>
+                            <option value="Miguel Méndez">Miguel Méndez</option>
+                            <option value="Equipo Comercial">Equipo Comercial</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div style="overflow-x: auto;">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Empresa / Ubicación</th>
+                                <th>Clasificación y Etapa</th>
+                                <th>Ejecutivo Origen</th>
+                                <th>Contacto Principal</th>
+                                <th>Plantilla / Máquina</th>
+                                <th style="min-width: 145px;">Levantamiento &amp; KYC</th>
+                                <th style="text-align: right;">Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody id="cli-table-tbody">
+                            <tr><td colspan="7" style="text-align: center; color: var(--text-muted); padding: 32px;">Cargando cartera de clientes...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- SUB-TAB 2: INTERACTIVE 6-BLOCK DIGITAL QUESTIONNAIRE -->
+            <div id="cli-view-form" class="hidden no-print">
+                <div id="cli-form-empty" class="card" style="text-align: center; padding: 48px 24px;">
+                    <i data-lucide="clipboard-list" style="width: 44px; height: 44px; color: var(--accent-bronze); margin-bottom: 12px;"></i>
+                    <h3 class="serif" style="font-size: 1.5rem; color: #fff; margin-bottom: 8px;">Inicia o Selecciona un Cuestionario de Cliente</h3>
+                    <p style="font-size: 0.9rem; color: var(--text-muted); max-width: 560px; margin: 0 auto 22px;">
+                        Usa este cuestionario estandarizado durante tu llamada o visita técnica para registrar toda la información comercial, eléctrica, logística, de pantalla y legal (tanto en leads nuevos como en máquinas ya colocadas).
+                    </p>
+                    <div style="display: flex; justify-content: center; gap: 12px; flex-wrap: wrap;">
+                        <button type="button" class="btn btn-emerald" onclick="startNewClientQuestionnaire('Cliente Contratado')">
+                            <i data-lucide="check-square" style="width: 16px; height: 16px;"></i>
+                            Abrir Cuestionario · Cliente Contratado / Máquina Colocada
+                        </button>
+                        <button type="button" class="btn btn-primary" onclick="startNewClientQuestionnaire('Lead por Contratar')">
+                            <i data-lucide="plus-circle" style="width: 16px; height: 16px;"></i>
+                            Abrir Cuestionario · Nuevo Lead por Contratar
+                        </button>
+                    </div>
+                </div>
+
+                <form id="cli-questionnaire-form" class="hidden" onsubmit="saveClientQuestionnaire(event)">
+                    <!-- Sticky Control & Progress Bar -->
+                    <div class="q-sticky-bar">
+                        <div style="min-width: 220px; flex: 1;">
+                            <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+                                <strong id="qf-live-title" style="font-size: 1.05rem; color: #fff;">Nueva Cuenta B2B</strong>
+                                <span id="qf-live-badge" class="badge badge-green">Cliente Contratado</span>
+                                <span id="qf-icp-badge" class="badge badge-gray">Plantilla: 0</span>
+                            </div>
+                            <div style="display: flex; align-items: center; gap: 10px; margin-top: 6px; max-width: 380px;">
+                                <div class="progress-track">
+                                    <div id="qf-progress-fill" class="progress-fill" style="width: 0%;"></div>
+                                </div>
+                                <span id="qf-progress-text" style="font-size: 0.76rem; font-weight: 700; color: var(--accent-bronze); white-space: nowrap;">0% completado</span>
+                            </div>
+                        </div>
+                        <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                            <button type="button" class="btn btn-outline btn-sm" onclick="copyClientWhatsappSummary()">
+                                <i data-lucide="message-square" style="width: 14px; height: 14px;"></i>
+                                Copiar Minuta WA
+                            </button>
+                            <button type="button" class="btn btn-outline btn-sm" onclick="saveAndOpenClientSheet()">
+                                <i data-lucide="file-text" style="width: 14px; height: 14px;"></i>
+                                Ver Ficha / PDF
+                            </button>
+                            <button type="submit" id="btn-save-client-top" class="btn btn-emerald btn-sm">
+                                <i data-lucide="save" style="width: 14px; height: 14px;"></i>
+                                Guardar en Supabase
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- PASO 0: HANDOFF INTERNO (VENDEDOR) & ENCUADRE RENTA CERO EN LLAMADA -->
+                    <div class="q-block-card highlight-bronze">
+                        <div class="q-block-header">
+                            <div>
+                                <div class="q-step-tag"><i data-lucide="phone-call" style="width: 14px; height: 14px;"></i> Paso 0 · Alineación Previa y Encuadre de Llamada</div>
+                                <div class="q-block-title">Handoff con Ejecutivo Comercial y Guion "Renta Cero"</div>
+                                <div class="q-block-desc">Valida primero el contexto con quien consiguió la cuenta (ej. Jacobo) y marca los 4 pilares conforme los expliques al cliente.</div>
+                            </div>
+                        </div>
+
+                        <div class="grid-4" style="margin-bottom: 16px;">
+                            <div>
+                                <label class="field-label" for="qf-sales-rep">Ejecutivo que Consiguió la Cuenta</label>
+                                <select id="qf-sales-rep" onchange="recalcFormProgress()">
+                                    <option value="Jacobo Masri">Jacobo Masri</option>
+                                    <option value="Miguel Méndez">Miguel Méndez</option>
+                                    <option value="Equipo Comercial">Equipo Comercial / Vendedor</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="field-label" for="qf-machine-status">Estatus Físico Actual del Equipo</label>
+                                <select id="qf-machine-status" onchange="recalcFormProgress()">
+                                    <option value="Colocada en sitio · Por coordinar arranque">Colocada en sitio · Por coordinar arranque</option>
+                                    <option value="Energizada, surtida y vendiendo">Energizada, surtida y vendiendo</option>
+                                    <option value="Por instalar · Fecha programada">Por instalar · Fecha programada</option>
+                                    <option value="En prospección / Sin máquina aún">En prospección / Sin máquina aún</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="field-label" for="qf-commercial-scheme">Esquema Comercial Acordado</label>
+                                <select id="qf-commercial-scheme" onchange="recalcFormProgress()">
+                                    <option value="Renta Cero ($0 MXN) · Comodato Integral">Renta Cero ($0 MXN) · Comodato Integral</option>
+                                    <option value="Renta Cero sujeto a validación +150 colab.">Renta Cero sujeto a validación +150 colab.</option>
+                                    <option value="Arrendamiento Mensual Fijo">Arrendamiento Mensual Fijo</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="field-label" for="qf-machine-ids">ID Máquina(s) Asignada(s)</label>
+                                <input type="text" id="qf-machine-ids" placeholder="Ej. IB0011 (o Pendiente)" oninput="recalcFormProgress()">
+                            </div>
+                        </div>
+
+                        <div style="margin-bottom: 16px;">
+                            <label class="field-label" for="qf-handoff-notes">Acuerdos Especiales Previos del Vendedor (Contexto Handoff)</label>
+                            <input type="text" id="qf-handoff-notes" placeholder="Ej. Jacobo acordó colocarla en comedor principal; falta explicar operación, horarios de ruta y pedir documentos para contrato..." oninput="recalcFormProgress()">
+                        </div>
+
+                        <div class="script-tip-box">
+                            <strong>Guion Ejecutivo de Encuadre (1–2 min):</strong> Confirma al cliente que nuestra operación es <strong>100% Llave en Mano a Costo $0</strong> para la empresa, con precios accesibles gracias al modelo de <strong>Pantalla Digital Superior</strong> (donde ellos también pueden proyectar avisos de RH/Sindicato gratis) y soporte directo al usuario vía QR sin carga administrativa para RH.
+                        </div>
+
+                        <label class="field-label" style="margin-bottom: 8px;">Checklist de Puntos Explicados y Confirmados con el Cliente</label>
+                        <div class="chk-grid">
+                            <label class="chk-tile"><input type="checkbox" id="qf-pitch-renta" onchange="toggleTileStyle(this); recalcFormProgress();"><span><strong>1. Renta Cero ($0 MXN):</strong> Claro que la empresa no paga renta, instalación, resurtido ni mantenimiento; solo aporta ~1 m² bajo techo y toma 110V 24/7.</span></label>
+                            <label class="chk-tile"><input type="checkbox" id="qf-pitch-pantalla" onchange="toggleTileStyle(this); recalcFormProgress();"><span><strong>2. Lógica Pantalla + Precios:</strong> Explicado que el negocio es la pantalla superior DOOH, permitiendo precios accesibles al colaborador.</span></label>
+                            <label class="chk-tile"><input type="checkbox" id="qf-pitch-rh" onchange="toggleTileStyle(this); recalcFormProgress();"><span><strong>3. Comunicación Interna Gratuita:</strong> Informado su derecho a enviar videos/avisos MP4 Full HD de RH o Sindicato y bloquear competencia.</span></label>
+                            <label class="chk-tile"><input type="checkbox" id="qf-pitch-soporte" onchange="toggleTileStyle(this); recalcFormProgress();"><span><strong>4. Cero Carga para RH:</strong> Explicado monitoreo por telemetría SEED y atención directa al usuario por QR/WhatsApp (&lt;24 h hábiles).</span></label>
+                        </div>
+                    </div>
+
+                    <!-- FICHA IDENTIFICACIÓN DE LA CUENTA -->
+                    <div class="q-block-card">
+                        <div class="q-block-header">
+                            <div>
+                                <div class="q-step-tag"><i data-lucide="building" style="width: 14px; height: 14px;"></i> Identificación General</div>
+                                <div class="q-block-title">Datos Maestros de la Empresa y Estatus en Pipeline</div>
+                            </div>
+                        </div>
+
+                        <div class="grid-3" style="margin-bottom: 14px;">
+                            <div>
+                                <label class="field-label" for="qf-company-name">Nombre Comercial de la Empresa *</label>
+                                <input type="text" id="qf-company-name" placeholder="Ej. Manufacturas Industriales Lerma" required oninput="updateLiveHeader(); recalcFormProgress();">
+                            </div>
+                            <div>
+                                <label class="field-label" for="qf-legal-name">Razón Social (Para Contrato)</label>
+                                <input type="text" id="qf-legal-name" placeholder="Ej. Manufacturas Industriales S.A. de C.V." oninput="recalcFormProgress()">
+                            </div>
+                            <div>
+                                <label class="field-label" for="qf-rfc">RFC</label>
+                                <input type="text" id="qf-rfc" placeholder="Ej. MIL180520AB1" style="text-transform: uppercase;" oninput="recalcFormProgress()">
+                            </div>
+                        </div>
+
+                        <div class="grid-4" style="margin-bottom: 14px;">
+                            <div>
+                                <label class="field-label" for="qf-classification">Clasificación de Cuenta *</label>
+                                <select id="qf-classification" onchange="updateLiveHeader(); recalcFormProgress();">
+                                    <option value="Cliente Contratado">Cliente Contratado / Máquina Colocada</option>
+                                    <option value="Lead por Contratar">Lead por Contratar</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="field-label" for="qf-stage">Etapa Operativa Actual *</label>
+                                <select id="qf-stage" onchange="recalcFormProgress()">
+                                    <option value="Máquina Colocada · Onboarding">Máquina Colocada · Onboarding</option>
+                                    <option value="Operando Activo 100%">Operando Activo 100%</option>
+                                    <option value="Prospección Inicial">Prospección Inicial</option>
+                                    <option value="Levantamiento Técnico">Levantamiento Técnico</option>
+                                    <option value="Revisión Jurídica / Contrato">Revisión Jurídica / Contrato</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="field-label" for="qf-municipality">Municipio / Parque Industrial</label>
+                                <input type="text" id="qf-municipality" placeholder="Ej. Parque Ind. Lerma / Ocoyoacac" oninput="recalcFormProgress()">
+                            </div>
+                            <div>
+                                <label class="field-label" for="qf-install-date">Fecha Colocación / Compromiso</label>
+                                <input type="date" id="qf-install-date" onchange="recalcFormProgress()">
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="field-label" for="qf-address">Dirección Exacta de la Planta / Centro de Trabajo</label>
+                            <input type="text" id="qf-address" placeholder="Calle, Número, Parque Industrial / Colonia, C.P., Estado..." oninput="recalcFormProgress()">
+                        </div>
+                    </div>
+
+                    <!-- BLOQUE 1: DEMANDA, PLANTILLA Y HÁBITOS -->
+                    <div class="q-block-card">
+                        <div class="q-block-header">
+                            <div>
+                                <div class="q-step-tag"><i data-lucide="users" style="width: 14px; height: 14px;"></i> Bloque 01 · Potencial Comercial y Frecuencia de Ruta</div>
+                                <div class="q-block-title">1. Demanda, Plantilla Presencial y Hábitos de Consumo</div>
+                                <div class="q-block-desc">Valida masa crítica (+150 colaboradores para Renta Cero), turnos, días de raya y preferencias de pago/producto.</div>
+                            </div>
+                        </div>
+
+                        <div class="grid-4" style="margin-bottom: 14px;">
+                            <div>
+                                <label class="field-label" for="qf-headcount">Colaboradores Físicos en Sitio *</label>
+                                <input type="number" id="qf-headcount" min="0" placeholder="Ej. 220" oninput="updateLiveHeader(); recalcFormProgress();">
+                            </div>
+                            <div>
+                                <label class="field-label" for="qf-split-staff">Mezcla Operativos vs. Admin</label>
+                                <input type="text" id="qf-split-staff" placeholder="Ej. 80% Planta / 20% Oficinas" oninput="recalcFormProgress()">
+                            </div>
+                            <div>
+                                <label class="field-label" for="qf-shifts">Esquema de Turnos</label>
+                                <select id="qf-shifts" onchange="recalcFormProgress()">
+                                    <option value="">-- Seleccionar --</option>
+                                    <option value="1 Turno (Matutino)">1 Turno (Matutino)</option>
+                                    <option value="2 Turnos (Matutino y Vespertino)">2 Turnos (Matutino y Vespertino)</option>
+                                    <option value="3 Turnos (Operación 24 horas)">3 Turnos (Operación 24 horas)</option>
+                                    <option value="Turnos 12x12 / Continuo">Turnos 12x12 / Continuo</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="field-label" for="qf-weekend-ops">Operación Fin de Semana</label>
+                                <select id="qf-weekend-ops" onchange="recalcFormProgress()">
+                                    <option value="">-- Seleccionar --</option>
+                                    <option value="Solo Lunes a Viernes">Solo Lunes a Viernes</option>
+                                    <option value="Lunes a Sábado (medio día)">Lunes a Sábado (medio día)</option>
+                                    <option value="Lunes a Domingo (24/7)">Lunes a Domingo (24/7)</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="grid-4" style="margin-bottom: 14px;">
+                            <div>
+                                <label class="field-label" for="qf-break-hours">Horarios Pico (Comida / Descanso)</label>
+                                <input type="text" id="qf-break-hours" placeholder="Ej. 13:00-15:00 y 22:00-23:00" oninput="recalcFormProgress()">
+                            </div>
+                            <div>
+                                <label class="field-label" for="qf-payday">Calendario de Pago de Nómina</label>
+                                <select id="qf-payday" onchange="recalcFormProgress()">
+                                    <option value="">-- Seleccionar --</option>
+                                    <option value="Semanal (Viernes)">Semanal (Viernes)</option>
+                                    <option value="Semanal (Jueves / Otro)">Semanal (Jueves / Otro)</option>
+                                    <option value="Catorcenal (Viernes)">Catorcenal (Viernes)</option>
+                                    <option value="Quincenal (15 y fin de mes)">Quincenal (15 y fin de mes)</option>
+                                    <option value="Mixto (Semanal Planta + Quincenal Admin)">Mixto (Semanal Planta + Quincenal Admin)</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="field-label" for="qf-payment-pref">Método de Pago Predominante</label>
+                                <select id="qf-payment-pref" onchange="recalcFormProgress()">
+                                    <option value="">-- Seleccionar --</option>
+                                    <option value="Mixto (Efectivo y Tarjeta Contactless)">Mixto (Efectivo y Tarjeta Contactless)</option>
+                                    <option value="Mayoría Tarjeta / Contactless">Mayoría Tarjeta / Contactless</option>
+                                    <option value="Mayoría Efectivo / Monedas">Mayoría Efectivo / Monedas</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="field-label" for="qf-oxxo-dist">Tienda / OXXO Más Cercano</label>
+                                <input type="text" id="qf-oxxo-dist" placeholder="Ej. A 12 min caminando / No hay" oninput="recalcFormProgress()">
+                            </div>
+                        </div>
+
+                        <div class="grid-3" style="margin-bottom: 14px;">
+                            <div>
+                                <label class="field-label" for="qf-current-options">Alternativas Actuales Dentro del Sitio</label>
+                                <input type="text" id="qf-current-options" placeholder="Ej. Comedor subsidiado solo a mediodía, sin tienda" oninput="recalcFormProgress()">
+                            </div>
+                            <div>
+                                <label class="field-label" for="qf-union">¿Existe Sindicato en Planta?</label>
+                                <select id="qf-union" onchange="recalcFormProgress()">
+                                    <option value="No / Sin participación sindical">No / Sin participación sindical</option>
+                                    <option value="Sí · Comunicar beneficio en conjunto">Sí · Comunicar beneficio en conjunto</option>
+                                    <option value="Sí · Requiere autorización del comité">Sí · Requiere autorización del comité</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="field-label" for="qf-product-prefs">Preferencias o Restricciones de Producto</label>
+                                <input type="text" id="qf-product-prefs" placeholder="Ej. Prohibido vidrio; piden Maruchan, semillas y Coca 600ml" oninput="recalcFormProgress()">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- BLOQUE 2: SITIO FÍSICO, ELECTRICIDAD Y SEÑAL -->
+                    <div class="q-block-card">
+                        <div class="q-block-header">
+                            <div>
+                                <div class="q-step-tag"><i data-lucide="zap" style="width: 14px; height: 14px;"></i> Bloque 02 · Factibilidad Técnica AMS LTC39</div>
+                                <div class="q-block-title">2. Sitio Físico, Energía 24/7 y Cobertura Celular</div>
+                                <div class="q-block-desc">Dimensiones equipo: 99 cm ancho × 91 cm fondo × 183 cm alto (+ pantalla), 314 kg vacía (~450 kg cargada), 110V AC 5A.</div>
+                            </div>
+                        </div>
+
+                        <div class="grid-3" style="margin-bottom: 14px;">
+                            <div>
+                                <label class="field-label" for="qf-spot-area">Área Exacta Asignada a la Máquina</label>
+                                <input type="text" id="qf-spot-area" placeholder="Ej. Comedor Planta Baja junto a microondas" oninput="recalcFormProgress()">
+                            </div>
+                            <div>
+                                <label class="field-label" for="qf-maneuver">Maniobra de Ingreso Físico</label>
+                                <select id="qf-maneuver" onchange="recalcFormProgress()">
+                                    <option value="">-- Seleccionar --</option>
+                                    <option value="Planta baja · Acceso plano y puertas >= 1.05m">Planta baja · Acceso plano y puertas &gt;= 1.05m</option>
+                                    <option value="Cuenta con rampa / montacargas industrial">Cuenta con rampa / montacargas industrial</option>
+                                    <option value="Hay escalones o puerta angosta (requiere maniobra)">Hay escalones o puerta angosta (requiere maniobra)</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="field-label" for="qf-cell-signal">Señal Celular en el Punto Exacto (Nayax / SEED)</label>
+                                <select id="qf-cell-signal" onchange="recalcFormProgress()">
+                                    <option value="">-- Seleccionar --</option>
+                                    <option value="Buena señal celular (Telcel / AT&T)">Buena señal celular (Telcel / AT&amp;T)</option>
+                                    <option value="Señal intermitente (validar antena)">Señal intermitente (validar antena)</option>
+                                    <option value="Nave sin señal · Requiere red Wi-Fi invitados">Nave sin señal · Requiere red Wi-Fi invitados</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <label class="field-label" style="margin-bottom: 8px;">Validaciones Técnicas Críticas del Punto</label>
+                        <div class="chk-grid" style="margin-bottom: 14px;">
+                            <label class="chk-tile"><input type="checkbox" id="qf-tech-roof" onchange="toggleTileStyle(this); recalcFormProgress();"><span><strong>Bajo Techo y Piso Nivelado:</strong> Protegida de lluvia, sol directo o vapor industrial; piso firme para soportar ~450 kg cargada.</span></label>
+                            <label class="chk-tile"><input type="checkbox" id="qf-tech-space" onchange="toggleTileStyle(this); recalcFormProgress();"><span><strong>Espacio y Apertura 90°:</strong> Cuenta con 1.00 × 1.00 × 2.15 m libres y frente despejado para abrir puerta a 90° y extraer charolas.</span></label>
+                            <label class="chk-tile"><input type="checkbox" id="qf-tech-110v" onchange="toggleTileStyle(this); recalcFormProgress();"><span><strong>Contacto Regulado 110V–120V AC:</strong> Toma polarizada con tierra física (5–10 A) a menos de 1.5 m sin extensiones improvisadas.</span></label>
+                            <label class="chk-tile"><input type="checkbox" id="qf-tech-247" onchange="toggleTileStyle(this); recalcFormProgress();"><span><strong>Energía Ininterrumpida 24/7:</strong> Confirmado que intendencia/vigilancia NO apaga la pastilla en noches ni fines de semana.</span></label>
+                        </div>
+
+                        <div>
+                            <label class="field-label" for="qf-tech-notes">Observaciones Técnicas / Wi-Fi / Instalación</label>
+                            <input type="text" id="qf-tech-notes" placeholder="Notas adicionales sobre el contacto eléctrico, Wi-Fi o ubicación..." oninput="recalcFormProgress()">
+                        </div>
+                    </div>
+
+                    <!-- BLOQUE 3: LOGÍSTICA DE ABASTO, ACCESO Y EHS -->
+                    <div class="q-block-card">
+                        <div class="q-block-header">
+                            <div>
+                                <div class="q-step-tag"><i data-lucide="truck" style="width: 14px; height: 14px;"></i> Bloque 03 · Ruta de Resurtido y Seguridad Industrial</div>
+                                <div class="q-block-title">3. Logística de Acceso, Caseta y Requisitos EHS (EPP)</div>
+                                <div class="q-block-desc">Evita rechazos o tiempos muertos del operador en vigilancia definiendo horarios, documentos y equipo de protección desde el inicio.</div>
+                            </div>
+                        </div>
+
+                        <div class="grid-3" style="margin-bottom: 14px;">
+                            <div>
+                                <label class="field-label" for="qf-restock-window">Días y Horarios Permitidos de Resurtido *</label>
+                                <input type="text" id="qf-restock-window" placeholder="Ej. Lunes a Viernes 08:00 a 16:30, Sáb 08:00-12:00" oninput="recalcFormProgress()">
+                            </div>
+                            <div>
+                                <label class="field-label" for="qf-cart-parking">Descarga y Uso de Diablito / Carrito</label>
+                                <input type="text" id="qf-cart-parking" placeholder="Ej. Patio proveedores a 30m · Sí permiten diablito goma" oninput="recalcFormProgress()">
+                            </div>
+                            <div>
+                                <label class="field-label" for="qf-gate-contact">Contacto en Caseta / Planta para Acceso Rápido</label>
+                                <input type="text" id="qf-gate-contact" placeholder="Nombre y Celular / Extensión quien autoriza entrada" oninput="recalcFormProgress()">
+                            </div>
+                        </div>
+
+                        <div class="grid-2">
+                            <div>
+                                <label class="field-label" style="margin-bottom: 8px;">Requisitos Documentales en Vigilancia</label>
+                                <div style="display: flex; flex-direction: column; gap: 8px;">
+                                    <label class="chk-tile"><input type="checkbox" id="qf-acc-ine" onchange="toggleTileStyle(this); recalcFormProgress();"><span>Identificación Oficial vigente (INE) en caseta</span></label>
+                                    <label class="chk-tile"><input type="checkbox" id="qf-acc-imss" onchange="toggleTileStyle(this); recalcFormProgress();"><span>Alta IMSS / Opinión SUA vigente del operador</span></label>
+                                    <label class="chk-tile"><input type="checkbox" id="qf-acc-placas" onchange="toggleTileStyle(this); recalcFormProgress();"><span>Registro previo de placas de camioneta y seguro</span></label>
+                                    <label class="chk-tile"><input type="checkbox" id="qf-acc-bitacora" onchange="toggleTileStyle(this); recalcFormProgress();"><span>Revisión / bitácora de cajas de entrada y retiro</span></label>
+                                </div>
+                            </div>
+                            <div>
+                                <label class="field-label" style="margin-bottom: 8px;">Equipo de Protección Personal (EPP) Exigido</label>
+                                <div style="display: flex; flex-direction: column; gap: 8px;">
+                                    <label class="chk-tile"><input type="checkbox" id="qf-epp-botas" onchange="toggleTileStyle(this); recalcFormProgress();"><span>Botas industriales con casquillo</span></label>
+                                    <label class="chk-tile"><input type="checkbox" id="qf-epp-chaleco" onchange="toggleTileStyle(this); recalcFormProgress();"><span>Chaleco de alta visibilidad / reflejante</span></label>
+                                    <label class="chk-tile"><input type="checkbox" id="qf-epp-casco" onchange="toggleTileStyle(this); recalcFormProgress();"><span>Casco y/o lentes de seguridad industrial</span></label>
+                                    <label class="chk-tile"><input type="checkbox" id="qf-epp-cofia" onchange="toggleTileStyle(this); recalcFormProgress();"><span>Cofia y cubrebocas (acceso a comedor / alimentos)</span></label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- BLOQUE 4: PANTALLA MULTIMEDIA SUPERIOR Y POLÍTICAS DOOH -->
+                    <div class="q-block-card">
+                        <div class="q-block-header">
+                            <div>
+                                <div class="q-step-tag"><i data-lucide="monitor-play" style="width: 14px; height: 14px;"></i> Bloque 04 · Comunicación Corporativa y Pauta DOOH</div>
+                                <div class="q-block-title">4. Pantalla Digital Superior y Restricciones de Marca</div>
+                                <div class="q-block-desc">Programación remota en &lt;48 h hábiles de videos institucionales MP4 Full HD del cliente y lineamientos de contenido.</div>
+                            </div>
+                        </div>
+
+                        <div class="grid-3">
+                            <div>
+                                <label class="field-label" for="qf-screen-contact">Responsable de Comunicación Interna / RH</label>
+                                <input type="text" id="qf-screen-contact" placeholder="Nombre y correo de quien enviará videos MP4" oninput="recalcFormProgress()">
+                            </div>
+                            <div>
+                                <label class="field-label" for="qf-screen-msg">Mensaje Institucional Inicial en Pantalla</label>
+                                <input type="text" id="qf-screen-msg" placeholder="Ej. Beneficio gestionado por [Empresa] para tu bienestar" oninput="recalcFormProgress()">
+                            </div>
+                            <div>
+                                <label class="field-label" for="qf-screen-restrictions">Competidores o Giros Bloqueados (Futura Pauta)</label>
+                                <input type="text" id="qf-screen-restrictions" placeholder="Ej. No anunciar competidores de sector automotriz / alcohol" oninput="recalcFormProgress()">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- BLOQUE 5: GOBERNANZA OPERATIVA Y CANAL DE SOPORTE -->
+                    <div class="q-block-card">
+                        <div class="q-block-header">
+                            <div>
+                                <div class="q-step-tag"><i data-lucide="headphones" style="width: 14px; height: 14px;"></i> Bloque 05 · Relación Continua y Soporte al Usuario</div>
+                                <div class="q-block-title">5. Contacto Sponsor de la Cuenta y Atención de Incidencias</div>
+                            </div>
+                        </div>
+
+                        <div class="grid-4" style="margin-bottom: 14px;">
+                            <div>
+                                <label class="field-label" for="qf-contact-name">Nombre del Contacto Principal *</label>
+                                <input type="text" id="qf-contact-name" placeholder="Ej. Lic. Mariana Torres" oninput="recalcFormProgress()">
+                            </div>
+                            <div>
+                                <label class="field-label" for="qf-contact-role">Puesto / Área</label>
+                                <input type="text" id="qf-contact-role" placeholder="Ej. Gerente de Recursos Humanos" oninput="recalcFormProgress()">
+                            </div>
+                            <div>
+                                <label class="field-label" for="qf-contact-phone">Celular / WhatsApp Directo *</label>
+                                <input type="text" id="qf-contact-phone" placeholder="Ej. 55 1234 5678" oninput="recalcFormProgress()">
+                            </div>
+                            <div>
+                                <label class="field-label" for="qf-contact-email">Correo Electrónico</label>
+                                <input type="email" id="qf-contact-email" placeholder="mtorres@empresa.com" oninput="recalcFormProgress()">
+                            </div>
+                        </div>
+
+                        <div class="grid-2">
+                            <label class="chk-tile"><input type="checkbox" id="qf-gov-qr" onchange="toggleTileStyle(this); recalcFormProgress();"><span><strong>Etiqueta QR / WhatsApp Autorizada en Máquina:</strong> El usuario final reporta cualquier atorón o reembolso directo a Snackeando (&lt;24 h hábiles) sin quitar tiempo a RH.</span></label>
+                            <div>
+                                <label class="field-label" for="qf-plant-shutdowns">Paros Técnicos, Inventarios o Vacaciones Próximas</label>
+                                <input type="text" id="qf-plant-shutdowns" placeholder="Ej. Paro navideño del 24 dic al 2 ene / Operación normal" oninput="recalcFormProgress()">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- BLOQUE 6: FORMALIZACIÓN LEGAL Y EXPEDIENTE KYC -->
+                    <div class="q-block-card">
+                        <div class="q-block-header">
+                            <div>
+                                <div class="q-step-tag"><i data-lucide="shield-check" style="width: 14px; height: 14px;"></i> Bloque 06 · Respaldo Jurídico INDW TRADING, S.A. DE C.V.</div>
+                                <div class="q-block-title">6. Contrato Corporativo (12 Meses) y Expediente Legal KYC</div>
+                                <div class="q-block-desc">Protege la propiedad inalienable de la máquina e inventario (vigencia 12 meses, salida sin penalización con preaviso de 30 días).</div>
+                            </div>
+                        </div>
+
+                        <div class="grid-3" style="margin-bottom: 14px;">
+                            <div>
+                                <label class="field-label" for="qf-contract-type">Modalidad de Instrumento Legal</label>
+                                <select id="qf-contract-type" onchange="recalcFormProgress()">
+                                    <option value="Contrato Servicio Corporativo Renta Cero (12 meses)">Contrato Servicio Corporativo Renta Cero (12 meses)</option>
+                                    <option value="Contrato de Arrendamiento Puro (12 meses)">Contrato de Arrendamiento Puro (12 meses)</option>
+                                    <option value="Carta Oferta / Piloto Temporal">Carta Oferta / Piloto Temporal</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="field-label" for="qf-contract-status">Estatus de Firma del Contrato</label>
+                                <select id="qf-contract-status" onchange="recalcFormProgress()">
+                                    <option value="Pendiente de solicitar documentos">Pendiente de solicitar documentos</option>
+                                    <option value="Documentos recibidos · Redactando">Documentos recibidos · Redactando</option>
+                                    <option value="En revisión por Jurídico del Cliente">En revisión por Jurídico del Cliente</option>
+                                    <option value="Contrato Firmado y Resguardado">Contrato Firmado y Resguardado</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="field-label" for="qf-legal-contact">Contacto de Jurídico / Compras (Revisión)</label>
+                                <input type="text" id="qf-legal-contact" placeholder="Nombre y correo para envío de borrador legal" oninput="recalcFormProgress()">
+                            </div>
+                        </div>
+
+                        <label class="field-label" style="margin-bottom: 8px;">Checklist de los 4 Documentos Legales del Cliente (KYC)</label>
+                        <div class="chk-grid" style="margin-bottom: 16px;">
+                            <label class="chk-tile"><input type="checkbox" id="qf-kyc-csf" onchange="toggleTileStyle(this); recalcFormProgress();"><span><strong>1. Constancia de Situación Fiscal (CSF):</strong> Actualizada del ejercicio vigente.</span></label>
+                            <label class="chk-tile"><input type="checkbox" id="qf-kyc-acta" onchange="toggleTileStyle(this); recalcFormProgress();"><span><strong>2. Acta Constitutiva y Poder Notarial:</strong> Que acredite facultades del Representante Legal.</span></label>
+                            <label class="chk-tile"><input type="checkbox" id="qf-kyc-ine" onchange="toggleTileStyle(this); recalcFormProgress();"><span><strong>3. Identificación Oficial (INE / Pasaporte):</strong> Vigente del Representante Legal.</span></label>
+                            <label class="chk-tile"><input type="checkbox" id="qf-kyc-domicilio" onchange="toggleTileStyle(this); recalcFormProgress();"><span><strong>4. Comprobante de Domicilio:</strong> Del centro de trabajo donde está/estará la máquina.</span></label>
+                        </div>
+
+                        <div>
+                            <label class="field-label" for="qf-next-steps">Bitácora de Acuerdos, Pendientes y Próximo Seguimiento</label>
+                            <textarea id="qf-next-steps" style="min-height: 92px;" placeholder="Registra acuerdos de la llamada, fecha de envío de documentos, fecha de primer surtido o pendientes para Jacobo / Logística..." oninput="recalcFormProgress()"></textarea>
+                        </div>
+
+                        <div style="display: flex; justify-content: flex-end; gap: 12px; margin-top: 20px; padding-top: 16px; border-top: 1px solid rgba(255,255,255,0.08); flex-wrap: wrap;">
+                            <button type="button" class="btn btn-outline" onclick="switchClientsTab('list')">Volver a la Cartera</button>
+                            <button type="button" class="btn btn-primary" onclick="saveAndOpenClientSheet()">
+                                <i data-lucide="file-check" style="width: 16px; height: 16px;"></i>
+                                Guardar y Ver Ficha Ejecutiva PDF
+                            </button>
+                            <button type="submit" id="btn-save-client-bottom" class="btn btn-emerald">
+                                <i data-lucide="save" style="width: 16px; height: 16px;"></i>
+                                Guardar Cuestionario en Supabase
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+
+            <!-- SUB-TAB 3: EXECUTIVE WHITE CORPORATE CLIENT SHEET (PDF READY) -->
+            <div id="cli-view-sheet" class="hidden">
+                <div id="cli-sheet-empty" class="card no-print" style="text-align: center; padding: 48px;">
+                    <i data-lucide="file-spreadsheet" style="width: 42px; height: 42px; color: var(--accent-bronze); margin-bottom: 12px;"></i>
+                    <h3 class="serif" style="color: #fff; margin-bottom: 6px;">Selecciona un cliente para visualizar su Ficha Maestra Ejecutiva</h3>
+                    <p style="font-size: 0.88rem; color: var(--text-muted);">Abre cualquier registro desde la pestaña <strong>Cartera de Leads y Clientes</strong>.</p>
+                </div>
+
+                <div id="client-sheet-content" class="hidden exec-sheet">
+                    <!-- Rendered dynamically by renderClientExecutiveSheet() -->
+                </div>
+            </div>
+        </div><!-- /#admin-module-clients -->
     </section>
 
     <!-- ========================================================= -->
@@ -1541,7 +2353,32 @@ create policy "Permitir insert publica eval_submissions" on public.snackeando_ev
 drop policy if exists "Permitir update publica eval_submissions" on public.snackeando_eval_submissions;
 create policy "Permitir update publica eval_submissions" on public.snackeando_eval_submissions for update using (true) with check (true);
 drop policy if exists "Permitir delete publica eval_submissions" on public.snackeando_eval_submissions;
-create policy "Permitir delete publica eval_submissions" on public.snackeando_eval_submissions for delete using (true);`;
+create policy "Permitir delete publica eval_submissions" on public.snackeando_eval_submissions for delete using (true);
+
+create table if not exists public.snackeando_b2b_clients (
+    id uuid default gen_random_uuid() primary key,
+    created_at timestamp with time zone default timezone('utc'::text, now()) not null,
+    updated_at timestamp with time zone default timezone('utc'::text, now()) not null,
+    company_name text not null,
+    legal_name text default '',
+    rfc text default '',
+    classification text default 'Lead por Contratar' not null,
+    stage text default 'Prospección Inicial' not null,
+    sales_rep text default 'Jacobo Masri' not null,
+    contact_name text default '',
+    contact_role text default '',
+    contact_phone text default '',
+    contact_email text default '',
+    municipality text default '',
+    address text default '',
+    machine_ids text default '',
+    headcount integer default 0,
+    completion_pct integer default 0,
+    questionnaire jsonb not null default '{}'::jsonb
+);
+alter table public.snackeando_b2b_clients disable row level security;
+drop policy if exists "Permitir acceso publico b2b_clients" on public.snackeando_b2b_clients;
+create policy "Permitir acceso publico b2b_clients" on public.snackeando_b2b_clients for all using (true) with check (true);`;
 
         // ============================================================
         // 2. INITIALIZATION
@@ -2296,9 +3133,10 @@ create policy "Permitir delete publica eval_submissions" on public.snackeando_ev
         // ============================================================
         async function loadAdminPanel() {
             document.getElementById('sql-warning-banner').classList.toggle('hidden', evalTablesReady);
-            if (!evalTablesReady) return;
-
-            await refreshAdminData();
+            if (evalTablesReady) {
+                await refreshAdminData();
+            }
+            await refreshClientsData(false);
         }
 
         async function refreshAdminData() {
@@ -2315,7 +3153,9 @@ create policy "Permitir delete publica eval_submissions" on public.snackeando_ev
                     .select('*')
                     .order('created_at', { ascending: false });
                 if (sErr) throw sErr;
-                allSubmissions = subs || [];
+                allSubmissions = (subs || []).filter(s => !String(s.candidate_username || '').startsWith('__b2b_client__:'));
+                const tPill = document.getElementById('mod-pill-talent');
+                if (tPill) tPill.innerText = allCandidates.length;
 
                 renderAdminKPIs();
                 renderAdminCandidatesTable();
@@ -3405,6 +4245,1049 @@ create policy "Permitir delete publica eval_submissions" on public.snackeando_ev
                 noPrints.forEach(n => { n.style.display = n.dataset.prevDisplay || ''; });
                 btn.disabled = false;
                 btn.innerHTML = origBtnHtml;
+                if (window.lucide) lucide.createIcons();
+            }
+        }
+
+
+        // ============================================================
+        // 10. CLIENTS B2B CRM & DIGITAL QUESTIONNAIRE ENGINE
+        // ============================================================
+        const CLI_LOCAL_KEY = 'snk_b2b_clients_cache_v1';
+        const CLI_SUB_PREFIX = '__b2b_client__:';
+        let allB2bClients = [];
+        let activeClientId = null;
+        let activeAdminModule = 'talent';
+        let dedicatedClientsTableReady = null; // null = unchecked, true/false
+
+        function switchAdminModule(modName) {
+            activeAdminModule = modName;
+            document.getElementById('mod-btn-talent').classList.toggle('active', modName === 'talent');
+            document.getElementById('mod-btn-clients').classList.toggle('active', modName === 'clients');
+            document.getElementById('admin-module-talent').classList.toggle('hidden', modName !== 'talent');
+            document.getElementById('admin-module-clients').classList.toggle('hidden', modName !== 'clients');
+            if (window.lucide) lucide.createIcons();
+        }
+
+        function switchClientsTab(tabName) {
+            ['list', 'form', 'sheet'].forEach(t => {
+                document.getElementById(`cli-tab-btn-${t}`).classList.toggle('active', t === tabName);
+                document.getElementById(`cli-view-${t}`).classList.toggle('hidden', t !== tabName);
+            });
+            if (tabName === 'sheet' && activeClientId) {
+                renderClientExecutiveSheet(activeClientId);
+            }
+            if (window.lucide) lucide.createIcons();
+        }
+
+        function toggleTileStyle(chk) {
+            const tile = chk.closest('.chk-tile');
+            if (tile) tile.classList.toggle('checked', chk.checked);
+        }
+
+        function genUuid() {
+            if (window.crypto && crypto.randomUUID) return crypto.randomUUID();
+            return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, c => {
+                const r = Math.random() * 16 | 0;
+                return (c === 'x' ? r : (r & 0x3 | 0x8)).toString(16);
+            });
+        }
+
+        async function detectDedicatedClientsTable() {
+            if (!sb || !dbReady) return false;
+            if (dedicatedClientsTableReady !== null) return dedicatedClientsTableReady;
+            try {
+                const { error } = await sb.from('snackeando_b2b_clients').select('id').limit(1);
+                dedicatedClientsTableReady = !error;
+            } catch (e) {
+                dedicatedClientsTableReady = false;
+            }
+            return dedicatedClientsTableReady;
+        }
+
+        async function refreshClientsData(showMsg) {
+            let loaded = [];
+            let loadedFromCloud = false;
+
+            if (sb && dbReady) {
+                const hasDedicated = await detectDedicatedClientsTable();
+                if (hasDedicated) {
+                    try {
+                        const { data, error } = await sb
+                            .from('snackeando_b2b_clients')
+                            .select('*')
+                            .order('updated_at', { ascending: false });
+                        if (!error && Array.isArray(data)) {
+                            loaded = data.map(row => normalizeClientRecord({
+                                ...row,
+                                ...(row.questionnaire || {}),
+                                id: row.id,
+                                created_at: row.created_at,
+                                updated_at: row.updated_at
+                            }));
+                            loadedFromCloud = true;
+                        }
+                    } catch (e) {
+                        console.warn('Dedicated table fetch fallback:', e);
+                    }
+                }
+
+                // Fallback / Merge with cloud JSONB rows stored in snackeando_eval_submissions
+                if (!loadedFromCloud && evalTablesReady) {
+                    try {
+                        const { data: subRows, error: subErr } = await sb
+                            .from('snackeando_eval_submissions')
+                            .select('id, created_at, candidate_username, answers')
+                            .like('candidate_username', `${CLI_SUB_PREFIX}%`)
+                            .order('created_at', { ascending: false });
+                        if (!subErr && Array.isArray(subRows)) {
+                            loaded = subRows.map(r => normalizeClientRecord({
+                                ...(r.answers || {}),
+                                _submission_row_id: r.id,
+                                id: (r.answers && r.answers.id) || r.candidate_username.replace(CLI_SUB_PREFIX, ''),
+                                created_at: (r.answers && r.answers.created_at) || r.created_at
+                            }));
+                            loadedFromCloud = true;
+                        }
+                    } catch (e) {
+                        console.warn('Submissions JSONB CRM fallback warning:', e);
+                    }
+                }
+            }
+
+            if (!loadedFromCloud) {
+                try {
+                    const cached = JSON.parse(localStorage.getItem(CLI_LOCAL_KEY) || '[]');
+                    if (Array.isArray(cached)) loaded = cached.map(normalizeClientRecord);
+                } catch (e) {}
+            } else {
+                localStorage.setItem(CLI_LOCAL_KEY, JSON.stringify(loaded));
+            }
+
+            allB2bClients = loaded;
+            renderClientsKPIs();
+            renderClientsTable();
+            if (activeClientId) {
+                const exists = allB2bClients.find(c => c.id === activeClientId);
+                if (exists && !document.getElementById('cli-view-sheet').classList.contains('hidden')) {
+                    renderClientExecutiveSheet(activeClientId);
+                }
+            }
+            if (showMsg) showToast('Cartera de clientes B2B actualizada.');
+        }
+
+        function normalizeClientRecord(raw) {
+            const r = raw || {};
+            const rec = {
+                id: r.id || genUuid(),
+                _submission_row_id: r._submission_row_id || null,
+                created_at: r.created_at || new Date().toISOString(),
+                updated_at: r.updated_at || new Date().toISOString(),
+                sales_rep: r.sales_rep || 'Jacobo Masri',
+                machine_status: r.machine_status || 'Colocada en sitio · Por coordinar arranque',
+                commercial_scheme: r.commercial_scheme || 'Renta Cero ($0 MXN) · Comodato Integral',
+                machine_ids: r.machine_ids || '',
+                handoff_notes: r.handoff_notes || '',
+                pitch_renta: Boolean(r.pitch_renta),
+                pitch_pantalla: Boolean(r.pitch_pantalla),
+                pitch_rh: Boolean(r.pitch_rh),
+                pitch_soporte: Boolean(r.pitch_soporte),
+                company_name: r.company_name || '',
+                legal_name: r.legal_name || '',
+                rfc: (r.rfc || '').toUpperCase(),
+                classification: r.classification || 'Cliente Contratado',
+                stage: r.stage || 'Máquina Colocada · Onboarding',
+                municipality: r.municipality || '',
+                install_date: r.install_date || '',
+                address: r.address || '',
+                headcount: parseInt(r.headcount) || 0,
+                split_staff: r.split_staff || '',
+                shifts: r.shifts || '',
+                weekend_ops: r.weekend_ops || '',
+                break_hours: r.break_hours || '',
+                payday: r.payday || '',
+                payment_pref: r.payment_pref || '',
+                oxxo_dist: r.oxxo_dist || '',
+                current_options: r.current_options || '',
+                union_status: r.union_status || 'No / Sin participación sindical',
+                product_prefs: r.product_prefs || '',
+                spot_area: r.spot_area || '',
+                maneuver: r.maneuver || '',
+                cell_signal: r.cell_signal || '',
+                tech_roof: Boolean(r.tech_roof),
+                tech_space: Boolean(r.tech_space),
+                tech_110v: Boolean(r.tech_110v),
+                tech_247: Boolean(r.tech_247),
+                tech_notes: r.tech_notes || '',
+                restock_window: r.restock_window || '',
+                cart_parking: r.cart_parking || '',
+                gate_contact: r.gate_contact || '',
+                acc_ine: Boolean(r.acc_ine),
+                acc_imss: Boolean(r.acc_imss),
+                acc_placas: Boolean(r.acc_placas),
+                acc_bitacora: Boolean(r.acc_bitacora),
+                epp_botas: Boolean(r.epp_botas),
+                epp_chaleco: Boolean(r.epp_chaleco),
+                epp_casco: Boolean(r.epp_casco),
+                epp_cofia: Boolean(r.epp_cofia),
+                screen_contact: r.screen_contact || '',
+                screen_msg: r.screen_msg || '',
+                screen_restrictions: r.screen_restrictions || '',
+                contact_name: r.contact_name || '',
+                contact_role: r.contact_role || '',
+                contact_phone: r.contact_phone || '',
+                contact_email: r.contact_email || '',
+                gov_qr: Boolean(r.gov_qr),
+                plant_shutdowns: r.plant_shutdowns || '',
+                contract_type: r.contract_type || 'Contrato Servicio Corporativo Renta Cero (12 meses)',
+                contract_status: r.contract_status || 'Pendiente de solicitar documentos',
+                legal_contact: r.legal_contact || '',
+                kyc_csf: Boolean(r.kyc_csf),
+                kyc_acta: Boolean(r.kyc_acta),
+                kyc_ine: Boolean(r.kyc_ine),
+                kyc_domicilio: Boolean(r.kyc_domicilio),
+                next_steps: r.next_steps || ''
+            };
+            rec.kyc_count = [rec.kyc_csf, rec.kyc_acta, rec.kyc_ine, rec.kyc_domicilio].filter(Boolean).length;
+            rec.completion_pct = computeClientCompletionPct(rec);
+            return rec;
+        }
+
+        function computeClientCompletionPct(c) {
+            const checks = [
+                Boolean(c.company_name && c.company_name.trim()),
+                Boolean(c.municipality && c.municipality.trim()),
+                Boolean(c.address && c.address.trim()),
+                c.headcount > 0,
+                Boolean(c.shifts),
+                Boolean(c.payday),
+                Boolean(c.payment_pref),
+                Boolean(c.spot_area && c.spot_area.trim()),
+                Boolean(c.cell_signal),
+                Boolean(c.tech_roof && c.tech_space),
+                Boolean(c.tech_110v && c.tech_247),
+                Boolean(c.restock_window && c.restock_window.trim()),
+                Boolean(c.cart_parking && c.cart_parking.trim()),
+                Boolean(c.gate_contact && c.gate_contact.trim()),
+                Boolean(c.screen_contact || c.screen_restrictions || c.screen_msg),
+                Boolean(c.contact_name && c.contact_name.trim()),
+                Boolean(c.contact_phone && c.contact_phone.trim()),
+                Boolean(c.pitch_renta && c.pitch_pantalla),
+                Boolean(c.kyc_csf && c.kyc_acta),
+                Boolean(c.kyc_ine && c.kyc_domicilio)
+            ];
+            const done = checks.filter(Boolean).length;
+            return Math.round((done / checks.length) * 100);
+        }
+
+        function renderClientsKPIs() {
+            const total = allB2bClients.length;
+            const leads = allB2bClients.filter(c => c.classification === 'Lead por Contratar').length;
+            const contracted = allB2bClients.filter(c => c.classification === 'Cliente Contratado').length;
+            const avg = total > 0
+                ? Math.round(allB2bClients.reduce((acc, c) => acc + (c.completion_pct || 0), 0) / total)
+                : 0;
+
+            document.getElementById('cli-kpi-total').innerText = total;
+            document.getElementById('cli-kpi-leads').innerText = leads;
+            document.getElementById('cli-kpi-contracted').innerText = contracted;
+            document.getElementById('cli-kpi-progress').innerText = `${avg}%`;
+            const pill = document.getElementById('mod-pill-clients');
+            if (pill) pill.innerText = total;
+        }
+
+        function renderClientsTable() {
+            const tbody = document.getElementById('cli-table-tbody');
+            if (!tbody) return;
+
+            const q = (document.getElementById('cli-search-input')?.value || '').trim().toLowerCase();
+            const fClass = document.getElementById('cli-filter-class')?.value || 'ALL';
+            const fRep = document.getElementById('cli-filter-rep')?.value || 'ALL';
+
+            const filtered = allB2bClients.filter(c => {
+                if (fClass !== 'ALL' && c.classification !== fClass) return false;
+                if (fRep !== 'ALL' && c.sales_rep !== fRep) return false;
+                if (q) {
+                    const hay = `${c.company_name} ${c.legal_name} ${c.contact_name} ${c.municipality} ${c.machine_ids} ${c.sales_rep}`.toLowerCase();
+                    if (!hay.includes(q)) return false;
+                }
+                return true;
+            });
+
+            if (filtered.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="7" style="text-align: center; padding: 36px 20px; color: var(--text-muted);">
+                            <div style="margin-bottom: 10px; font-size: 0.92rem; color: #e5e7eb; font-weight: 600;">
+                                ${allB2bClients.length === 0 ? 'Aún no hay leads ni clientes registrados en este módulo.' : 'Ninguna cuenta coincide con los filtros actuales.'}
+                            </div>
+                            <div style="display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; margin-top: 12px;">
+                                <button type="button" class="btn btn-emerald btn-sm" onclick="startNewClientQuestionnaire('Cliente Contratado')">
+                                    + Alta Cliente Contratado / Máquina Colocada
+                                </button>
+                                <button type="button" class="btn btn-outline btn-sm" onclick="startNewClientQuestionnaire('Lead por Contratar')">
+                                    + Nuevo Lead por Contratar
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+
+            tbody.innerHTML = filtered.map(c => {
+                const isContracted = c.classification === 'Cliente Contratado';
+                const clsBadge = isContracted
+                    ? '<span class="badge badge-green">Cliente Contratado</span>'
+                    : '<span class="badge badge-amber">Lead por Contratar</span>';
+                const hcBadge = c.headcount >= 150
+                    ? `<span class="badge badge-green">${c.headcount} colab.</span>`
+                    : (c.headcount > 0 ? `<span class="badge badge-amber">${c.headcount} colab.</span>` : '<span class="badge badge-gray">Sin plantilla</span>');
+                const cleanPhone = (c.contact_phone || '').replace(/\D/g, '');
+                const waHref = cleanPhone ? `https://wa.me/${cleanPhone.length === 10 ? '52' + cleanPhone : cleanPhone}` : '';
+
+                return `
+                    <tr>
+                        <td>
+                            <div style="font-weight: 700; color: #fff;">${escapeHtml(c.company_name || 'Sin nombre')}</div>
+                            <div style="font-size: 0.76rem; color: var(--text-muted);">${escapeHtml(c.municipality || c.address || 'Ubicación pendiente')}</div>
+                        </td>
+                        <td>
+                            ${clsBadge}
+                            <div style="font-size: 0.76rem; color: #d1d5db; margin-top: 4px;">${escapeHtml(c.stage)}</div>
+                        </td>
+                        <td>
+                            <div style="font-weight: 600; color: var(--accent-bronze);">${escapeHtml(c.sales_rep)}</div>
+                            <div style="font-size: 0.74rem; color: var(--text-muted);">${escapeHtml(c.commercial_scheme.split('·')[0])}</div>
+                        </td>
+                        <td>
+                            <div style="font-weight: 600; color: #f3f4f6;">${escapeHtml(c.contact_name || 'Pendiente')}</div>
+                            <div style="font-size: 0.75rem; color: var(--text-muted);">
+                                ${escapeHtml(c.contact_role || '')}
+                                ${c.contact_phone ? ` · ${waHref ? `<a href="${waHref}" target="_blank" style="color:#34d399; text-decoration:none;">${escapeHtml(c.contact_phone)}</a>` : escapeHtml(c.contact_phone)}` : ''}
+                            </div>
+                        </td>
+                        <td>
+                            ${hcBadge}
+                            <div style="font-size: 0.75rem; color: var(--text-muted); margin-top: 4px;">
+                                ${c.machine_ids ? `Máq: <strong style="color:#fff;">${escapeHtml(c.machine_ids)}</strong>` : escapeHtml(c.shifts || 'Turnos pend.')}
+                            </div>
+                        </td>
+                        <td>
+                            <div style="display: flex; justify-content: space-between; font-size: 0.74rem; margin-bottom: 5px;">
+                                <span style="color: #e5e7eb; font-weight: 700;">${c.completion_pct}% Cuestionario</span>
+                                <span style="color: ${c.kyc_count === 4 ? '#34d399' : 'var(--text-muted)'};">KYC ${c.kyc_count}/4</span>
+                            </div>
+                            <div class="progress-track">
+                                <div class="progress-fill" style="width: ${c.completion_pct}%;"></div>
+                            </div>
+                        </td>
+                        <td style="text-align: right; white-space: nowrap;">
+                            <button type="button" class="btn btn-primary btn-sm" onclick="openClientQuestionnaire('${c.id}')" title="Abrir Cuestionario Digital">
+                                <i data-lucide="clipboard-edit" style="width: 13px; height: 13px;"></i>
+                                Cuestionario
+                            </button>
+                            <button type="button" class="btn btn-outline btn-sm" onclick="openClientSheetTab('${c.id}')" title="Ver Ficha Ejecutiva y Descargar PDF">
+                                <i data-lucide="file-text" style="width: 13px; height: 13px;"></i>
+                                Ficha PDF
+                            </button>
+                            <button type="button" class="btn btn-danger btn-sm" onclick="deleteClientRecord('${c.id}')" title="Eliminar">
+                                <i data-lucide="trash-2" style="width: 13px; height: 13px;"></i>
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+
+            if (window.lucide) lucide.createIcons();
+        }
+
+        function startNewClientQuestionnaire(defaultClass) {
+            activeClientId = genUuid();
+            const isContracted = defaultClass === 'Cliente Contratado';
+            const blank = normalizeClientRecord({
+                id: activeClientId,
+                classification: defaultClass || 'Cliente Contratado',
+                stage: isContracted ? 'Máquina Colocada · Onboarding' : 'Prospección Inicial',
+                sales_rep: isContracted ? 'Jacobo Masri' : 'Equipo Comercial',
+                machine_status: isContracted ? 'Colocada en sitio · Por coordinar arranque' : 'En prospección / Sin máquina aún',
+                commercial_scheme: 'Renta Cero ($0 MXN) · Comodato Integral',
+                install_date: new Date().toISOString().slice(0, 10)
+            });
+            populateQuestionnaireForm(blank);
+            switchClientsTab('form');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function openClientQuestionnaire(clientId) {
+            const rec = allB2bClients.find(c => c.id === clientId);
+            if (!rec) return;
+            activeClientId = rec.id;
+            populateQuestionnaireForm(rec);
+            switchClientsTab('form');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function openClientSheetTab(clientId) {
+            const rec = allB2bClients.find(c => c.id === clientId);
+            if (!rec) return;
+            activeClientId = rec.id;
+            populateQuestionnaireForm(rec);
+            switchClientsTab('sheet');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function populateQuestionnaireForm(c) {
+            document.getElementById('cli-form-empty').classList.add('hidden');
+            document.getElementById('cli-questionnaire-form').classList.remove('hidden');
+
+            const setVal = (id, val) => {
+                const el = document.getElementById(id);
+                if (el) el.value = val !== undefined && val !== null ? val : '';
+            };
+            const setChk = (id, boolVal) => {
+                const el = document.getElementById(id);
+                if (el) {
+                    el.checked = Boolean(boolVal);
+                    toggleTileStyle(el);
+                }
+            };
+
+            setVal('qf-sales-rep', c.sales_rep);
+            setVal('qf-machine-status', c.machine_status);
+            setVal('qf-commercial-scheme', c.commercial_scheme);
+            setVal('qf-machine-ids', c.machine_ids);
+            setVal('qf-handoff-notes', c.handoff_notes);
+            setChk('qf-pitch-renta', c.pitch_renta);
+            setChk('qf-pitch-pantalla', c.pitch_pantalla);
+            setChk('qf-pitch-rh', c.pitch_rh);
+            setChk('qf-pitch-soporte', c.pitch_soporte);
+
+            setVal('qf-company-name', c.company_name);
+            setVal('qf-legal-name', c.legal_name);
+            setVal('qf-rfc', c.rfc);
+            setVal('qf-classification', c.classification);
+            setVal('qf-stage', c.stage);
+            setVal('qf-municipality', c.municipality);
+            setVal('qf-install-date', c.install_date);
+            setVal('qf-address', c.address);
+
+            setVal('qf-headcount', c.headcount || '');
+            setVal('qf-split-staff', c.split_staff);
+            setVal('qf-shifts', c.shifts);
+            setVal('qf-weekend-ops', c.weekend_ops);
+            setVal('qf-break-hours', c.break_hours);
+            setVal('qf-payday', c.payday);
+            setVal('qf-payment-pref', c.payment_pref);
+            setVal('qf-oxxo-dist', c.oxxo_dist);
+            setVal('qf-current-options', c.current_options);
+            setVal('qf-union', c.union_status);
+            setVal('qf-product-prefs', c.product_prefs);
+
+            setVal('qf-spot-area', c.spot_area);
+            setVal('qf-maneuver', c.maneuver);
+            setVal('qf-cell-signal', c.cell_signal);
+            setChk('qf-tech-roof', c.tech_roof);
+            setChk('qf-tech-space', c.tech_space);
+            setChk('qf-tech-110v', c.tech_110v);
+            setChk('qf-tech-247', c.tech_247);
+            setVal('qf-tech-notes', c.tech_notes);
+
+            setVal('qf-restock-window', c.restock_window);
+            setVal('qf-cart-parking', c.cart_parking);
+            setVal('qf-gate-contact', c.gate_contact);
+            setChk('qf-acc-ine', c.acc_ine);
+            setChk('qf-acc-imss', c.acc_imss);
+            setChk('qf-acc-placas', c.acc_placas);
+            setChk('qf-acc-bitacora', c.acc_bitacora);
+            setChk('qf-epp-botas', c.epp_botas);
+            setChk('qf-epp-chaleco', c.epp_chaleco);
+            setChk('qf-epp-casco', c.epp_casco);
+            setChk('qf-epp-cofia', c.epp_cofia);
+
+            setVal('qf-screen-contact', c.screen_contact);
+            setVal('qf-screen-msg', c.screen_msg);
+            setVal('qf-screen-restrictions', c.screen_restrictions);
+
+            setVal('qf-contact-name', c.contact_name);
+            setVal('qf-contact-role', c.contact_role);
+            setVal('qf-contact-phone', c.contact_phone);
+            setVal('qf-contact-email', c.contact_email);
+            setChk('qf-gov-qr', c.gov_qr);
+            setVal('qf-plant-shutdowns', c.plant_shutdowns);
+
+            setVal('qf-contract-type', c.contract_type);
+            setVal('qf-contract-status', c.contract_status);
+            setVal('qf-legal-contact', c.legal_contact);
+            setChk('qf-kyc-csf', c.kyc_csf);
+            setChk('qf-kyc-acta', c.kyc_acta);
+            setChk('qf-kyc-ine', c.kyc_ine);
+            setChk('qf-kyc-domicilio', c.kyc_domicilio);
+            setVal('qf-next-steps', c.next_steps);
+
+            updateLiveHeader();
+            recalcFormProgress();
+        }
+
+        function readFormIntoRecord() {
+            const existing = allB2bClients.find(x => x.id === activeClientId) || {};
+            const g = (id) => (document.getElementById(id)?.value || '').trim();
+            const k = (id) => Boolean(document.getElementById(id)?.checked);
+
+            return normalizeClientRecord({
+                id: activeClientId || genUuid(),
+                _submission_row_id: existing._submission_row_id || null,
+                created_at: existing.created_at || new Date().toISOString(),
+                updated_at: new Date().toISOString(),
+                sales_rep: g('qf-sales-rep'),
+                machine_status: g('qf-machine-status'),
+                commercial_scheme: g('qf-commercial-scheme'),
+                machine_ids: g('qf-machine-ids'),
+                handoff_notes: g('qf-handoff-notes'),
+                pitch_renta: k('qf-pitch-renta'),
+                pitch_pantalla: k('qf-pitch-pantalla'),
+                pitch_rh: k('qf-pitch-rh'),
+                pitch_soporte: k('qf-pitch-soporte'),
+                company_name: g('qf-company-name'),
+                legal_name: g('qf-legal-name'),
+                rfc: g('qf-rfc').toUpperCase(),
+                classification: g('qf-classification'),
+                stage: g('qf-stage'),
+                municipality: g('qf-municipality'),
+                install_date: g('qf-install-date'),
+                address: g('qf-address'),
+                headcount: parseInt(g('qf-headcount')) || 0,
+                split_staff: g('qf-split-staff'),
+                shifts: g('qf-shifts'),
+                weekend_ops: g('qf-weekend-ops'),
+                break_hours: g('qf-break-hours'),
+                payday: g('qf-payday'),
+                payment_pref: g('qf-payment-pref'),
+                oxxo_dist: g('qf-oxxo-dist'),
+                current_options: g('qf-current-options'),
+                union_status: g('qf-union'),
+                product_prefs: g('qf-product-prefs'),
+                spot_area: g('qf-spot-area'),
+                maneuver: g('qf-maneuver'),
+                cell_signal: g('qf-cell-signal'),
+                tech_roof: k('qf-tech-roof'),
+                tech_space: k('qf-tech-space'),
+                tech_110v: k('qf-tech-110v'),
+                tech_247: k('qf-tech-247'),
+                tech_notes: g('qf-tech-notes'),
+                restock_window: g('qf-restock-window'),
+                cart_parking: g('qf-cart-parking'),
+                gate_contact: g('qf-gate-contact'),
+                acc_ine: k('qf-acc-ine'),
+                acc_imss: k('qf-acc-imss'),
+                acc_placas: k('qf-acc-placas'),
+                acc_bitacora: k('qf-acc-bitacora'),
+                epp_botas: k('qf-epp-botas'),
+                epp_chaleco: k('qf-epp-chaleco'),
+                epp_casco: k('qf-epp-casco'),
+                epp_cofia: k('qf-epp-cofia'),
+                screen_contact: g('qf-screen-contact'),
+                screen_msg: g('qf-screen-msg'),
+                screen_restrictions: g('qf-screen-restrictions'),
+                contact_name: g('qf-contact-name'),
+                contact_role: g('qf-contact-role'),
+                contact_phone: g('qf-contact-phone'),
+                contact_email: g('qf-contact-email'),
+                gov_qr: k('qf-gov-qr'),
+                plant_shutdowns: g('qf-plant-shutdowns'),
+                contract_type: g('qf-contract-type'),
+                contract_status: g('qf-contract-status'),
+                legal_contact: g('qf-legal-contact'),
+                kyc_csf: k('qf-kyc-csf'),
+                kyc_acta: k('qf-kyc-acta'),
+                kyc_ine: k('qf-kyc-ine'),
+                kyc_domicilio: k('qf-kyc-domicilio'),
+                next_steps: g('qf-next-steps')
+            });
+        }
+
+        function updateLiveHeader() {
+            const name = (document.getElementById('qf-company-name')?.value || '').trim();
+            const cls = document.getElementById('qf-classification')?.value || 'Cliente Contratado';
+            const hc = parseInt(document.getElementById('qf-headcount')?.value) || 0;
+
+            document.getElementById('qf-live-title').innerText = name || 'Nueva Cuenta B2B';
+            const b = document.getElementById('qf-live-badge');
+            b.className = cls === 'Cliente Contratado' ? 'badge badge-green' : 'badge badge-amber';
+            b.innerText = cls;
+
+            const icp = document.getElementById('qf-icp-badge');
+            if (hc >= 150) {
+                icp.className = 'badge badge-green';
+                icp.innerText = `${hc} colab. · Cumple ICP (+150)`;
+            } else if (hc > 0) {
+                icp.className = 'badge badge-amber';
+                icp.innerText = `${hc} colab. · Menor a 150`;
+            } else {
+                icp.className = 'badge badge-gray';
+                icp.innerText = 'Plantilla por capturar';
+            }
+        }
+
+        function recalcFormProgress() {
+            const rec = readFormIntoRecord();
+            document.getElementById('qf-progress-fill').style.width = `${rec.completion_pct}%`;
+            document.getElementById('qf-progress-text').innerText = `${rec.completion_pct}% completado · KYC ${rec.kyc_count}/4`;
+        }
+
+        async function persistClientRecord(rec) {
+            let savedInCloud = false;
+
+            if (sb && dbReady) {
+                const hasDedicated = await detectDedicatedClientsTable();
+                if (hasDedicated) {
+                    const payload = {
+                        id: rec.id,
+                        updated_at: rec.updated_at,
+                        company_name: rec.company_name,
+                        legal_name: rec.legal_name,
+                        rfc: rec.rfc,
+                        classification: rec.classification,
+                        stage: rec.stage,
+                        sales_rep: rec.sales_rep,
+                        contact_name: rec.contact_name,
+                        contact_role: rec.contact_role,
+                        contact_phone: rec.contact_phone,
+                        contact_email: rec.contact_email,
+                        municipality: rec.municipality,
+                        address: rec.address,
+                        machine_ids: rec.machine_ids,
+                        headcount: rec.headcount,
+                        completion_pct: rec.completion_pct,
+                        questionnaire: rec
+                    };
+                    const { error } = await sb.from('snackeando_b2b_clients').upsert([payload], { onConflict: 'id' });
+                    if (!error) savedInCloud = true;
+                }
+
+                if (!savedInCloud && evalTablesReady) {
+                    const tag = `${CLI_SUB_PREFIX}${rec.id}`;
+                    const cleanCopy = { ...rec };
+                    delete cleanCopy._submission_row_id;
+
+                    const { data: existingRows } = await sb
+                        .from('snackeando_eval_submissions')
+                        .select('id')
+                        .eq('candidate_username', tag)
+                        .limit(1);
+
+                    if (existingRows && existingRows.length > 0) {
+                        const rowId = existingRows[0].id;
+                        const { error } = await sb
+                            .from('snackeando_eval_submissions')
+                            .update({ answers: cleanCopy, admin_notes: rec.company_name })
+                            .eq('id', rowId);
+                        if (!error) {
+                            rec._submission_row_id = rowId;
+                            savedInCloud = true;
+                        }
+                    } else {
+                        const { data: insData, error } = await sb
+                            .from('snackeando_eval_submissions')
+                            .insert([{
+                                candidate_id: null,
+                                candidate_username: tag,
+                                answers: cleanCopy,
+                                admin_notes: rec.company_name
+                            }])
+                            .select('id');
+                        if (!error) {
+                            if (insData && insData[0]) rec._submission_row_id = insData[0].id;
+                            savedInCloud = true;
+                        }
+                    }
+                }
+            }
+
+            // Update local memory & localStorage cache
+            const idx = allB2bClients.findIndex(x => x.id === rec.id);
+            if (idx >= 0) allB2bClients[idx] = rec;
+            else allB2bClients.unshift(rec);
+            localStorage.setItem(CLI_LOCAL_KEY, JSON.stringify(allB2bClients));
+
+            renderClientsKPIs();
+            renderClientsTable();
+            return savedInCloud;
+        }
+
+        async function saveClientQuestionnaire(e) {
+            if (e) e.preventDefault();
+            const rec = readFormIntoRecord();
+            if (!rec.company_name) {
+                alert('Por favor ingresa el Nombre Comercial de la Empresa antes de guardar.');
+                document.getElementById('qf-company-name').focus();
+                return false;
+            }
+            activeClientId = rec.id;
+
+            const topBtn = document.getElementById('btn-save-client-top');
+            const botBtn = document.getElementById('btn-save-client-bottom');
+            if (topBtn) topBtn.disabled = true;
+            if (botBtn) botBtn.disabled = true;
+
+            try {
+                const cloudOk = await persistClientRecord(rec);
+                showToast(cloudOk
+                    ? `Expediente de "${rec.company_name}" guardado en Supabase (${rec.completion_pct}%).`
+                    : `Expediente de "${rec.company_name}" guardado localmente (${rec.completion_pct}%).`);
+                return true;
+            } catch (err) {
+                alert('Error al guardar expediente: ' + (err.message || err));
+                return false;
+            } finally {
+                if (topBtn) topBtn.disabled = false;
+                if (botBtn) botBtn.disabled = false;
+            }
+        }
+
+        async function saveAndOpenClientSheet() {
+            const ok = await saveClientQuestionnaire(null);
+            if (ok) switchClientsTab('sheet');
+        }
+
+        async function deleteClientRecord(clientId) {
+            const rec = allB2bClients.find(c => c.id === clientId);
+            if (!rec) return;
+            if (!confirm(`¿Eliminar permanentemente el registro de "${rec.company_name || 'esta cuenta'}"?`)) return;
+
+            try {
+                if (sb && dbReady) {
+                    const hasDedicated = await detectDedicatedClientsTable();
+                    if (hasDedicated) {
+                        await sb.from('snackeando_b2b_clients').delete().eq('id', clientId);
+                    }
+                    if (evalTablesReady) {
+                        await sb.from('snackeando_eval_submissions').delete().eq('candidate_username', `${CLI_SUB_PREFIX}${clientId}`);
+                    }
+                }
+                allB2bClients = allB2bClients.filter(c => c.id !== clientId);
+                localStorage.setItem(CLI_LOCAL_KEY, JSON.stringify(allB2bClients));
+                if (activeClientId === clientId) {
+                    activeClientId = null;
+                    document.getElementById('cli-questionnaire-form').classList.add('hidden');
+                    document.getElementById('cli-form-empty').classList.remove('hidden');
+                    document.getElementById('client-sheet-content').classList.add('hidden');
+                    document.getElementById('cli-sheet-empty').classList.remove('hidden');
+                }
+                renderClientsKPIs();
+                renderClientsTable();
+                showToast('Cuenta eliminada.');
+            } catch (e) {
+                alert('Error al eliminar cuenta: ' + e.message);
+            }
+        }
+
+        function buildPendingItemsList(c) {
+            const pend = [];
+            if (!c.tech_110v || !c.tech_247) pend.push('Confirmar contacto regulado 110V encendido 24/7 (sin apagado nocturno/fin de semana)');
+            if (!c.restock_window) pend.push('Definir días y horarios autorizados de acceso para resurtido');
+            if (!c.kyc_csf) pend.push('Constancia de Situación Fiscal (CSF actualizada)');
+            if (!c.kyc_acta) pend.push('Acta Constitutiva y Poder del Representante Legal');
+            if (!c.kyc_ine) pend.push('Identificación Oficial vigente (INE) del Representante Legal');
+            if (!c.kyc_domicilio) pend.push('Comprobante de domicilio del centro de trabajo');
+            return pend;
+        }
+
+        function copyClientWhatsappSummary(clientId) {
+            const c = clientId
+                ? (allB2bClients.find(x => x.id === clientId) || readFormIntoRecord())
+                : readFormIntoRecord();
+            if (!c.company_name) {
+                showToast('Captura primero el nombre de la empresa.');
+                return;
+            }
+            const pend = buildPendingItemsList(c);
+            const eppList = [
+                c.epp_botas ? 'Botas c/casquillo' : '',
+                c.epp_chaleco ? 'Chaleco' : '',
+                c.epp_casco ? 'Casco/Lentes' : '',
+                c.epp_cofia ? 'Cofia/Cubrebocas' : ''
+            ].filter(Boolean).join(', ') || 'Estándar';
+
+            const msg = `*FICHA DE ALINEACIÓN Y ONBOARDING · SNACKEANDO*\n` +
+                `🏢 *Empresa:* ${c.company_name} (${c.classification})\n` +
+                `📍 *Ubicación:* ${c.municipality || c.address || 'Por confirmar'} · *Área:* ${c.spot_area || 'Por confirmar'}\n` +
+                `🤝 *Ejecutivo:* ${c.sales_rep} · *Esquema:* ${c.commercial_scheme}\n` +
+                `👥 *Plantilla:* ${c.headcount || '—'} colab. (${c.shifts || 'Turnos pend.'})\n` +
+                `⚡ *Técnico:* ${c.tech_110v && c.tech_247 ? '110V 24/7 Confirmado' : 'Validar 110V 24/7'} · Señal: ${c.cell_signal || 'Por validar'}\n` +
+                `🚚 *Acceso Ruta:* ${c.restock_window || 'Por definir'} · EPP: ${eppList}\n` +
+                `👤 *Contacto:* ${c.contact_name || '—'} (${c.contact_phone || '—'})\n` +
+                (pend.length > 0
+                    ? `\n📋 *Pendientes para cierre de expediente (${c.kyc_count}/4 KYC):*\n` + pend.map(p => `• ${p}`).join('\n')
+                    : `\n✅ *Expediente técnico y legal 100% completo.*`);
+
+            navigator.clipboard.writeText(msg).then(() => {
+                showToast('Minuta ejecutiva copiada al portapapeles lista para WhatsApp.');
+            });
+        }
+
+        function renderClientExecutiveSheet(clientId) {
+            const c = allB2bClients.find(x => x.id === clientId);
+            const box = document.getElementById('client-sheet-content');
+            const empty = document.getElementById('cli-sheet-empty');
+            if (!c || !box) return;
+
+            empty.classList.add('hidden');
+            box.classList.remove('hidden');
+
+            const yn = (v) => v
+                ? '<span style="background:#d1fae5; color:#065f46; padding:2px 9px; border-radius:999px; font-weight:800; font-size:0.72rem;">SÍ / VALIDADO</span>'
+                : '<span style="background:#fef3c7; color:#92400e; padding:2px 9px; border-radius:999px; font-weight:800; font-size:0.72rem;">PENDIENTE</span>';
+
+            const techScore = [c.tech_roof, c.tech_space, c.tech_110v, c.tech_247].filter(Boolean).length;
+            const pitchScore = [c.pitch_renta, c.pitch_pantalla, c.pitch_rh, c.pitch_soporte].filter(Boolean).length;
+            const accItems = [
+                c.acc_ine ? 'INE en caseta' : '',
+                c.acc_imss ? 'Opinión IMSS / SUA' : '',
+                c.acc_placas ? 'Registro placas vehículo' : '',
+                c.acc_bitacora ? 'Bitácora cajas/bolsas' : ''
+            ].filter(Boolean).join(' · ') || 'Sin requisitos especiales capturados';
+
+            const eppItems = [
+                c.epp_botas ? 'Botas c/casquillo' : '',
+                c.epp_chaleco ? 'Chaleco reflejante' : '',
+                c.epp_casco ? 'Casco / Lentes' : '',
+                c.epp_cofia ? 'Cofia / Cubrebocas' : ''
+            ].filter(Boolean).join(' · ') || 'Sin EPP específico capturado';
+
+            const pend = buildPendingItemsList(c);
+
+            box.innerHTML = `
+                <div class="exec-banner">
+                    <div>
+                        <div style="font-size: 0.72rem; font-weight: 700; letter-spacing: 1.4px; color: #7dd3fc; text-transform: uppercase; margin-bottom: 6px;">
+                            FICHA MAESTRA DE LEVANTAMIENTO TÉCNICO, COMERCIAL Y ONBOARDING B2B
+                        </div>
+                        <h2 id="cli-pdf-title" style="font-size: 1.85rem; font-weight: 800; color: #ffffff; margin-bottom: 4px;">${escapeHtml(c.company_name)}</h2>
+                        <p style="font-size: 0.85rem; color: #cbd5e1; margin-bottom: 10px;">
+                            ${escapeHtml(c.legal_name || 'Razón social por confirmar')} ${c.rfc ? ` · RFC: ${escapeHtml(c.rfc)}` : ''} · Ejecutivo: <strong>${escapeHtml(c.sales_rep)}</strong>
+                        </p>
+                        <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+                            <span class="badge ${c.classification === 'Cliente Contratado' ? 'badge-green' : 'badge-amber'}">${escapeHtml(c.classification.toUpperCase())}</span>
+                            <span class="badge badge-blue">${escapeHtml(c.stage.toUpperCase())}</span>
+                            <span class="badge badge-gray">${escapeHtml(c.commercial_scheme)}</span>
+                        </div>
+                    </div>
+
+                    <div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap;">
+                        <div style="text-align: right;">
+                            <img src="../Imagenes Web/Logo_Snackeando.jpeg" alt="Snackeando" style="width: 48px; height: 48px; border-radius: 10px; object-fit: cover; border: 1px solid rgba(255,255,255,0.25); margin-bottom: 4px;" onerror="this.style.display='none'">
+                            <div style="font-size: 0.72rem; font-weight: 800; letter-spacing: 1.2px; color: #fff;">SNACKEANDO</div>
+                            <div style="font-size: 0.65rem; color: #7dd3fc;">INDW TRADING, S.A. DE C.V.</div>
+                        </div>
+                        <div class="no-print" style="display: flex; flex-direction: column; gap: 6px;">
+                            <button type="button" id="btn-download-client-pdf" class="btn btn-sm" onclick="downloadClientSheetPdf()" style="background: #10b981; color: #052e16; font-weight: 800;">
+                                <i data-lucide="download" style="width: 15px; height: 15px;"></i>
+                                Descargar Ficha PDF
+                            </button>
+                            <button type="button" class="btn btn-sm" onclick="openClientQuestionnaire('${c.id}')" style="background: rgba(255,255,255,0.14); color: #fff; border: 1px solid rgba(255,255,255,0.3);">
+                                <i data-lucide="edit-3" style="width: 14px; height: 14px;"></i>
+                                Editar Cuestionario
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="exec-body">
+                    <!-- 4 KPI PILLS -->
+                    <div class="grid-4" style="margin-bottom: 24px;">
+                        <div class="exec-kpi-pill" style="background: ${c.headcount >= 150 ? '#059669' : '#0369a1'};">
+                            <div class="kpi-lbl">Plantilla en Sitio</div>
+                            <div class="kpi-val">${c.headcount > 0 ? c.headcount + ' colab.' : 'Por validar'}</div>
+                            <div class="kpi-sub">${escapeHtml(c.shifts || 'Turnos pendientes')}</div>
+                        </div>
+                        <div class="exec-kpi-pill" style="background: #0f294a;">
+                            <div class="kpi-lbl">Máquina(s) / Estatus</div>
+                            <div class="kpi-val">${escapeHtml(c.machine_ids || 'Por asignar')}</div>
+                            <div class="kpi-sub">${escapeHtml(c.machine_status)}</div>
+                        </div>
+                        <div class="exec-kpi-pill" style="background: ${techScore === 4 ? '#059669' : '#d97706'};">
+                            <div class="kpi-lbl">Checks Técnicos LTC39</div>
+                            <div class="kpi-val">${techScore} / 4</div>
+                            <div class="kpi-sub">${escapeHtml(c.cell_signal || 'Señal por validar')}</div>
+                        </div>
+                        <div class="exec-kpi-pill" style="background: ${c.kyc_count === 4 ? '#059669' : '#0f172a'};">
+                            <div class="kpi-lbl">Expediente &amp; KYC Legal</div>
+                            <div class="kpi-val">${c.completion_pct}% · ${c.kyc_count}/4</div>
+                            <div class="kpi-sub">${escapeHtml(c.contract_status)}</div>
+                        </div>
+                    </div>
+
+                    <!-- HANDOFF & PITCH ALIGNMENT -->
+                    <div class="exec-panel" style="margin-bottom: 20px; background: #f8fafc;">
+                        <div class="exec-section-title" style="margin-bottom: 8px;">0. Alineación Comercial y Encuadre "Renta Cero" (${pitchScore}/4 puntos confirmados)</div>
+                        <div style="font-size: 0.83rem; color: #334155; margin-bottom: 10px;">
+                            <strong>Dirección Sitio:</strong> ${escapeHtml(c.address || 'Pendiente')} (${escapeHtml(c.municipality || '—')}) ·
+                            <strong>Fecha Colocación/Compromiso:</strong> ${escapeHtml(c.install_date || '—')}<br>
+                            <strong>Notas de Handoff (${escapeHtml(c.sales_rep)}):</strong> ${escapeHtml(c.handoff_notes || 'Sin notas especiales previas.')}
+                        </div>
+                        <div class="grid-4" style="gap: 10px;">
+                            <div style="font-size:0.78rem; padding:8px 10px; border-radius:8px; background:#fff; border:1px solid #e2e8f0;">Renta Cero $0: ${yn(c.pitch_renta)}</div>
+                            <div style="font-size:0.78rem; padding:8px 10px; border-radius:8px; background:#fff; border:1px solid #e2e8f0;">Motor Pantalla DOOH: ${yn(c.pitch_pantalla)}</div>
+                            <div style="font-size:0.78rem; padding:8px 10px; border-radius:8px; background:#fff; border:1px solid #e2e8f0;">Videos RH Gratis: ${yn(c.pitch_rh)}</div>
+                            <div style="font-size:0.78rem; padding:8px 10px; border-radius:8px; background:#fff; border:1px solid #e2e8f0;">Soporte QR Directo: ${yn(c.pitch_soporte)}</div>
+                        </div>
+                    </div>
+
+                    <!-- BLOCKS 1 & 2 SIDE BY SIDE -->
+                    <div class="grid-2" style="margin-bottom: 20px;">
+                        <div class="exec-panel">
+                            <div class="exec-section-title">1. Demanda, Turnos y Consumo</div>
+                            <table class="exec-table">
+                                <tbody>
+                                    <tr><td style="font-weight:700; width:42%;">Plantilla y Mezcla</td><td>${c.headcount || '—'} colaboradores (${escapeHtml(c.split_staff || 'Mezcla pend.')})</td></tr>
+                                    <tr><td style="font-weight:700;">Turnos / Fin de Semana</td><td>${escapeHtml(c.shifts || '—')} · ${escapeHtml(c.weekend_ops || '—')}</td></tr>
+                                    <tr><td style="font-weight:700;">Horarios Pico Comedor</td><td>${escapeHtml(c.break_hours || '—')}</td></tr>
+                                    <tr><td style="font-weight:700;">Día de Nómina y Pago</td><td>${escapeHtml(c.payday || '—')} · ${escapeHtml(c.payment_pref || '—')}</td></tr>
+                                    <tr><td style="font-weight:700;">Competencia / OXXO</td><td>${escapeHtml(c.current_options || '—')} (OXXO: ${escapeHtml(c.oxxo_dist || '—')})</td></tr>
+                                    <tr><td style="font-weight:700;">Sindicato / Surtido</td><td>${escapeHtml(c.union_status)} · ${escapeHtml(c.product_prefs || 'Estándar')}</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <div class="exec-panel">
+                            <div class="exec-section-title">2. Sitio Físico, Energía 24/7 y Señal</div>
+                            <table class="exec-table">
+                                <tbody>
+                                    <tr><td style="font-weight:700; width:46%;">Área Exacta y Maniobra</td><td>${escapeHtml(c.spot_area || '—')} (${escapeHtml(c.maneuver || '—')})</td></tr>
+                                    <tr><td style="font-weight:700;">Bajo Techo y Piso Nivelado</td><td>${yn(c.tech_roof)}</td></tr>
+                                    <tr><td style="font-weight:700;">Espacio 1×1×2.15m y Puerta 90°</td><td>${yn(c.tech_space)}</td></tr>
+                                    <tr><td style="font-weight:700;">Contacto 110V Regulado (&lt;1.5m)</td><td>${yn(c.tech_110v)}</td></tr>
+                                    <tr><td style="font-weight:700;">Garantía Energía 24/7 Continua</td><td>${yn(c.tech_247)}</td></tr>
+                                    <tr><td style="font-weight:700;">Señal Celular / Notas</td><td>${escapeHtml(c.cell_signal || '—')} ${c.tech_notes ? `· ${escapeHtml(c.tech_notes)}` : ''}</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- BLOCKS 3 & 4 SIDE BY SIDE -->
+                    <div class="grid-2" style="margin-bottom: 20px;">
+                        <div class="exec-panel">
+                            <div class="exec-section-title">3. Logística de Abasto y Seguridad (EHS)</div>
+                            <table class="exec-table">
+                                <tbody>
+                                    <tr><td style="font-weight:700; width:40%;">Ventana de Resurtido</td><td>${escapeHtml(c.restock_window || 'Por confirmar')}</td></tr>
+                                    <tr><td style="font-weight:700;">Descarga y Diablito</td><td>${escapeHtml(c.cart_parking || 'Por confirmar')}</td></tr>
+                                    <tr><td style="font-weight:700;">Acceso en Caseta</td><td>${escapeHtml(accItems)}</td></tr>
+                                    <tr><td style="font-weight:700;">EPP Obligatorio</td><td>${escapeHtml(eppItems)}</td></tr>
+                                    <tr><td style="font-weight:700;">Contacto Acceso Piso</td><td>${escapeHtml(c.gate_contact || 'Por confirmar')}</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <div class="exec-panel">
+                            <div class="exec-section-title">4 y 5. Pantalla Superior, Contactos y Soporte</div>
+                            <table class="exec-table">
+                                <tbody>
+                                    <tr><td style="font-weight:700; width:40%;">Sponsor / Contacto</td><td><strong>${escapeHtml(c.contact_name || '—')}</strong> (${escapeHtml(c.contact_role || '—')})<br>${escapeHtml(c.contact_phone || '')} ${c.contact_email ? `· ${escapeHtml(c.contact_email)}` : ''}</td></tr>
+                                    <tr><td style="font-weight:700;">Contacto Videos RH</td><td>${escapeHtml(c.screen_contact || 'Mismo contacto principal')}</td></tr>
+                                    <tr><td style="font-weight:700;">Mensaje Inicial Pantalla</td><td>${escapeHtml(c.screen_msg || 'Estándar Bienvenida Snackeando')}</td></tr>
+                                    <tr><td style="font-weight:700;">Restricciones DOOH</td><td>${escapeHtml(c.screen_restrictions || 'Sin restricciones adicionales')}</td></tr>
+                                    <tr><td style="font-weight:700;">QR Soporte &amp; Paros</td><td>QR Frontal: ${yn(c.gov_qr)} · Paros: ${escapeHtml(c.plant_shutdowns || 'Ninguno reportado')}</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- BLOCK 6: LEGAL & KYC + NEXT STEPS -->
+                    <div class="exec-panel" style="background: #f8fafc;">
+                        <div class="exec-section-title">6. Formalización Jurídica (INDW TRADING, S.A. DE C.V.) y Siguientes Pasos</div>
+                        <div style="font-size: 0.83rem; color: #1e293b; margin-bottom: 12px;">
+                            <strong>Instrumento:</strong> ${escapeHtml(c.contract_type)} ·
+                            <strong>Estatus:</strong> ${escapeHtml(c.contract_status)} ·
+                            <strong>Contacto Jurídico/Compras:</strong> ${escapeHtml(c.legal_contact || 'Pendiente')}
+                        </div>
+                        <div class="grid-4" style="gap: 10px; margin-bottom: 14px;">
+                            <div style="font-size:0.78rem; padding:9px 10px; border-radius:8px; background:#fff; border:1px solid #cbd5e1;">1. CSF Fiscal: ${yn(c.kyc_csf)}</div>
+                            <div style="font-size:0.78rem; padding:9px 10px; border-radius:8px; background:#fff; border:1px solid #cbd5e1;">2. Acta + Poder: ${yn(c.kyc_acta)}</div>
+                            <div style="font-size:0.78rem; padding:9px 10px; border-radius:8px; background:#fff; border:1px solid #cbd5e1;">3. INE Rep. Legal: ${yn(c.kyc_ine)}</div>
+                            <div style="font-size:0.78rem; padding:9px 10px; border-radius:8px; background:#fff; border:1px solid #cbd5e1;">4. Comp. Domicilio: ${yn(c.kyc_domicilio)}</div>
+                        </div>
+                        <div style="background: #ffffff; border: 1px solid #cbd5e1; border-radius: 10px; padding: 12px 14px; font-size: 0.84rem; color: #0f172a;">
+                            <strong>Acuerdos y Próximo Seguimiento:</strong> ${escapeHtml(c.next_steps || (pend.length ? 'Solicitar pendientes: ' + pend.join('; ') : 'Expediente completo y listo para operación continua.'))}
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            if (window.lucide) lucide.createIcons();
+        }
+
+        async function downloadClientSheetPdf() {
+            const el = document.getElementById('client-sheet-content');
+            const btn = document.getElementById('btn-download-client-pdf');
+            if (!el || typeof html2canvas === 'undefined' || !window.jspdf) {
+                window.print();
+                return;
+            }
+
+            const origHtml = btn.innerHTML;
+            btn.disabled = true;
+            btn.innerHTML = 'Generando PDF...';
+            showToast('Generando Ficha Maestra del Cliente en PDF...');
+
+            const noPrints = Array.from(el.querySelectorAll('.no-print'));
+            noPrints.forEach(n => { n.dataset.prevDisplay = n.style.display; n.style.display = 'none'; });
+            const prevWidth = el.style.width;
+            if (el.offsetWidth < 1040) el.style.width = '1120px';
+
+            try {
+                const canvas = await html2canvas(el, {
+                    scale: 2,
+                    useCORS: true,
+                    backgroundColor: '#ffffff',
+                    logging: false
+                });
+
+                const { jsPDF } = window.jspdf;
+                const pdf = new jsPDF('p', 'pt', 'letter');
+                const pageW = pdf.internal.pageSize.getWidth();
+                const pageH = pdf.internal.pageSize.getHeight();
+                const margin = 18;
+                const imgW = pageW - margin * 2;
+                const pageContentH = pageH - margin * 2;
+                const pxPerPt = canvas.width / imgW;
+                const sliceH_px = Math.floor(pageContentH * pxPerPt);
+
+                let yOffset = 0;
+                let pageIndex = 0;
+                while (yOffset < canvas.height) {
+                    const currentSliceH = Math.min(sliceH_px, canvas.height - yOffset);
+                    const pageCanvas = document.createElement('canvas');
+                    pageCanvas.width = canvas.width;
+                    pageCanvas.height = currentSliceH;
+                    const pCtx = pageCanvas.getContext('2d');
+                    pCtx.fillStyle = '#ffffff';
+                    pCtx.fillRect(0, 0, pageCanvas.width, pageCanvas.height);
+                    pCtx.drawImage(canvas, 0, yOffset, canvas.width, currentSliceH, 0, 0, canvas.width, currentSliceH);
+
+                    const imgData = pageCanvas.toDataURL('image/jpeg', 0.95);
+                    const drawH = currentSliceH / pxPerPt;
+                    if (pageIndex > 0) pdf.addPage();
+                    pdf.addImage(imgData, 'JPEG', margin, margin, imgW, drawH);
+
+                    yOffset += currentSliceH;
+                    pageIndex += 1;
+                }
+
+                const rawName = (document.getElementById('cli-pdf-title')?.innerText || 'Cliente_B2B')
+                    .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+                    .replace(/[^a-zA-Z0-9]+/g, '_').replace(/^_|_$/g, '');
+                pdf.save(`Ficha_Maestra_B2B_${rawName}_Snackeando.pdf`);
+                showToast('Ficha Maestra PDF descargada exitosamente.');
+            } catch (err) {
+                console.error('Error PDF Cliente:', err);
+                alert('No se pudo generar el PDF: ' + err.message);
+            } finally {
+                el.style.width = prevWidth;
+                noPrints.forEach(n => { n.style.display = n.dataset.prevDisplay || ''; });
+                btn.disabled = false;
+                btn.innerHTML = origHtml;
                 if (window.lucide) lucide.createIcons();
             }
         }

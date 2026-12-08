@@ -82,3 +82,41 @@ insert into public.snackeando_eval_candidates (
     'Pendiente'
 )
 on conflict (username) do nothing;
+
+
+-- 4. Tabla de Clientes B2B, Leads y Cuestionario Maestro de Levantamiento
+create table if not exists public.snackeando_b2b_clients (
+    id uuid default gen_random_uuid() primary key,
+    created_at timestamp with time zone default timezone('utc'::text, now()) not null,
+    updated_at timestamp with time zone default timezone('utc'::text, now()) not null,
+    company_name text not null,
+    legal_name text default '',
+    rfc text default '',
+    classification text default 'Lead por Contratar' not null, -- 'Lead por Contratar' | 'Cliente Contratado'
+    stage text default 'Prospección' not null,
+    sales_rep text default 'Jacobo Masri' not null,
+    contact_name text default '',
+    contact_role text default '',
+    contact_phone text default '',
+    contact_email text default '',
+    municipality text default '',
+    address text default '',
+    machine_ids text default '',
+    headcount integer default 0,
+    completion_pct integer default 0,
+    questionnaire jsonb not null default '{}'::jsonb
+);
+
+alter table public.snackeando_b2b_clients disable row level security;
+
+drop policy if exists "Permitir select publica b2b_clients" on public.snackeando_b2b_clients;
+create policy "Permitir select publica b2b_clients" on public.snackeando_b2b_clients for select using (true);
+
+drop policy if exists "Permitir insert publica b2b_clients" on public.snackeando_b2b_clients;
+create policy "Permitir insert publica b2b_clients" on public.snackeando_b2b_clients for insert with check (true);
+
+drop policy if exists "Permitir update publica b2b_clients" on public.snackeando_b2b_clients;
+create policy "Permitir update publica b2b_clients" on public.snackeando_b2b_clients for update using (true) with check (true);
+
+drop policy if exists "Permitir delete publica b2b_clients" on public.snackeando_b2b_clients;
+create policy "Permitir delete publica b2b_clients" on public.snackeando_b2b_clients for delete using (true);
