@@ -18,7 +18,14 @@
     <!-- html2canvas & jsPDF for 1-click pixel-identical digital PDF download -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script>
+        if (window.location.search.indexOf('ficha=') !== -1) {
+            document.documentElement.classList.add('is-client-ficha-mode');
+        }
+    </script>
     <style>
+        html.is-client-ficha-mode #view-login { display: none !important; }
+
         :root {
             --bg-dark: #070a12;
             --bg-card: rgba(15, 21, 36, 0.85);
@@ -1401,6 +1408,10 @@
                         <i data-lucide="refresh-cw" style="width: 14px; height: 14px;"></i>
                         Actualizar
                     </button>
+                    <button type="button" class="btn btn-outline btn-sm" style="border-color: rgba(59, 130, 246, 0.45); color: #60a5fa;" onclick="openShareClientModal(null)">
+                        <i data-lucide="share-2" style="width: 14px; height: 14px;"></i>
+                        Liga General para Clientes
+                    </button>
                     <button type="button" class="btn btn-outline btn-sm" style="border-color: rgba(197, 168, 128, 0.45); color: var(--accent-bronze);" onclick="startNewClientQuestionnaire('Lead por Contratar')">
                         <i data-lucide="plus-circle" style="width: 14px; height: 14px;"></i>
                         Nuevo Lead por Contratar
@@ -1528,6 +1539,10 @@
                             </div>
                         </div>
                         <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                            <button type="button" class="btn btn-primary btn-sm" onclick="saveAndShareClientLink()">
+                                <i data-lucide="send" style="width: 14px; height: 14px;"></i>
+                                Enviar Liga al Cliente
+                            </button>
                             <button type="button" class="btn btn-outline btn-sm" onclick="copyClientWhatsappSummary()">
                                 <i data-lucide="message-square" style="width: 14px; height: 14px;"></i>
                                 Copiar Minuta WA
@@ -1541,6 +1556,16 @@
                                 Guardar en Supabase
                             </button>
                         </div>
+                    </div>
+
+                    <div id="qf-client-response-banner" class="hidden" style="background: rgba(16, 185, 129, 0.12); border: 1px solid rgba(16, 185, 129, 0.42); border-radius: 14px; padding: 14px 18px; margin-bottom: 18px;">
+                        <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;">
+                            <div style="font-size: 0.86rem; color: #d1fae5;">
+                                <strong style="color: #34d399;">✓ Cuestionario respondido directamente por el cliente:</strong>
+                                <span id="qf-client-response-date"></span>
+                            </div>
+                        </div>
+                        <div id="qf-client-comments-box" class="hidden" style="margin-top: 8px; padding-top: 8px; border-top: 1px solid rgba(16,185,129,0.25); font-size: 0.84rem; color: #fff;"></div>
                     </div>
 
                     <!-- PASO 0: HANDOFF INTERNO (VENDEDOR) & ENCUADRE RENTA CERO EN LLAMADA -->
@@ -2071,6 +2096,438 @@
         </div>
     </div>
 
+
+    <!-- ========================================================= -->
+    <!-- VIEW 6: EXTERNAL CLIENT SELF-SERVICE ONBOARDING PORTAL    -->
+    <!-- ========================================================= -->
+    <section id="view-client-portal" class="container hidden" style="max-width: 980px;">
+        <div id="cp-loading-box" class="card" style="text-align: center; padding: 48px;">
+            <p style="font-size: 0.96rem; color: var(--text-muted);">Cargando ficha corporativa de Snackeando...</p>
+        </div>
+
+        <div id="cp-main-wrapper" class="hidden">
+            <!-- Executive Welcome & Renta Cero Summary -->
+            <div class="q-block-card highlight-bronze" style="margin-bottom: 22px;">
+                <span class="badge badge-green" style="margin-bottom: 10px;">
+                    <i data-lucide="sparkles" style="width: 13px; height: 13px;"></i>
+                    Bienvenido a Snackeando · Operación Corporativa Llave en Mano
+                </span>
+                <h1 class="serif" id="cp-welcome-title" style="font-size: 1.95rem; color: #fff; margin-bottom: 8px;">
+                    Ficha de Alta Operativa y Bienestar Laboral
+                </h1>
+                <p style="font-size: 0.92rem; color: #d1d5db; line-height: 1.6; margin-bottom: 18px;">
+                    Para coordinar una operación impecable de su máquina expendedora inteligente <strong>Snackeando</strong>, le agradecemos completar o confirmar la siguiente información operativa, de acceso y contacto (toma <strong>3 minutos</strong>).
+                </p>
+
+                <div class="grid-4" style="gap: 12px;">
+                    <div style="background: rgba(16, 185, 129, 0.09); border: 1px solid rgba(16, 185, 129, 0.3); border-radius: 12px; padding: 12px 14px;">
+                        <div style="font-size: 0.75rem; font-weight: 800; color: #34d399; text-transform: uppercase; margin-bottom: 4px;">1. Renta Cero ($0 MXN)</div>
+                        <div style="font-size: 0.8rem; color: #e5e7eb; line-height: 1.45;">Su empresa no paga renta, instalación, resurtido ni mantenimiento técnico.</div>
+                    </div>
+                    <div style="background: rgba(197, 168, 128, 0.09); border: 1px solid rgba(197, 168, 128, 0.3); border-radius: 12px; padding: 12px 14px;">
+                        <div style="font-size: 0.75rem; font-weight: 800; color: var(--accent-bronze); text-transform: uppercase; margin-bottom: 4px;">2. Precios Accesibles</div>
+                        <div style="font-size: 0.8rem; color: #e5e7eb; line-height: 1.45;">Precios preferenciales al colaborador gracias a nuestro modelo de pantalla digital.</div>
+                    </div>
+                    <div style="background: rgba(59, 130, 246, 0.09); border: 1px solid rgba(59, 130, 246, 0.3); border-radius: 12px; padding: 12px 14px;">
+                        <div style="font-size: 0.75rem; font-weight: 800; color: #60a5fa; text-transform: uppercase; margin-bottom: 4px;">3. Pantalla RH Gratis</div>
+                        <div style="font-size: 0.8rem; color: #e5e7eb; line-height: 1.45;">Espacio sin costo en la pantalla Full HD superior para comunicados internos de su empresa.</div>
+                    </div>
+                    <div style="background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.14); border-radius: 12px; padding: 12px 14px;">
+                        <div style="font-size: 0.75rem; font-weight: 800; color: #f3f4f6; text-transform: uppercase; margin-bottom: 4px;">4. Cero Carga para RH</div>
+                        <div style="font-size: 0.8rem; color: #e5e7eb; line-height: 1.45;">Monitoreo en tiempo real y soporte directo al trabajador vía código QR en el equipo.</div>
+                    </div>
+                </div>
+            </div>
+
+            <form id="cp-form" onsubmit="submitExternalClientForm(event)">
+                <!-- SECCIÓN 1: EMPRESA Y CONTACTO PRINCIPAL -->
+                <div class="q-block-card">
+                    <div class="q-block-header">
+                        <div>
+                            <div class="q-step-tag">Sección 1 de 6 · Datos Generales</div>
+                            <div class="q-block-title">Datos de su Empresa y Contacto Principal</div>
+                        </div>
+                    </div>
+                    <div class="grid-3" style="margin-bottom: 14px;">
+                        <div>
+                            <label class="field-label" for="cp-company-name">Nombre Comercial de la Empresa *</label>
+                            <input type="text" id="cp-company-name" required placeholder="Ej. Planta Industrial Lerma">
+                        </div>
+                        <div>
+                            <label class="field-label" for="cp-legal-name">Razón Social</label>
+                            <input type="text" id="cp-legal-name" placeholder="Ej. Industrial Lerma S.A. de C.V.">
+                        </div>
+                        <div>
+                            <label class="field-label" for="cp-rfc">RFC</label>
+                            <input type="text" id="cp-rfc" style="text-transform: uppercase;" placeholder="Ej. ILE150410XX1">
+                        </div>
+                    </div>
+                    <div class="grid-2" style="margin-bottom: 14px;">
+                        <div>
+                            <label class="field-label" for="cp-municipality">Municipio / Parque Industrial *</label>
+                            <input type="text" id="cp-municipality" required placeholder="Ej. Parque Industrial Lerma / Ocoyoacac">
+                        </div>
+                        <div>
+                            <label class="field-label" for="cp-address">Dirección Completa del Centro de Trabajo *</label>
+                            <input type="text" id="cp-address" required placeholder="Calle, Número, Colonia/Parque, C.P., Estado">
+                        </div>
+                    </div>
+                    <div class="grid-4">
+                        <div>
+                            <label class="field-label" for="cp-contact-name">Su Nombre Completo *</label>
+                            <input type="text" id="cp-contact-name" required placeholder="Nombre y Apellido">
+                        </div>
+                        <div>
+                            <label class="field-label" for="cp-contact-role">Puesto / Área *</label>
+                            <input type="text" id="cp-contact-role" required placeholder="Ej. Gerente de RH / Planta">
+                        </div>
+                        <div>
+                            <label class="field-label" for="cp-contact-phone">Celular / WhatsApp *</label>
+                            <input type="text" id="cp-contact-phone" required placeholder="Ej. 55 1234 5678">
+                        </div>
+                        <div>
+                            <label class="field-label" for="cp-contact-email">Correo Electrónico *</label>
+                            <input type="email" id="cp-contact-email" required placeholder="nombre@empresa.com">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- SECCIÓN 2: PLANTILLA, TURNOS Y PREFERENCIAS -->
+                <div class="q-block-card">
+                    <div class="q-block-header">
+                        <div>
+                            <div class="q-step-tag">Sección 2 de 6 · Dimensionamiento de Abasto</div>
+                            <div class="q-block-title">Plantilla en Sitio, Turnos y Preferencias de Consumo</div>
+                            <div class="q-block-desc">Nos ayuda a programar la frecuencia exacta de resurtido para evitar desabasto en días pico.</div>
+                        </div>
+                    </div>
+                    <div class="grid-4" style="margin-bottom: 14px;">
+                        <div>
+                            <label class="field-label" for="cp-headcount">Colaboradores en Sitio *</label>
+                            <input type="number" id="cp-headcount" min="1" required placeholder="Ej. 220">
+                        </div>
+                        <div>
+                            <label class="field-label" for="cp-split-staff">% Operativos vs. Admin</label>
+                            <input type="text" id="cp-split-staff" placeholder="Ej. 80% Planta / 20% Oficinas">
+                        </div>
+                        <div>
+                            <label class="field-label" for="cp-shifts">Esquema de Turnos *</label>
+                            <select id="cp-shifts" required>
+                                <option value="">-- Seleccionar --</option>
+                                <option value="1 Turno (Matutino)">1 Turno (Matutino)</option>
+                                <option value="2 Turnos (Matutino y Vespertino)">2 Turnos (Matutino y Vespertino)</option>
+                                <option value="3 Turnos (Operación 24 horas)">3 Turnos (Operación 24 horas)</option>
+                                <option value="Turnos 12x12 / Continuo">Turnos 12x12 / Continuo</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="field-label" for="cp-weekend-ops">Operación Fin de Semana</label>
+                            <select id="cp-weekend-ops">
+                                <option value="Solo Lunes a Viernes">Solo Lunes a Viernes</option>
+                                <option value="Lunes a Sábado (medio día)">Lunes a Sábado (medio día)</option>
+                                <option value="Lunes a Domingo (24/7)">Lunes a Domingo (24/7)</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="grid-3" style="margin-bottom: 14px;">
+                        <div>
+                            <label class="field-label" for="cp-break-hours">Horarios de Comida / Descanso</label>
+                            <input type="text" id="cp-break-hours" placeholder="Ej. 13:00 a 15:00 y 22:00 a 23:00">
+                        </div>
+                        <div>
+                            <label class="field-label" for="cp-payday">Frecuencia de Pago de Nómina</label>
+                            <select id="cp-payday">
+                                <option value="">-- Seleccionar --</option>
+                                <option value="Semanal (Viernes)">Semanal (Viernes)</option>
+                                <option value="Semanal (Jueves / Otro)">Semanal (Jueves / Otro)</option>
+                                <option value="Catorcenal (Viernes)">Catorcenal (Viernes)</option>
+                                <option value="Quincenal (15 y fin de mes)">Quincenal (15 y fin de mes)</option>
+                                <option value="Mixto (Semanal Planta + Quincenal Admin)">Mixto (Semanal Planta + Quincenal Admin)</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="field-label" for="cp-payment-pref">Forma de Pago Más Usada por su Personal</label>
+                            <select id="cp-payment-pref">
+                                <option value="Mixto (Efectivo y Tarjeta Contactless)">Mixto (Efectivo y Tarjeta Contactless)</option>
+                                <option value="Mayoría Tarjeta / Contactless">Mayoría Tarjeta / Contactless</option>
+                                <option value="Mayoría Efectivo / Monedas">Mayoría Efectivo / Monedas</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="grid-3">
+                        <div>
+                            <label class="field-label" for="cp-current-options">Servicios Actuales (Comedor / Tienda)</label>
+                            <input type="text" id="cp-current-options" placeholder="Ej. Comedor a mediodía, sin tienda en turno nocturno">
+                        </div>
+                        <div>
+                            <label class="field-label" for="cp-union">¿Participa Representación Sindical?</label>
+                            <select id="cp-union">
+                                <option value="No / Sin participación sindical">No aplica</option>
+                                <option value="Sí · Comunicar beneficio en conjunto">Sí · Nos gustaría comunicar el beneficio juntos</option>
+                                <option value="Sí · Requiere autorización del comité">Sí · Requiere visto bueno del comité</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="field-label" for="cp-product-prefs">Preferencias o Restricciones de Productos</label>
+                            <input type="text" id="cp-product-prefs" placeholder="Ej. Sin envases de vidrio, incluir sopas/semillas">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- SECCIÓN 3: SITIO FÍSICO, ENERGÍA 110V 24/7 Y SEÑAL -->
+                <div class="q-block-card">
+                    <div class="q-block-header">
+                        <div>
+                            <div class="q-step-tag">Sección 3 de 6 · Requerimientos del Punto</div>
+                            <div class="q-block-title">Ubicación de la Máquina, Energía 110V (24/7) y Señal</div>
+                            <div class="q-block-desc">La máquina requiere ~1 m² bajo techo (1.00 m ancho × 1.00 m fondo × 2.15 m alto) y toma estándar 110V encendida 24/7 para refrigeración y telemetría.</div>
+                        </div>
+                    </div>
+                    <div class="grid-3" style="margin-bottom: 14px;">
+                        <div>
+                            <label class="field-label" for="cp-spot-area">Área Asignada Dentro de sus Instalaciones *</label>
+                            <input type="text" id="cp-spot-area" required placeholder="Ej. Comedor principal / Pasillo de producción">
+                        </div>
+                        <div>
+                            <label class="field-label" for="cp-maneuver">Acceso Físico para Maniobra del Equipo</label>
+                            <select id="cp-maneuver">
+                                <option value="Planta baja · Acceso plano y puertas >= 1.05m">Planta baja · Acceso plano directo</option>
+                                <option value="Cuenta con rampa / montacargas industrial">Cuenta con rampa o montacargas</option>
+                                <option value="Hay escalones o puerta angosta (requiere maniobra)">Hay escalones o puerta angosta</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="field-label" for="cp-cell-signal">Cobertura Celular en ese Punto (Para Pagos con Tarjeta)</label>
+                            <select id="cp-cell-signal">
+                                <option value="Buena señal celular (Telcel / AT&T)">Sí hay buena señal celular (Telcel / AT&amp;T)</option>
+                                <option value="Señal intermitente (validar antena)">Señal regular / intermitente</option>
+                                <option value="Nave sin señal · Requiere red Wi-Fi invitados">Poca o nula señal dentro de la nave (requiere Wi-Fi)</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="chk-grid" style="margin-bottom: 12px;">
+                        <label class="chk-tile"><input type="checkbox" id="cp-tech-roof" onchange="toggleTileStyle(this)"><span>El punto está <strong>bajo techo, ventilado y con piso firme nivelado</strong>.</span></label>
+                        <label class="chk-tile"><input type="checkbox" id="cp-tech-space" onchange="toggleTileStyle(this)"><span>Cuenta con <strong>espacio frontal libre</strong> para abrir la puerta a 90° durante el surtido.</span></label>
+                        <label class="chk-tile"><input type="checkbox" id="cp-tech-110v" onchange="toggleTileStyle(this)"><span>Cuenta con <strong>contacto eléctrico 110V–120V con tierra física</strong> a menos de 1.5 metros.</span></label>
+                        <label class="chk-tile"><input type="checkbox" id="cp-tech-247" onchange="toggleTileStyle(this)"><span>Confirmamos que el contacto <strong>permanece con energía 24/7</strong> (sin apagarse en noches o fines de semana).</span></label>
+                    </div>
+                    <div>
+                        <label class="field-label" for="cp-tech-notes">Notas Adicionales sobre el Punto o Red Wi-Fi (Opcional)</label>
+                        <input type="text" id="cp-tech-notes" placeholder="Comentarios adicionales sobre electricidad, ubicación o acceso...">
+                    </div>
+                </div>
+
+                <!-- SECCIÓN 4: LOGÍSTICA DE ACCESO Y SEGURIDAD INDUSTRIAL (EPP) -->
+                <div class="q-block-card">
+                    <div class="q-block-header">
+                        <div>
+                            <div class="q-step-tag">Sección 4 de 6 · Ingreso de Nuestro Operador de Ruta</div>
+                            <div class="q-block-title">Horarios de Recepción, Caseta de Vigilancia y EPP</div>
+                        </div>
+                    </div>
+                    <div class="grid-3" style="margin-bottom: 14px;">
+                        <div>
+                            <label class="field-label" for="cp-restock-window">Días y Horarios Autorizados para Resurtir *</label>
+                            <input type="text" id="cp-restock-window" required placeholder="Ej. Lunes a Viernes de 8:00 a 17:00 hrs">
+                        </div>
+                        <div>
+                            <label class="field-label" for="cp-cart-parking">Área de Estacionamiento y Uso de Diablito</label>
+                            <input type="text" id="cp-cart-parking" placeholder="Ej. Acceso por caseta 2 · Sí se permite diablito con goma">
+                        </div>
+                        <div>
+                            <label class="field-label" for="cp-gate-contact">Contacto que Autoriza Ingreso en Vigilancia</label>
+                            <input type="text" id="cp-gate-contact" placeholder="Nombre y teléfono / extensión">
+                        </div>
+                    </div>
+                    <div class="grid-2">
+                        <div>
+                            <label class="field-label" style="margin-bottom: 8px;">¿Qué documentos piden a nuestro operador al ingresar?</label>
+                            <div style="display: flex; flex-direction: column; gap: 8px;">
+                                <label class="chk-tile"><input type="checkbox" id="cp-acc-ine" onchange="toggleTileStyle(this)"><span>Identificación Oficial vigente (INE)</span></label>
+                                <label class="chk-tile"><input type="checkbox" id="cp-acc-imss" onchange="toggleTileStyle(this)"><span>Comprobante de alta IMSS / SUA vigente</span></label>
+                                <label class="chk-tile"><input type="checkbox" id="cp-acc-placas" onchange="toggleTileStyle(this)"><span>Registro previo de vehículo / placas</span></label>
+                                <label class="chk-tile"><input type="checkbox" id="cp-acc-bitacora" onchange="toggleTileStyle(this)"><span>Registro de cajas de producto en caseta</span></label>
+                            </div>
+                        </div>
+                        <div>
+                            <label class="field-label" style="margin-bottom: 8px;">¿Qué Equipo de Protección (EPP) debe portar en sitio?</label>
+                            <div style="display: flex; flex-direction: column; gap: 8px;">
+                                <label class="chk-tile"><input type="checkbox" id="cp-epp-botas" onchange="toggleTileStyle(this)"><span>Botas de seguridad con casquillo</span></label>
+                                <label class="chk-tile"><input type="checkbox" id="cp-epp-chaleco" onchange="toggleTileStyle(this)"><span>Chaleco reflejante</span></label>
+                                <label class="chk-tile"><input type="checkbox" id="cp-epp-casco" onchange="toggleTileStyle(this)"><span>Casco y/o lentes de seguridad</span></label>
+                                <label class="chk-tile"><input type="checkbox" id="cp-epp-cofia" onchange="toggleTileStyle(this)"><span>Cofia / cubrebocas (en zona de comedor)</span></label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- SECCIÓN 5: PANTALLA DIGITAL SUPERIOR Y OPERACIÓN -->
+                <div class="q-block-card">
+                    <div class="q-block-header">
+                        <div>
+                            <div class="q-step-tag">Sección 5 de 6 · Beneficio de Comunicación Interna</div>
+                            <div class="q-block-title">Pantalla Multimedia Superior y Calendario Operativo</div>
+                        </div>
+                    </div>
+                    <div class="grid-3" style="margin-bottom: 14px;">
+                        <div>
+                            <label class="field-label" for="cp-screen-contact">Contacto para Envío de Videos de RH (MP4 Full HD)</label>
+                            <input type="text" id="cp-screen-contact" placeholder="Nombre y correo de Comunicación Interna / RH">
+                        </div>
+                        <div>
+                            <label class="field-label" for="cp-screen-msg">Mensaje Institucional Deseado en Pantalla</label>
+                            <input type="text" id="cp-screen-msg" placeholder="Ej. Beneficio gestionado por [Su Empresa] para ti">
+                        </div>
+                        <div>
+                            <label class="field-label" for="cp-screen-restrictions">Marcas Competidoras o Giros Restringidos en Pantalla</label>
+                            <input type="text" id="cp-screen-restrictions" placeholder="Ej. No anunciar competidores directos de nuestro giro">
+                        </div>
+                    </div>
+                    <div class="grid-2">
+                        <label class="chk-tile"><input type="checkbox" id="cp-gov-qr" checked onchange="toggleTileStyle(this)"><span>De acuerdo en mantener visible el <strong>QR / WhatsApp de Soporte Directo Snackeando</strong> en la máquina para atender directo a los colaboradores.</span></label>
+                        <div>
+                            <label class="field-label" for="cp-plant-shutdowns">Paros de Planta, Inventarios o Vacaciones Próximas</label>
+                            <input type="text" id="cp-plant-shutdowns" placeholder="Ej. Vacaciones decembrinas 24 dic - 1 ene / Operación normal">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- SECCIÓN 6: DATOS PARA CONTRATO DE COMODATO / SERVICIO -->
+                <div class="q-block-card">
+                    <div class="q-block-header">
+                        <div>
+                            <div class="q-step-tag">Sección 6 de 6 · Formalización sin Costo (INDW TRADING, S.A. DE C.V.)</div>
+                            <div class="q-block-title">Contacto para Contrato Corporativo y Comentarios Finales</div>
+                            <div class="q-block-desc">El convenio respalda la propiedad del equipo a Costo $0 para su empresa (vigencia 12 meses, con salida libre sin penalización avisando con 30 días).</div>
+                        </div>
+                    </div>
+                    <div class="grid-2" style="margin-bottom: 14px;">
+                        <div>
+                            <label class="field-label" for="cp-legal-contact">Nombre y Correo de Jurídico / Compras (Para enviar borrador)</label>
+                            <input type="text" id="cp-legal-contact" placeholder="Ej. Lic. Roberto Díaz · juridico@empresa.com">
+                        </div>
+                        <div>
+                            <label class="field-label" for="cp-client-comments">Comentarios o Solicitudes Especiales</label>
+                            <input type="text" id="cp-client-comments" placeholder="Cualquier detalle adicional que debamos considerar...">
+                        </div>
+                    </div>
+
+                    <label class="field-label" style="margin-bottom: 8px;">Marque los documentos con los que ya cuenta listos para enviarnos por correo/WhatsApp:</label>
+                    <div class="chk-grid" style="margin-bottom: 20px;">
+                        <label class="chk-tile"><input type="checkbox" id="cp-kyc-csf" onchange="toggleTileStyle(this)"><span>1. Constancia de Situación Fiscal (CSF actualizada)</span></label>
+                        <label class="chk-tile"><input type="checkbox" id="cp-kyc-acta" onchange="toggleTileStyle(this)"><span>2. Acta Constitutiva y Poder del Representante Legal</span></label>
+                        <label class="chk-tile"><input type="checkbox" id="cp-kyc-ine" onchange="toggleTileStyle(this)"><span>3. Identificación Oficial (INE) del Representante Legal</span></label>
+                        <label class="chk-tile"><input type="checkbox" id="cp-kyc-domicilio" onchange="toggleTileStyle(this)"><span>4. Comprobante de Domicilio del centro de trabajo</span></label>
+                    </div>
+
+                    <div style="display: flex; justify-content: flex-end;">
+                        <button type="submit" id="btn-cp-submit" class="btn btn-emerald" style="padding: 14px 28px; font-size: 0.96rem;">
+                            <i data-lucide="send" style="width: 18px; height: 18px;"></i>
+                            Enviar Ficha Operativa a Snackeando
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- VIEW 7: CLIENT SUBMISSION CONFIRMATION                    -->
+    <!-- ========================================================= -->
+    <section id="view-client-thanks" class="container-narrow hidden" style="padding-top: 48px;">
+        <div class="card" style="text-align: center; padding: 44px 30px;">
+            <div style="width: 72px; height: 72px; border-radius: 50%; background: rgba(16, 185, 129, 0.15); border: 2px solid var(--accent-emerald); display: flex; align-items: center; justify-content: center; margin: 0 auto 20px;">
+                <i data-lucide="check-circle-2" style="width: 38px; height: 38px; color: var(--accent-emerald);"></i>
+            </div>
+            <h2 class="serif" style="font-size: 1.95rem; color: #fff; margin-bottom: 10px;">
+                ¡Información Operativa Recibida!
+            </h2>
+            <p style="font-size: 0.95rem; color: #d1d5db; max-width: 560px; margin: 0 auto 22px; line-height: 1.65;">
+                Muchas gracias. Nuestra Dirección de Operaciones y Logística de <strong>Snackeando (INDW TRADING, S.A. de C.V.)</strong> ya recibió sus lineamientos para garantizar un servicio impecable.
+            </p>
+
+            <div style="background: rgba(255,255,255,0.03); border: 1px solid rgba(197, 168, 128, 0.32); border-radius: 14px; padding: 18px 20px; text-align: left; margin-bottom: 22px;">
+                <div style="font-size: 0.8rem; font-weight: 800; color: var(--accent-bronze); text-transform: uppercase; letter-spacing: 0.8px; margin-bottom: 8px;">
+                    Siguiente Paso · Documentación para Convenio de Servicio ($0 Costo)
+                </div>
+                <p style="font-size: 0.84rem; color: #d1d5db; margin-bottom: 10px;">
+                    Para enviarle su convenio listo para revisión/firma, puede compartirnos sus 4 documentos corporativos (<strong>CSF, Acta Constitutiva/Poder, INE Rep. Legal y Comprobante de Domicilio</strong>) directamente por cualquiera de estos canales:
+                </p>
+                <div style="display: flex; gap: 10px; flex-wrap: wrap; margin-top: 12px;">
+                    <a href="mailto:mmendez@induwell.com?subject=Documentacion%20Convenio%20Snackeando" class="btn btn-primary btn-sm" style="text-decoration: none;">
+                        Enviar por Correo (mmendez@induwell.com)
+                    </a>
+                    <a href="https://wa.me/525576107392" target="_blank" class="btn btn-emerald btn-sm" style="text-decoration: none;">
+                        WhatsApp Directo (+52 55 7610 7392)
+                    </a>
+                </div>
+            </div>
+
+            <div style="font-size: 0.8rem; color: var(--text-muted);">
+                SNACKEANDO · Soluciones de Vending Inteligente y Bienestar Laboral
+            </div>
+        </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- MODAL: SHARE EXTERNAL LINK WITH CLIENT                    -->
+    <!-- ========================================================= -->
+    <div id="modal-share-client-link" class="modal-backdrop hidden">
+        <div class="modal-box" style="max-width: 640px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px;">
+                <div>
+                    <span class="badge badge-green" style="margin-bottom: 4px;">Enlace Externo para Cliente</span>
+                    <h3 class="serif" id="share-modal-title" style="font-size: 1.35rem; color: #fff;">Enviar Cuestionario Digital al Cliente</h3>
+                </div>
+                <button type="button" class="btn btn-outline btn-sm" onclick="closeShareClientModal()">✕</button>
+            </div>
+
+            <p style="font-size: 0.84rem; color: var(--text-muted); margin-bottom: 14px; line-height: 1.5;">
+                Al abrir esta liga, el cliente verá <strong>únicamente</strong> una portada ejecutiva con el resumen del beneficio <strong>Renta Cero</strong> y el formulario limpio (sin ver tus notas internas ni el portal de candidatos). Sus respuestas actualizarán tu tabla en Supabase automáticamente.
+            </p>
+
+            <div id="share-rep-selector-wrap" class="hidden" style="margin-bottom: 14px;">
+                <label class="field-label" for="share-general-rep">Asignar Ejecutivo a esta Liga General</label>
+                <select id="share-general-rep" onchange="refreshGeneralShareLink()">
+                    <option value="Jacobo Masri">Jacobo Masri</option>
+                    <option value="Miguel Méndez">Miguel Méndez</option>
+                    <option value="Equipo Comercial">Equipo Comercial</option>
+                </select>
+            </div>
+
+            <div style="margin-bottom: 14px;">
+                <label class="field-label" for="share-client-url">Liga Directa del Cuestionario</label>
+                <div style="display: flex; gap: 8px;">
+                    <input type="text" id="share-client-url" readonly style="font-size: 0.82rem; color: var(--accent-bronze);">
+                    <button type="button" class="btn btn-outline btn-sm" onclick="copyShareUrlOnly()" style="white-space: nowrap;">
+                        <i data-lucide="link" style="width: 14px; height: 14px;"></i>
+                        Copiar Liga
+                    </button>
+                    <a id="share-preview-link" href="#" target="_blank" class="btn btn-outline btn-sm" style="white-space: nowrap; text-decoration: none;">
+                        <i data-lucide="external-link" style="width: 14px; height: 14px;"></i>
+                        Abrir
+                    </a>
+                </div>
+            </div>
+
+            <div style="margin-bottom: 18px;">
+                <label class="field-label" for="share-client-msg">Mensaje Listo para WhatsApp o Correo (Editable)</label>
+                <textarea id="share-client-msg" style="min-height: 175px; font-size: 0.84rem;"></textarea>
+            </div>
+
+            <div style="display: flex; justify-content: flex-end; gap: 10px; flex-wrap: wrap;">
+                <button type="button" class="btn btn-outline" onclick="copyShareFullMessage()">
+                    <i data-lucide="copy" style="width: 15px; height: 15px;"></i>
+                    Copiar Mensaje + Liga
+                </button>
+                <button type="button" class="btn btn-emerald" onclick="sendShareViaWhatsapp()">
+                    <i data-lucide="send" style="width: 15px; height: 15px;"></i>
+                    Enviar por WhatsApp
+                </button>
+            </div>
+        </div>
+    </div>
+
     <script>
         // ============================================================
         // 1. SUPABASE CONFIGURATION & STATE
@@ -2384,6 +2841,18 @@ create policy "Permitir acceso publico b2b_clients" on public.snackeando_b2b_cli
         // 2. INITIALIZATION
         // ============================================================
         document.addEventListener('DOMContentLoaded', async () => {
+            const urlParams = new URLSearchParams(window.location.search);
+            const fichaParam = urlParams.get('ficha');
+            if (fichaParam) {
+                document.title = 'Snackeando | Ficha de Alta Operativa y Bienestar Corporativo';
+                const brandSub = document.querySelector('.brand-sub');
+                if (brandSub) brandSub.innerText = 'Alta Operativa & Bienestar Corporativo B2B';
+                showView('view-client-portal');
+                if (window.lucide) lucide.createIcons();
+                await initSupabase();
+                await initExternalClientPortal(fichaParam, urlParams.get('rep'));
+                return;
+            }
             renderDynamicSjtSteps();
             if (window.lucide) lucide.createIcons();
             await initSupabase();
@@ -2425,14 +2894,16 @@ create policy "Permitir acceso publico b2b_clients" on public.snackeando_b2b_cli
         }
 
         function showView(viewId) {
-            ['view-login', 'view-briefing', 'view-exam', 'view-complete', 'view-admin'].forEach(id => {
-                document.getElementById(id).classList.add('hidden');
+            ['view-login', 'view-briefing', 'view-exam', 'view-complete', 'view-admin', 'view-client-portal', 'view-client-thanks'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.classList.add('hidden');
             });
             document.getElementById(viewId).classList.remove('hidden');
 
             const isExam = viewId === 'view-exam';
+            const isPublicClient = viewId === 'view-client-portal' || viewId === 'view-client-thanks';
             document.getElementById('exam-timer-container').classList.toggle('hidden', !isExam);
-            document.getElementById('btn-logout').classList.toggle('hidden', viewId === 'view-login' || isExam);
+            document.getElementById('btn-logout').classList.toggle('hidden', viewId === 'view-login' || isExam || isPublicClient);
 
             if (window.lucide) lucide.createIcons();
         }
@@ -4446,7 +4917,9 @@ create policy "Permitir acceso publico b2b_clients" on public.snackeando_b2b_cli
                 kyc_acta: Boolean(r.kyc_acta),
                 kyc_ine: Boolean(r.kyc_ine),
                 kyc_domicilio: Boolean(r.kyc_domicilio),
-                next_steps: r.next_steps || ''
+                next_steps: r.next_steps || '',
+                client_submitted_at: r.client_submitted_at || '',
+                client_comments: r.client_comments || ''
             };
             rec.kyc_count = [rec.kyc_csf, rec.kyc_acta, rec.kyc_ine, rec.kyc_domicilio].filter(Boolean).length;
             rec.completion_pct = computeClientCompletionPct(rec);
@@ -4555,6 +5028,7 @@ create policy "Permitir acceso publico b2b_clients" on public.snackeando_b2b_cli
                         <td>
                             ${clsBadge}
                             <div style="font-size: 0.76rem; color: #d1d5db; margin-top: 4px;">${escapeHtml(c.stage)}</div>
+                            ${c.client_submitted_at ? '<div style="margin-top:4px;"><span class="badge badge-green" style="font-size:0.66rem;">✓ Respondido por Cliente</span></div>' : ''}
                         </td>
                         <td>
                             <div style="font-weight: 600; color: var(--accent-bronze);">${escapeHtml(c.sales_rep)}</div>
@@ -4583,6 +5057,10 @@ create policy "Permitir acceso publico b2b_clients" on public.snackeando_b2b_cli
                             </div>
                         </td>
                         <td style="text-align: right; white-space: nowrap;">
+                            <button type="button" class="btn btn-emerald btn-sm" onclick="openShareClientModal('${c.id}')" title="Enviar Liga del Cuestionario al Cliente">
+                                <i data-lucide="send" style="width: 13px; height: 13px;"></i>
+                                Liga Cliente
+                            </button>
                             <button type="button" class="btn btn-primary btn-sm" onclick="openClientQuestionnaire('${c.id}')" title="Abrir Cuestionario Digital">
                                 <i data-lucide="clipboard-edit" style="width: 13px; height: 13px;"></i>
                                 Cuestionario
@@ -4725,6 +5203,24 @@ create policy "Permitir acceso publico b2b_clients" on public.snackeando_b2b_cli
             setChk('qf-kyc-domicilio', c.kyc_domicilio);
             setVal('qf-next-steps', c.next_steps);
 
+            const respBanner = document.getElementById('qf-client-response-banner');
+            const respDate = document.getElementById('qf-client-response-date');
+            const respComm = document.getElementById('qf-client-comments-box');
+            if (respBanner) {
+                if (c.client_submitted_at) {
+                    respBanner.classList.remove('hidden');
+                    respDate.innerText = new Date(c.client_submitted_at).toLocaleString('es-MX');
+                    if (c.client_comments) {
+                        respComm.classList.remove('hidden');
+                        respComm.innerHTML = `<strong>Comentarios del Cliente:</strong> ${escapeHtml(c.client_comments)}`;
+                    } else {
+                        respComm.classList.add('hidden');
+                    }
+                } else {
+                    respBanner.classList.add('hidden');
+                }
+            }
+
             updateLiveHeader();
             recalcFormProgress();
         }
@@ -4802,7 +5298,9 @@ create policy "Permitir acceso publico b2b_clients" on public.snackeando_b2b_cli
                 kyc_acta: k('qf-kyc-acta'),
                 kyc_ine: k('qf-kyc-ine'),
                 kyc_domicilio: k('qf-kyc-domicilio'),
-                next_steps: g('qf-next-steps')
+                next_steps: g('qf-next-steps'),
+                client_submitted_at: existing.client_submitted_at || '',
+                client_comments: existing.client_comments || ''
             });
         }
 
@@ -5289,6 +5787,306 @@ create policy "Permitir acceso publico b2b_clients" on public.snackeando_b2b_cli
                 btn.disabled = false;
                 btn.innerHTML = origHtml;
                 if (window.lucide) lucide.createIcons();
+            }
+        }
+
+
+        // ============================================================
+        // 11. SHAREABLE CLIENT LINK & EXTERNAL ONBOARDING ENGINE
+        // ============================================================
+        let shareTargetClientId = null;
+        let externalLoadedRecord = null;
+        let externalIsNewMode = false;
+
+        function getPortalBaseUrl() {
+            return window.location.origin + window.location.pathname;
+        }
+
+        function buildClientInviteText(companyName, contactName, linkUrl) {
+            const greeting = contactName ? `Hola ${contactName}` : `Hola`;
+            const compPart = companyName ? ` en *${companyName}*` : '';
+            return `${greeting}, un gusto saludarte de parte del equipo de *Snackeando* (INDW TRADING).\n\n` +
+                `Para dejar perfectamente coordinada la operación llave en mano bajo nuestro esquema *Renta Cero ($0 MXN de costo para la empresa)*${compPart} —incluyendo horarios de acceso a ruta, validación de toma eléctrica 110V, uso gratuito de la pantalla superior para sus comunicados internos y datos de convenio—, ¿nos ayudas completando esta breve ficha operativa (toma 3 minutos)?\n\n` +
+                `🔗 *Ficha de Alta Operativa Snackeando:*\n${linkUrl}\n\n` +
+                `Quedo atento a cualquier duda. ¡Muchas gracias!`;
+        }
+
+        async function saveAndShareClientLink() {
+            const rec = readFormIntoRecord();
+            if (!rec.company_name) {
+                alert('Ingresa al menos el Nombre Comercial de la Empresa para generar su liga personalizada (o usa el botón "Liga General para Clientes" en la parte superior).');
+                document.getElementById('qf-company-name').focus();
+                return;
+            }
+            const ok = await saveClientQuestionnaire(null);
+            if (ok) {
+                openShareClientModal(activeClientId);
+            }
+        }
+
+        function openShareClientModal(clientId) {
+            shareTargetClientId = clientId || null;
+            const repWrap = document.getElementById('share-rep-selector-wrap');
+            const titleEl = document.getElementById('share-modal-title');
+            const urlEl = document.getElementById('share-client-url');
+            const msgEl = document.getElementById('share-client-msg');
+            const prevA = document.getElementById('share-preview-link');
+
+            if (shareTargetClientId) {
+                const c = allB2bClients.find(x => x.id === shareTargetClientId);
+                repWrap.classList.add('hidden');
+                titleEl.innerText = `Enviar Cuestionario a ${c ? c.company_name : 'Cliente'}`;
+                const link = `${getPortalBaseUrl()}?ficha=${encodeURIComponent(shareTargetClientId)}`;
+                urlEl.value = link;
+                prevA.href = link;
+                msgEl.value = buildClientInviteText(c ? c.company_name : '', c ? c.contact_name : '', link);
+            } else {
+                repWrap.classList.remove('hidden');
+                titleEl.innerText = 'Liga General de Auto-Registro para Clientes';
+                refreshGeneralShareLink();
+            }
+
+            document.getElementById('modal-share-client-link').classList.remove('hidden');
+            if (window.lucide) lucide.createIcons();
+        }
+
+        function refreshGeneralShareLink() {
+            const rep = document.getElementById('share-general-rep')?.value || 'Jacobo Masri';
+            const link = `${getPortalBaseUrl()}?ficha=nuevo&rep=${encodeURIComponent(rep)}`;
+            document.getElementById('share-client-url').value = link;
+            document.getElementById('share-preview-link').href = link;
+            document.getElementById('share-client-msg').value = buildClientInviteText('', '', link);
+        }
+
+        function closeShareClientModal() {
+            document.getElementById('modal-share-client-link').classList.add('hidden');
+        }
+
+        function copyShareUrlOnly() {
+            const url = document.getElementById('share-client-url').value;
+            navigator.clipboard.writeText(url).then(() => {
+                showToast('Liga del cuestionario copiada al portapapeles.');
+            });
+        }
+
+        function copyShareFullMessage() {
+            const msg = document.getElementById('share-client-msg').value;
+            navigator.clipboard.writeText(msg).then(() => {
+                showToast('Invitación completa copiada lista para pegar en WhatsApp o Correo.');
+            });
+        }
+
+        function sendShareViaWhatsapp() {
+            const msg = document.getElementById('share-client-msg').value;
+            let phone = '';
+            if (shareTargetClientId) {
+                const c = allB2bClients.find(x => x.id === shareTargetClientId);
+                if (c && c.contact_phone) {
+                    const digits = c.contact_phone.replace(/\D/g, '');
+                    if (digits.length === 10) phone = '52' + digits;
+                    else if (digits.length >= 11) phone = digits;
+                }
+            }
+            const waUrl = phone
+                ? `https://wa.me/${phone}?text=${encodeURIComponent(msg)}`
+                : `https://wa.me/?text=${encodeURIComponent(msg)}`;
+            window.open(waUrl, '_blank');
+        }
+
+        async function fetchSingleClientById(clientId) {
+            if (!sb || !dbReady) return null;
+            const hasDedicated = await detectDedicatedClientsTable();
+            if (hasDedicated) {
+                const { data } = await sb.from('snackeando_b2b_clients').select('*').eq('id', clientId).limit(1);
+                if (data && data[0]) {
+                    return normalizeClientRecord({ ...data[0], ...(data[0].questionnaire || {}), id: data[0].id });
+                }
+            }
+            if (evalTablesReady) {
+                const { data } = await sb
+                    .from('snackeando_eval_submissions')
+                    .select('id, created_at, answers')
+                    .eq('candidate_username', `${CLI_SUB_PREFIX}${clientId}`)
+                    .limit(1);
+                if (data && data[0]) {
+                    return normalizeClientRecord({ ...(data[0].answers || {}), _submission_row_id: data[0].id, id: clientId });
+                }
+            }
+            return null;
+        }
+
+        async function initExternalClientPortal(fichaParam, repParam) {
+            const loadBox = document.getElementById('cp-loading-box');
+            const mainWrap = document.getElementById('cp-main-wrapper');
+
+            if (fichaParam === 'nuevo' || fichaParam === 'new') {
+                externalIsNewMode = true;
+                externalLoadedRecord = normalizeClientRecord({
+                    id: genUuid(),
+                    sales_rep: repParam || 'Jacobo Masri',
+                    classification: 'Cliente Contratado',
+                    stage: 'Máquina Colocada · Onboarding',
+                    gov_qr: true
+                });
+            } else {
+                externalIsNewMode = false;
+                const found = await fetchSingleClientById(fichaParam);
+                externalLoadedRecord = found || normalizeClientRecord({
+                    id: fichaParam,
+                    sales_rep: repParam || 'Jacobo Masri',
+                    classification: 'Cliente Contratado',
+                    stage: 'Máquina Colocada · Onboarding',
+                    gov_qr: true
+                });
+            }
+
+            populateExternalClientForm(externalLoadedRecord);
+            loadBox.classList.add('hidden');
+            mainWrap.classList.remove('hidden');
+            if (window.lucide) lucide.createIcons();
+        }
+
+        function populateExternalClientForm(c) {
+            if (c.company_name) {
+                document.getElementById('cp-welcome-title').innerText = `Ficha de Alta Operativa · ${c.company_name}`;
+            }
+            const setV = (id, v) => { const el = document.getElementById(id); if (el && v !== undefined && v !== null) el.value = v; };
+            const setK = (id, b) => { const el = document.getElementById(id); if (el) { el.checked = Boolean(b); toggleTileStyle(el); } };
+
+            setV('cp-company-name', c.company_name);
+            setV('cp-legal-name', c.legal_name);
+            setV('cp-rfc', c.rfc);
+            setV('cp-municipality', c.municipality);
+            setV('cp-address', c.address);
+            setV('cp-contact-name', c.contact_name);
+            setV('cp-contact-role', c.contact_role);
+            setV('cp-contact-phone', c.contact_phone);
+            setV('cp-contact-email', c.contact_email);
+
+            setV('cp-headcount', c.headcount || '');
+            setV('cp-split-staff', c.split_staff);
+            setV('cp-shifts', c.shifts);
+            setV('cp-weekend-ops', c.weekend_ops || 'Solo Lunes a Viernes');
+            setV('cp-break-hours', c.break_hours);
+            setV('cp-payday', c.payday);
+            setV('cp-payment-pref', c.payment_pref || 'Mixto (Efectivo y Tarjeta Contactless)');
+            setV('cp-current-options', c.current_options);
+            setV('cp-union', c.union_status || 'No / Sin participación sindical');
+            setV('cp-product-prefs', c.product_prefs);
+
+            setV('cp-spot-area', c.spot_area);
+            setV('cp-maneuver', c.maneuver || 'Planta baja · Acceso plano y puertas >= 1.05m');
+            setV('cp-cell-signal', c.cell_signal || 'Buena señal celular (Telcel / AT&T)');
+            setK('cp-tech-roof', c.tech_roof);
+            setK('cp-tech-space', c.tech_space);
+            setK('cp-tech-110v', c.tech_110v);
+            setK('cp-tech-247', c.tech_247);
+            setV('cp-tech-notes', c.tech_notes);
+
+            setV('cp-restock-window', c.restock_window);
+            setV('cp-cart-parking', c.cart_parking);
+            setV('cp-gate-contact', c.gate_contact);
+            setK('cp-acc-ine', c.acc_ine);
+            setK('cp-acc-imss', c.acc_imss);
+            setK('cp-acc-placas', c.acc_placas);
+            setK('cp-acc-bitacora', c.acc_bitacora);
+            setK('cp-epp-botas', c.epp_botas);
+            setK('cp-epp-chaleco', c.epp_chaleco);
+            setK('cp-epp-casco', c.epp_casco);
+            setK('cp-epp-cofia', c.epp_cofia);
+
+            setV('cp-screen-contact', c.screen_contact);
+            setV('cp-screen-msg', c.screen_msg);
+            setV('cp-screen-restrictions', c.screen_restrictions);
+            setK('cp-gov-qr', c.gov_qr !== undefined ? c.gov_qr : true);
+            setV('cp-plant-shutdowns', c.plant_shutdowns);
+
+            setV('cp-legal-contact', c.legal_contact);
+            setV('cp-client-comments', c.client_comments);
+            setK('cp-kyc-csf', c.kyc_csf);
+            setK('cp-kyc-acta', c.kyc_acta);
+            setK('cp-kyc-ine', c.kyc_ine);
+            setK('cp-kyc-domicilio', c.kyc_domicilio);
+        }
+
+        async function submitExternalClientForm(e) {
+            e.preventDefault();
+            const btn = document.getElementById('btn-cp-submit');
+            btn.disabled = true;
+            btn.innerText = 'Enviando información...';
+
+            const base = externalLoadedRecord || {};
+            const g = (id) => (document.getElementById(id)?.value || '').trim();
+            const k = (id) => Boolean(document.getElementById(id)?.checked);
+
+            const merged = normalizeClientRecord({
+                ...base,
+                updated_at: new Date().toISOString(),
+                client_submitted_at: new Date().toISOString(),
+                pitch_renta: true,
+                pitch_pantalla: true,
+                pitch_rh: true,
+                pitch_soporte: true,
+                company_name: g('cp-company-name'),
+                legal_name: g('cp-legal-name'),
+                rfc: g('cp-rfc').toUpperCase(),
+                municipality: g('cp-municipality'),
+                address: g('cp-address'),
+                contact_name: g('cp-contact-name'),
+                contact_role: g('cp-contact-role'),
+                contact_phone: g('cp-contact-phone'),
+                contact_email: g('cp-contact-email'),
+                headcount: parseInt(g('cp-headcount')) || 0,
+                split_staff: g('cp-split-staff'),
+                shifts: g('cp-shifts'),
+                weekend_ops: g('cp-weekend-ops'),
+                break_hours: g('cp-break-hours'),
+                payday: g('cp-payday'),
+                payment_pref: g('cp-payment-pref'),
+                current_options: g('cp-current-options'),
+                union_status: g('cp-union'),
+                product_prefs: g('cp-product-prefs'),
+                spot_area: g('cp-spot-area'),
+                maneuver: g('cp-maneuver'),
+                cell_signal: g('cp-cell-signal'),
+                tech_roof: k('cp-tech-roof'),
+                tech_space: k('cp-tech-space'),
+                tech_110v: k('cp-tech-110v'),
+                tech_247: k('cp-tech-247'),
+                tech_notes: g('cp-tech-notes'),
+                restock_window: g('cp-restock-window'),
+                cart_parking: g('cp-cart-parking'),
+                gate_contact: g('cp-gate-contact'),
+                acc_ine: k('cp-acc-ine'),
+                acc_imss: k('cp-acc-imss'),
+                acc_placas: k('cp-acc-placas'),
+                acc_bitacora: k('cp-acc-bitacora'),
+                epp_botas: k('cp-epp-botas'),
+                epp_chaleco: k('cp-epp-chaleco'),
+                acc_casco: k('cp-epp-casco'),
+                epp_casco: k('cp-epp-casco'),
+                epp_cofia: k('cp-epp-cofia'),
+                screen_contact: g('cp-screen-contact'),
+                screen_msg: g('cp-screen-msg'),
+                screen_restrictions: g('cp-screen-restrictions'),
+                gov_qr: k('cp-gov-qr'),
+                plant_shutdowns: g('cp-plant-shutdowns'),
+                legal_contact: g('cp-legal-contact'),
+                client_comments: g('cp-client-comments'),
+                kyc_csf: k('cp-kyc-csf'),
+                kyc_acta: k('cp-kyc-acta'),
+                kyc_ine: k('cp-kyc-ine'),
+                kyc_domicilio: k('cp-kyc-domicilio')
+            });
+
+            try {
+                await persistClientRecord(merged);
+                showView('view-client-thanks');
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            } catch (err) {
+                alert('Ocurrió un problema al enviar su información. Por favor intente nuevamente: ' + (err.message || err));
+                btn.disabled = false;
+                btn.innerText = 'Enviar Ficha Operativa a Snackeando';
             }
         }
 
