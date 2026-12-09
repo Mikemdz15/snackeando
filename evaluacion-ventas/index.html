@@ -6299,7 +6299,7 @@ create policy "Permitir acceso publico b2b_clients" on public.snackeando_b2b_cli
 
             const defaultSender = currentUserRole === 'Vendedor'
                 ? 'Equipo Comercial · Snackeando (ventas@snackeando.org)'
-                : 'Miguel Méndez · Snackeando (miguelmendez@snackeando.org)';
+                : 'Dirección Comercial · Snackeando (ventas@snackeando.org)';
 
             document.getElementById('kit-mail-to').value = (c && c.contact_email) ? c.contact_email : '';
             document.getElementById('kit-mail-name').value = (c && c.contact_name) ? c.contact_name : '';
@@ -6325,7 +6325,7 @@ create policy "Permitir acceso publico b2b_clients" on public.snackeando_b2b_cli
             const compSubject = company ? ` | ${company}` : '';
 
             document.getElementById('kit-mail-subject').value =
-                `Prestación a Costo $0 para sus colaboradores (snacks hasta 44% abajo de OXXO)${compSubject} · Snackeando`;
+                `Prestación a Costo $0 para sus colaboradores (snacks 42% en promedio abajo de OXXO)${compSubject} · Snackeando`;
 
             document.getElementById('kit-mail-body').value =
 `${greet}
@@ -6334,8 +6334,8 @@ En Snackeando ayudamos a empresas y plantas industriales a brindar un beneficio 
 
 ¿Qué incluye nuestra propuesta${compTxt}?
 • Renta Cero ($0 MXN): Sin costo de renta, instalación, resurtido ni mantenimiento para su empresa.
-• Ahorro real al bolsillo: Productos originales hasta 44% más económicos que en OXXO y 49% abajo de máquinas tradicionales (Auto Vend).
-• Pantalla Digital HD sin costo: Espacio gratuito en la parte superior del equipo para proyectar sus comunicados internos de RH, seguridad industrial o avisos al personal.
+• Ahorro real al bolsillo: Productos originales 42% más económicos en promedio que en OXXO y 48% abajo de máquinas tradicionales (Auto Vend).
+• Pantalla Digital integrada: Cada máquina cuenta con una pantalla superior donde Snackeando proyectará pauta publicitaria —lo que nos permite sostener la Renta Cero y precios bajos—, y que además ponemos a su disposición para publicar un comunicado interno mensual por parte de su empresa.
 • Operación 100% llave en mano: Resurtido continuo por telemetría y soporte directo al usuario vía código QR, sin carga operativa para RH.
 
 Comparto nuestro Kit Comercial Ejecutivo en línea (y archivos descargables):
@@ -6348,7 +6348,7 @@ Comparto nuestro Kit Comercial Ejecutivo en línea (y archivos descargables):
 
 Quedo a sus órdenes,
 ${sender}
-Web: https://snackeando.org`;
+Tel. / WhatsApp: 55 3333 2245 · Web: https://snackeando.org`;
         }
 
         function copyKitSubject() {
