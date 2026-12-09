@@ -4844,81 +4844,23 @@ create policy "Permitir acceso publico b2b_clients" on public.snackeando_b2b_cli
             let loadedFromCloud = false;
 
             if (sb && dbReady) {
-                const hasDedicated = await detectDedicatedClientsTable();
-                if (hasDedicated) {
-                    try {
-                        const { data, error } = await sb
-                            .from('snackeando_b2b_clients')
-                            .select('*')
-                            .order('updated_at', { ascending: false });
-                        if (!error && Array.isArray(data)) {
-                            loaded = data.map(row => normalizeClientRecord({
-                                ...row,
-                                ...(row.questionnaire || {}),
-                                id: row.id,
-                                created_at: row.created_at,
-                                updated_at: row.updated_at
-                            }));
-                            loadedFromCloud = true;
-                        }
-                    } catch (e) {
-                        console.warn('Dedicated table fetch fallback:', e);
+                try {
+                    const { data, error } = await sb
+                        .from('snackeando_b2b_clients')
+                        .select('*')
+                        .order('updated_at', { ascending: false });
+                    if (!error && Array.isArray(data)) {
+                        loaded = data.map(row => normalizeClientRecord({
+                            ...row,
+                            ...(row.questionnaire || {}),
+                            id: row.id,
+                            created_at: row.created_at,
+                            updated_at: row.updated_at
+                        }));
+                        loadedFromCloud = true;
                     }
-                }
-
-                // Also fetch any rows stored in snackeando_eval_submissions (__b2b_client__:*) and merge/migrate cleanly
-                if (evalTablesReady) {
-                    try {
-                        const { data: subRows, error: subErr } = await sb
-                            .from('snackeando_eval_submissions')
-                            .select('id, created_at, candidate_username, answers')
-                            .like('candidate_username', `${CLI_SUB_PREFIX}%`)
-                            .order('created_at', { ascending: false });
-                        if (!subErr && Array.isArray(subRows)) {
-                            const fromSubs = subRows.map(r => normalizeClientRecord({
-                                ...(r.answers || {}),
-                                _submission_row_id: r.id,
-                                id: (r.answers && r.answers.id) || r.candidate_username.replace(CLI_SUB_PREFIX, ''),
-                                created_at: (r.answers && r.answers.created_at) || r.created_at
-                            }));
-                            if (!loadedFromCloud) {
-                                loaded = fromSubs;
-                                loadedFromCloud = true;
-                            } else {
-                                const existingIds = new Set(loaded.map(x => x.id));
-                                for (const item of fromSubs) {
-                                    if (!existingIds.has(item.id)) {
-                                        loaded.push(item);
-                                        existingIds.add(item.id);
-                                        if (hasDedicated) {
-                                            await sb.from('snackeando_b2b_clients').upsert([{
-                                                id: item.id,
-                                                updated_at: item.updated_at,
-                                                company_name: item.company_name,
-                                                legal_name: item.legal_name,
-                                                rfc: item.rfc,
-                                                classification: item.classification,
-                                                stage: item.stage,
-                                                sales_rep: item.sales_rep,
-                                                contact_name: item.contact_name,
-                                                contact_role: item.contact_role,
-                                                contact_phone: item.contact_phone,
-                                                contact_email: item.contact_email,
-                                                municipality: item.municipality,
-                                                address: item.address,
-                                                machine_ids: item.machine_ids,
-                                                headcount: item.headcount,
-                                                completion_pct: item.completion_pct,
-                                                questionnaire: item
-                                            }], { onConflict: 'id' });
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    } catch (e) {
-                        console.warn('Submissions JSONB CRM fallback warning:', e);
-                    }
+                } catch (e) {
+                    console.warn('Error cargando snackeando_b2b_clients:', e);
                 }
             }
 
@@ -5455,69 +5397,29 @@ create policy "Permitir acceso publico b2b_clients" on public.snackeando_b2b_cli
             let savedInCloud = false;
 
             if (sb && dbReady) {
-                const hasDedicated = await detectDedicatedClientsTable();
-                if (hasDedicated) {
-                    const payload = {
-                        id: rec.id,
-                        updated_at: rec.updated_at,
-                        company_name: rec.company_name,
-                        legal_name: rec.legal_name,
-                        rfc: rec.rfc,
-                        classification: rec.classification,
-                        stage: rec.stage,
-                        sales_rep: rec.sales_rep,
-                        contact_name: rec.contact_name,
-                        contact_role: rec.contact_role,
-                        contact_phone: rec.contact_phone,
-                        contact_email: rec.contact_email,
-                        municipality: rec.municipality,
-                        address: rec.address,
-                        machine_ids: rec.machine_ids,
-                        headcount: rec.headcount,
-                        completion_pct: rec.completion_pct,
-                        questionnaire: rec
-                    };
-                    const { error } = await sb.from('snackeando_b2b_clients').upsert([payload], { onConflict: 'id' });
-                    if (!error) savedInCloud = true;
-                }
-
-                if (!savedInCloud && evalTablesReady) {
-                    const tag = `${CLI_SUB_PREFIX}${rec.id}`;
-                    const cleanCopy = { ...rec };
-                    delete cleanCopy._submission_row_id;
-
-                    const { data: existingRows } = await sb
-                        .from('snackeando_eval_submissions')
-                        .select('id')
-                        .eq('candidate_username', tag)
-                        .limit(1);
-
-                    if (existingRows && existingRows.length > 0) {
-                        const rowId = existingRows[0].id;
-                        const { error } = await sb
-                            .from('snackeando_eval_submissions')
-                            .update({ answers: cleanCopy, admin_notes: rec.company_name })
-                            .eq('id', rowId);
-                        if (!error) {
-                            rec._submission_row_id = rowId;
-                            savedInCloud = true;
-                        }
-                    } else {
-                        const { data: insData, error } = await sb
-                            .from('snackeando_eval_submissions')
-                            .insert([{
-                                candidate_id: null,
-                                candidate_username: tag,
-                                answers: cleanCopy,
-                                admin_notes: rec.company_name
-                            }])
-                            .select('id');
-                        if (!error) {
-                            if (insData && insData[0]) rec._submission_row_id = insData[0].id;
-                            savedInCloud = true;
-                        }
-                    }
-                }
+                const payload = {
+                    id: rec.id,
+                    updated_at: rec.updated_at,
+                    company_name: rec.company_name,
+                    legal_name: rec.legal_name,
+                    rfc: rec.rfc,
+                    classification: rec.classification,
+                    stage: rec.stage,
+                    sales_rep: rec.sales_rep,
+                    contact_name: rec.contact_name,
+                    contact_role: rec.contact_role,
+                    contact_phone: rec.contact_phone,
+                    contact_email: rec.contact_email,
+                    municipality: rec.municipality,
+                    address: rec.address,
+                    machine_ids: rec.machine_ids,
+                    headcount: rec.headcount,
+                    completion_pct: rec.completion_pct,
+                    questionnaire: rec
+                };
+                const { error } = await sb.from('snackeando_b2b_clients').upsert([payload], { onConflict: 'id' });
+                if (error) throw error;
+                savedInCloud = true;
             }
 
             // Update local memory & localStorage cache
@@ -5573,13 +5475,8 @@ create policy "Permitir acceso publico b2b_clients" on public.snackeando_b2b_cli
 
             try {
                 if (sb && dbReady) {
-                    const hasDedicated = await detectDedicatedClientsTable();
-                    if (hasDedicated) {
-                        await sb.from('snackeando_b2b_clients').delete().eq('id', clientId);
-                    }
-                    if (evalTablesReady) {
-                        await sb.from('snackeando_eval_submissions').delete().eq('candidate_username', `${CLI_SUB_PREFIX}${clientId}`);
-                    }
+                    const { error } = await sb.from('snackeando_b2b_clients').delete().eq('id', clientId);
+                    if (error) throw error;
                 }
                 allB2bClients = allB2bClients.filter(c => c.id !== clientId);
                 localStorage.setItem(CLI_LOCAL_KEY, JSON.stringify(allB2bClients));
@@ -6013,22 +5910,9 @@ create policy "Permitir acceso publico b2b_clients" on public.snackeando_b2b_cli
 
         async function fetchSingleClientById(clientId) {
             if (!sb || !dbReady) return null;
-            const hasDedicated = await detectDedicatedClientsTable();
-            if (hasDedicated) {
-                const { data } = await sb.from('snackeando_b2b_clients').select('*').eq('id', clientId).limit(1);
-                if (data && data[0]) {
-                    return normalizeClientRecord({ ...data[0], ...(data[0].questionnaire || {}), id: data[0].id });
-                }
-            }
-            if (evalTablesReady) {
-                const { data } = await sb
-                    .from('snackeando_eval_submissions')
-                    .select('id, created_at, answers')
-                    .eq('candidate_username', `${CLI_SUB_PREFIX}${clientId}`)
-                    .limit(1);
-                if (data && data[0]) {
-                    return normalizeClientRecord({ ...(data[0].answers || {}), _submission_row_id: data[0].id, id: clientId });
-                }
+            const { data } = await sb.from('snackeando_b2b_clients').select('*').eq('id', clientId).limit(1);
+            if (data && data[0]) {
+                return normalizeClientRecord({ ...data[0], ...(data[0].questionnaire || {}), id: data[0].id });
             }
             return null;
         }

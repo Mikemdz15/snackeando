@@ -120,3 +120,54 @@ create policy "Permitir update publica b2b_clients" on public.snackeando_b2b_cli
 
 drop policy if exists "Permitir delete publica b2b_clients" on public.snackeando_b2b_clients;
 create policy "Permitir delete publica b2b_clients" on public.snackeando_b2b_clients for delete using (true);
+
+-- 5. Migrar registros temporales de clientes (ej. Funsam) a su tabla independiente y limpiar eval_submissions
+insert into public.snackeando_b2b_clients (
+    id, created_at, updated_at, company_name, legal_name, rfc,
+    classification, stage, sales_rep, contact_name, contact_role,
+    contact_phone, contact_email, municipality, address, machine_ids,
+    headcount, completion_pct, questionnaire
+)
+select
+    coalesce(nullif(s.answers->>'id', '')::uuid, gen_random_uuid()),
+    coalesce(nullif(s.answers->>'created_at', '')::timestamptz, s.created_at, now()),
+    coalesce(nullif(s.answers->>'updated_at', '')::timestamptz, s.created_at, now()),
+    coalesce(nullif(s.answers->>'company_name', ''), coalesce(s.admin_notes, 'Sin nombre')),
+    coalesce(s.answers->>'legal_name', ''),
+    coalesce(s.answers->>'rfc', ''),
+    coalesce(nullif(s.answers->>'classification', ''), 'Cliente Contratado'),
+    coalesce(nullif(s.answers->>'stage', ''), 'Máquina Colocada · Onboarding'),
+    coalesce(nullif(s.answers->>'sales_rep', ''), 'Equipo Comercial'),
+    coalesce(s.answers->>'contact_name', ''),
+    coalesce(s.answers->>'contact_role', ''),
+    coalesce(s.answers->>'contact_phone', ''),
+    coalesce(s.answers->>'contact_email', ''),
+    coalesce(s.answers->>'municipality', ''),
+    coalesce(s.answers->>'address', ''),
+    coalesce(s.answers->>'machine_ids', ''),
+    coalesce(nullif(s.answers->>'headcount', '')::integer, 0),
+    coalesce(nullif(s.answers->>'completion_pct', '')::integer, 0),
+    s.answers
+from public.snackeando_eval_submissions s
+where s.candidate_username like '__b2b_client__:%'
+on conflict (id) do update set
+    updated_at = excluded.updated_at,
+    company_name = excluded.company_name,
+    legal_name = excluded.legal_name,
+    rfc = excluded.rfc,
+    classification = excluded.classification,
+    stage = excluded.stage,
+    sales_rep = excluded.sales_rep,
+    contact_name = excluded.contact_name,
+    contact_role = excluded.contact_role,
+    contact_phone = excluded.contact_phone,
+    contact_email = excluded.contact_email,
+    municipality = excluded.municipality,
+    address = excluded.address,
+    machine_ids = excluded.machine_ids,
+    headcount = excluded.headcount,
+    completion_pct = excluded.completion_pct,
+    questionnaire = excluded.questionnaire;
+
+delete from public.snackeando_eval_submissions
+where candidate_username like '__b2b_client__:%';
