@@ -1093,7 +1093,7 @@
         </div>
 
         <!-- Top-Level Admin Module Switcher -->
-        <div class="no-print" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
+        <div id="admin-module-switcher-bar" class="no-print" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
             <div class="module-switcher">
                 <button type="button" id="mod-btn-talent" class="mod-switch-btn active" onclick="switchAdminModule('talent')">
                     <i data-lucide="award" style="width: 16px; height: 16px;"></i>
@@ -1469,6 +1469,14 @@
                         <i data-lucide="refresh-cw" style="width: 14px; height: 14px;"></i>
                         Actualizar
                     </button>
+                    <button type="button" id="btn-manage-sellers" class="btn btn-outline btn-sm" style="border-color: rgba(245, 158, 11, 0.45); color: #fbbf24;" onclick="openSellerAccessModal()">
+                        <i data-lucide="user-cog" style="width: 14px; height: 14px;"></i>
+                        Accesos Vendedores
+                    </button>
+                    <button type="button" class="btn btn-sm" style="background: #005A9C; color: #fff; border-color: #0284c7;" onclick="openShareKitMailModal(null)">
+                        <i data-lucide="mail" style="width: 14px; height: 14px;"></i>
+                        Compartir Kit por Mail
+                    </button>
                     <button type="button" class="btn btn-outline btn-sm" style="border-color: rgba(59, 130, 246, 0.45); color: #60a5fa;" onclick="openShareClientModal(null)">
                         <i data-lucide="share-2" style="width: 14px; height: 14px;"></i>
                         Liga General para Clientes
@@ -1602,6 +1610,10 @@
                             </div>
                         </div>
                         <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                            <button type="button" class="btn btn-sm" style="background: #005A9C; color: #fff;" onclick="openShareKitMailFromForm()">
+                                <i data-lucide="mail" style="width: 14px; height: 14px;"></i>
+                                Kit Mail
+                            </button>
                             <button type="button" class="btn btn-primary btn-sm" onclick="saveAndShareClientLink()">
                                 <i data-lucide="send" style="width: 14px; height: 14px;"></i>
                                 Enviar Liga al Cliente
@@ -2591,6 +2603,140 @@
         </div>
     </div>
 
+    <!-- ========================================================= -->
+    <!-- MODAL: COMPARTIR KIT COMERCIAL POR MAIL (PROSPECCIÓN RH)  -->
+    <!-- ========================================================= -->
+    <div id="modal-share-kit-mail" class="modal-backdrop hidden">
+        <div class="modal-box" style="max-width: 720px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+                <div>
+                    <span class="badge badge-blue" style="margin-bottom: 4px;">Prospección Recursos Humanos · Zoho Mail</span>
+                    <h3 class="serif" style="font-size: 1.35rem; color: #fff;">Compartir Kit Comercial por Correo</h3>
+                </div>
+                <button type="button" class="btn btn-outline btn-sm" onclick="closeShareKitMailModal()">✕</button>
+            </div>
+
+            <p style="font-size: 0.83rem; color: var(--text-muted); margin-bottom: 14px; line-height: 1.5;">
+                Machote ejecutivo listo para enviar desde <strong style="color:#fff;">ventas@snackeando.org</strong> a contactos de Recursos Humanos. Incluye acceso directo al <strong>Video Promocional</strong>, <strong>Tríptico Empresarial (PDF)</strong> y <strong>Comparativo de Precios vs. OXXO y Auto Vend (PDF)</strong>.
+            </p>
+
+            <div class="grid-2" style="gap: 12px; margin-bottom: 12px;">
+                <div>
+                    <label class="field-label" for="kit-mail-to">Correo del Prospecto (Para:)</label>
+                    <input type="email" id="kit-mail-to" placeholder="rh@empresa.com" oninput="refreshKitMailDraft()">
+                </div>
+                <div>
+                    <label class="field-label" for="kit-mail-name">Nombre Contacto RH (Opcional)</label>
+                    <input type="text" id="kit-mail-name" placeholder="Ej. Lic. Ana López" oninput="refreshKitMailDraft()">
+                </div>
+            </div>
+
+            <div class="grid-2" style="gap: 12px; margin-bottom: 12px;">
+                <div>
+                    <label class="field-label" for="kit-mail-company">Empresa (Opcional)</label>
+                    <input type="text" id="kit-mail-company" placeholder="Ej. Planta Industrial Toluca" oninput="refreshKitMailDraft()">
+                </div>
+                <div>
+                    <label class="field-label" for="kit-mail-sender">Remitente / Firma</label>
+                    <input type="text" id="kit-mail-sender" value="Equipo Comercial · Snackeando (ventas@snackeando.org)" oninput="refreshKitMailDraft()">
+                </div>
+            </div>
+
+            <div style="margin-bottom: 12px;">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+                    <label class="field-label" for="kit-mail-subject" style="margin-bottom:0;">Asunto del Correo</label>
+                    <button type="button" class="btn btn-outline btn-xs" onclick="copyKitSubject()">Copiar Asunto</button>
+                </div>
+                <input type="text" id="kit-mail-subject">
+            </div>
+
+            <div style="margin-bottom: 12px;">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+                    <label class="field-label" for="kit-mail-body" style="margin-bottom:0;">Cuerpo del Correo (Editable)</label>
+                    <button type="button" class="btn btn-outline btn-xs" onclick="copyKitBody()">Copiar Cuerpo</button>
+                </div>
+                <textarea id="kit-mail-body" style="min-height: 205px; font-size: 0.82rem; line-height: 1.5;"></textarea>
+            </div>
+
+            <div style="background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.12); border-radius: 10px; padding: 10px 12px; margin-bottom: 16px;">
+                <div style="font-size: 0.72rem; font-weight: 700; color: var(--accent-bronze); text-transform: uppercase; letter-spacing: 0.6px; margin-bottom: 8px;">
+                    Archivos del Kit (Por si deseas descargarlos y adjuntarlos en Zoho Mail):
+                </div>
+                <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                    <a href="../kit-comercial/Video_Promo_Snackeando.mp4" download="Video_Promo_Snackeando.mp4" class="btn btn-outline btn-xs" style="text-decoration:none;">⬇ Video Promo (MP4)</a>
+                    <a href="../kit-comercial/Triptico_Empresarial_Snackeando.pdf" download="Triptico_Empresarial_Snackeando.pdf" class="btn btn-outline btn-xs" style="text-decoration:none;">⬇ Tríptico Empresarial (PDF)</a>
+                    <a href="../kit-comercial/Comparativo_Precios_Snackeando_vs_OXXO_y_AutoVend.pdf" download="Comparativo_Precios_Snackeando_vs_OXXO_y_AutoVend.pdf" class="btn btn-outline btn-xs" style="text-decoration:none;">⬇ Comparativo de Precios (PDF)</a>
+                    <a href="https://snackeando.org/kit-comercial/" target="_blank" class="btn btn-outline btn-xs" style="text-decoration:none; border-color:rgba(16,185,129,0.4); color:#34d399;">🔗 Ver Kit Web</a>
+                </div>
+            </div>
+
+            <div style="display: flex; justify-content: flex-end; gap: 10px; flex-wrap: wrap;">
+                <button type="button" class="btn btn-outline" onclick="copyKitFullEmail()">
+                    <i data-lucide="copy" style="width: 15px; height: 15px;"></i>
+                    Copiar Asunto + Correo
+                </button>
+                <button type="button" class="btn btn-outline" style="border-color: rgba(59,130,246,0.45); color:#60a5fa;" onclick="openKitMailto()">
+                    <i data-lucide="mail-open" style="width: 15px; height: 15px;"></i>
+                    Abrir en Correo (mailto:)
+                </button>
+                <button type="button" class="btn btn-emerald" onclick="openKitInZohoMail()">
+                    <i data-lucide="send" style="width: 15px; height: 15px;"></i>
+                    Copiar y Abrir Zoho Mail
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- MODAL: ADMIN SELLER ACCESS MANAGER (ROL VENDEDOR)         -->
+    <!-- ========================================================= -->
+    <div id="modal-seller-access" class="modal-backdrop hidden">
+        <div class="modal-box" style="max-width: 640px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px;">
+                <div>
+                    <span class="badge badge-amber" style="margin-bottom: 4px;">Solo Administrador</span>
+                    <h3 class="serif" style="font-size: 1.35rem; color: #fff;">Accesos Exclusivos para Vendedores</h3>
+                </div>
+                <button type="button" class="btn btn-outline btn-sm" onclick="closeSellerAccessModal()">✕</button>
+            </div>
+
+            <p style="font-size: 0.83rem; color: var(--text-muted); margin-bottom: 14px; line-height: 1.5;">
+                Los usuarios con rol <strong style="color:#fff;">Vendedor</strong> ingresan con esta misma liga y ven <strong style="color:#34d399;">únicamente el módulo de Clientes B2B, Kit por Mail y Cuestionario Digital</strong> (sin acceso a evaluaciones de candidatos ni borrado de clientes).
+            </p>
+
+            <form onsubmit="createSellerAccount(event)" style="background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.1); border-radius: 12px; padding: 14px; margin-bottom: 16px;">
+                <div class="grid-2" style="gap: 10px; margin-bottom: 10px;">
+                    <div>
+                        <label class="field-label" for="seller-new-user">Usuario / Correo de Acceso *</label>
+                        <input type="text" id="seller-new-user" required placeholder="Ej. ventas@snackeando.org">
+                    </div>
+                    <div>
+                        <label class="field-label" for="seller-new-pass">Contraseña *</label>
+                        <input type="text" id="seller-new-pass" required placeholder="Ej. SnackVentas2026">
+                    </div>
+                </div>
+                <div style="display:flex; justify-content:flex-end;">
+                    <button type="submit" id="btn-create-seller" class="btn btn-primary btn-sm">
+                        <i data-lucide="user-plus" style="width: 14px; height: 14px;"></i>
+                        Crear Acceso Vendedor
+                    </button>
+                </div>
+            </form>
+
+            <div id="seller-rls-hint" class="hidden" style="background: rgba(245, 158, 11, 0.12); border: 1px solid rgba(245, 158, 11, 0.45); border-radius: 10px; padding: 12px; margin-bottom: 14px; font-size: 0.78rem; color: #fde68a;">
+                <strong>Nota de Seguridad Supabase:</strong> Si la tabla <code>snackeando_users</code> bloqueó la escritura, ejecuta en SQL Editor:<br>
+                <code style="display:block; margin-top:6px; color:#fff; user-select:all;">alter table public.snackeando_users disable row level security;</code>
+            </div>
+
+            <div style="font-size: 0.75rem; font-weight: 700; color: var(--accent-bronze); text-transform: uppercase; letter-spacing: 0.6px; margin-bottom: 8px;">
+                Vendedores Activos Registrados
+            </div>
+            <div id="seller-accounts-list" style="display: flex; flex-direction: column; gap: 8px;">
+                <div style="color: var(--text-muted); font-size: 0.84rem;">Cargando usuarios...</div>
+            </div>
+        </div>
+    </div>
+
     <script>
         // ============================================================
         // 1. SUPABASE CONFIGURATION & STATE
@@ -2609,6 +2755,7 @@
 
         let currentCandidate = null;
         let currentAdmin = null;
+        let currentUserRole = null; // 'Administrador' | 'Vendedor'
         let examStarted = false;
         let examSubmitted = false;
         let currentStep = 1;
@@ -2993,16 +3140,17 @@ create policy "Permitir acceso publico b2b_clients" on public.snackeando_b2b_cli
             btn.innerText = 'Verificando acceso...';
 
             try {
-                // 1. Check silently if credentials belong to an Administrator in snackeando_users
+                // 1. Check silently if credentials belong to an Administrator or Vendedor in snackeando_users
                 const { data: adminData } = await sb
                     .from('snackeando_users')
                     .select('*')
                     .ilike('username', rawUser)
                     .eq('password', rawPass)
-                    .eq('role', 'Administrador');
+                    .in('role', ['Administrador', 'Vendedor']);
 
                 if (adminData && adminData.length > 0) {
                     currentAdmin = adminData[0];
+                    currentUserRole = adminData[0].role;
                     await loadAdminPanel();
                     showView('view-admin');
                     return;
@@ -3071,8 +3219,13 @@ create policy "Permitir acceso publico b2b_clients" on public.snackeando_b2b_cli
             isAuditPreview = false;
             currentCandidate = null;
             currentAdmin = null;
+            currentUserRole = null;
             examStarted = false;
             examSubmitted = false;
+            const swBar = document.getElementById('admin-module-switcher-bar');
+            if (swBar) swBar.classList.remove('hidden');
+            const brandSub = document.querySelector('.brand-sub');
+            if (brandSub) brandSub.innerText = 'Evaluación de Talento Comercial';
             document.getElementById('login-password').value = '';
             showView('view-login');
         }
@@ -3666,9 +3819,14 @@ create policy "Permitir acceso publico b2b_clients" on public.snackeando_b2b_cli
         // 6. ADMIN PANEL, CV PARSER & CLINICAL ANALYSIS
         // ============================================================
         async function loadAdminPanel() {
-            document.getElementById('sql-warning-banner').classList.toggle('hidden', evalTablesReady);
-            if (evalTablesReady) {
-                await refreshAdminData();
+            applyRoleUiVisibility();
+            if (currentUserRole === 'Administrador') {
+                document.getElementById('sql-warning-banner').classList.toggle('hidden', evalTablesReady);
+                if (evalTablesReady) {
+                    await refreshAdminData();
+                }
+            } else {
+                document.getElementById('sql-warning-banner').classList.add('hidden');
             }
             await refreshClientsData(false);
         }
@@ -5116,6 +5274,10 @@ create policy "Permitir acceso publico b2b_clients" on public.snackeando_b2b_cli
                         </td>
                         <td style="text-align: right;">
                             <div style="display: inline-flex; align-items: center; gap: 6px;">
+                                <button type="button" class="btn btn-xs" style="background: #005A9C; color: #fff;" onclick="openShareKitMailModal('${c.id}')" title="Enviar Kit Comercial por Correo">
+                                    <i data-lucide="mail" style="width: 12px; height: 12px;"></i>
+                                    Mail
+                                </button>
                                 <button type="button" class="btn btn-emerald btn-xs" onclick="openShareClientModal('${c.id}')" title="Enviar Liga del Cuestionario al Cliente">
                                     <i data-lucide="send" style="width: 12px; height: 12px;"></i>
                                     Liga
@@ -5128,9 +5290,10 @@ create policy "Permitir acceso publico b2b_clients" on public.snackeando_b2b_cli
                                     <i data-lucide="file-text" style="width: 12px; height: 12px;"></i>
                                     PDF
                                 </button>
+                                ${currentUserRole === 'Administrador' ? `
                                 <button type="button" class="btn btn-danger btn-xs" onclick="deleteClientRecord('${c.id}')" title="Eliminar registro" style="padding: 5px 7px;">
                                     <i data-lucide="trash-2" style="width: 12px; height: 12px;"></i>
-                                </button>
+                                </button>` : ''}
                             </div>
                         </td>
                     </tr>
@@ -6089,6 +6252,239 @@ create policy "Permitir acceso publico b2b_clients" on public.snackeando_b2b_cli
                 alert('Ocurrió un problema al enviar su información. Por favor intente nuevamente: ' + (err.message || err));
                 btn.disabled = false;
                 btn.innerText = 'Enviar Ficha Operativa a Snackeando';
+            }
+        }
+
+        // ============================================================
+        // 12. ROLE ISOLATION, SELLER MANAGER & COMMERCIAL MAIL KIT
+        // ============================================================
+        const KIT_PUBLIC_URL = 'https://snackeando.org/kit-comercial/';
+        const KIT_VIDEO_URL = 'https://snackeando.org/kit-comercial/Video_Promo_Snackeando.mp4';
+        const KIT_TRIPTICO_URL = 'https://snackeando.org/kit-comercial/Triptico_Empresarial_Snackeando.pdf';
+        const KIT_COMPARATIVO_URL = 'https://snackeando.org/kit-comercial/Comparativo_Precios_Snackeando_vs_OXXO_y_AutoVend.pdf';
+
+        function applyRoleUiVisibility() {
+            const isSeller = currentUserRole === 'Vendedor';
+            const switcherBar = document.getElementById('admin-module-switcher-bar');
+            const talentMod = document.getElementById('admin-module-talent');
+            const btnSellers = document.getElementById('btn-manage-sellers');
+            const brandSub = document.querySelector('.brand-sub');
+
+            if (isSeller) {
+                if (switcherBar) switcherBar.classList.add('hidden');
+                if (talentMod) talentMod.classList.add('hidden');
+                if (btnSellers) btnSellers.classList.add('hidden');
+                if (brandSub) brandSub.innerText = 'Portal Comercial B2B · Clientes';
+                switchAdminModule('clients');
+            } else {
+                if (switcherBar) switcherBar.classList.remove('hidden');
+                if (btnSellers) btnSellers.classList.remove('hidden');
+                if (brandSub) brandSub.innerText = 'Evaluación de Talento & Clientes B2B';
+                switchAdminModule(activeAdminModule || 'talent');
+            }
+        }
+
+        function openShareKitMailFromForm() {
+            const c = readFormIntoRecord();
+            openShareKitMailModal(c);
+        }
+
+        function openShareKitMailModal(clientOrId) {
+            let c = null;
+            if (typeof clientOrId === 'string' && clientOrId) {
+                c = allB2bClients.find(x => x.id === clientOrId) || null;
+            } else if (clientOrId && typeof clientOrId === 'object') {
+                c = clientOrId;
+            }
+
+            const defaultSender = currentUserRole === 'Vendedor'
+                ? 'Equipo Comercial · Snackeando (ventas@snackeando.org)'
+                : 'Miguel Méndez · Snackeando (miguelmendez@snackeando.org)';
+
+            document.getElementById('kit-mail-to').value = (c && c.contact_email) ? c.contact_email : '';
+            document.getElementById('kit-mail-name').value = (c && c.contact_name) ? c.contact_name : '';
+            document.getElementById('kit-mail-company').value = (c && c.company_name) ? c.company_name : '';
+            document.getElementById('kit-mail-sender').value = defaultSender;
+
+            refreshKitMailDraft();
+            document.getElementById('modal-share-kit-mail').classList.remove('hidden');
+            if (window.lucide) lucide.createIcons();
+        }
+
+        function closeShareKitMailModal() {
+            document.getElementById('modal-share-kit-mail').classList.add('hidden');
+        }
+
+        function refreshKitMailDraft() {
+            const name = (document.getElementById('kit-mail-name')?.value || '').trim();
+            const company = (document.getElementById('kit-mail-company')?.value || '').trim();
+            const sender = (document.getElementById('kit-mail-sender')?.value || 'Equipo Comercial · Snackeando (ventas@snackeando.org)').trim();
+
+            const greet = name ? `Estimado(a) ${name},` : 'Estimado(a) equipo de Recursos Humanos,';
+            const compTxt = company ? ` para los colaboradores de ${company}` : ' para sus colaboradores';
+            const compSubject = company ? ` | ${company}` : '';
+
+            document.getElementById('kit-mail-subject').value =
+                `Prestación a Costo $0 para sus colaboradores (snacks hasta 44% abajo de OXXO)${compSubject} · Snackeando`;
+
+            document.getElementById('kit-mail-body').value =
+`${greet}
+
+En Snackeando ayudamos a empresas y plantas industriales a brindar un beneficio tangible de bienestar laboral a Costo $0 (Renta Cero) para la empresa.
+
+¿Qué incluye nuestra propuesta${compTxt}?
+• Renta Cero ($0 MXN): Sin costo de renta, instalación, resurtido ni mantenimiento para su empresa.
+• Ahorro real al bolsillo: Productos originales hasta 44% más económicos que en OXXO y 49% abajo de máquinas tradicionales (Auto Vend).
+• Pantalla Digital HD sin costo: Espacio gratuito en la parte superior del equipo para proyectar sus comunicados internos de RH, seguridad industrial o avisos al personal.
+• Operación 100% llave en mano: Resurtido continuo por telemetría y soporte directo al usuario vía código QR, sin carga operativa para RH.
+
+Comparto nuestro Kit Comercial Ejecutivo en línea (y archivos descargables):
+• Portada con Video y Material Completo: ${KIT_PUBLIC_URL}
+• Video Promocional (1 min): ${KIT_VIDEO_URL}
+• Tríptico Empresarial (PDF): ${KIT_TRIPTICO_URL}
+• Comparativo Auditado de 37 Precios vs. OXXO y Auto Vend (PDF): ${KIT_COMPARATIVO_URL}
+
+¿Me permitirían 10 minutos por videollamada o una breve visita esta semana para revisar si el punto califica?
+
+Quedo a sus órdenes,
+${sender}
+Web: https://snackeando.org`;
+        }
+
+        function copyKitSubject() {
+            const subj = document.getElementById('kit-mail-subject').value;
+            navigator.clipboard.writeText(subj).then(() => showToast('Asunto copiado al portapapeles.'));
+        }
+
+        function copyKitBody() {
+            const body = document.getElementById('kit-mail-body').value;
+            navigator.clipboard.writeText(body).then(() => showToast('Cuerpo del correo copiado al portapapeles.'));
+        }
+
+        function copyKitFullEmail() {
+            const subj = document.getElementById('kit-mail-subject').value;
+            const body = document.getElementById('kit-mail-body').value;
+            const full = `ASUNTO: ${subj}\n\n${body}`;
+            navigator.clipboard.writeText(full).then(() => showToast('Asunto y correo completo copiados al portapapeles.'));
+        }
+
+        function openKitMailto() {
+            const to = (document.getElementById('kit-mail-to')?.value || '').trim();
+            const subj = document.getElementById('kit-mail-subject').value;
+            const body = document.getElementById('kit-mail-body').value;
+            const href = `mailto:${encodeURIComponent(to)}?subject=${encodeURIComponent(subj)}&body=${encodeURIComponent(body)}`;
+            window.location.href = href;
+        }
+
+        function openKitInZohoMail() {
+            const to = (document.getElementById('kit-mail-to')?.value || '').trim();
+            const subj = document.getElementById('kit-mail-subject').value;
+            const body = document.getElementById('kit-mail-body').value;
+            navigator.clipboard.writeText(body).then(() => {
+                showToast('Cuerpo copiado: pega con Ctrl+V en Zoho Mail y coloca el destinatario.');
+            }).catch(() => {});
+            const zohoUrl = `https://mail.zoho.com/zm/#compose?to=${encodeURIComponent(to)}&subject=${encodeURIComponent(subj)}&body=${encodeURIComponent(body)}`;
+            window.open(zohoUrl, '_blank');
+        }
+
+        // Seller Access Manager (Admin Only)
+        let allSellerAccounts = [];
+
+        async function openSellerAccessModal() {
+            if (currentUserRole !== 'Administrador') return;
+            document.getElementById('seller-rls-hint').classList.add('hidden');
+            document.getElementById('modal-seller-access').classList.remove('hidden');
+            await loadSellerAccounts();
+            if (window.lucide) lucide.createIcons();
+        }
+
+        function closeSellerAccessModal() {
+            document.getElementById('modal-seller-access').classList.add('hidden');
+        }
+
+        async function loadSellerAccounts() {
+            const listEl = document.getElementById('seller-accounts-list');
+            if (!sb || !dbReady) {
+                listEl.innerHTML = '<div style="color:#f87171; font-size:0.84rem;">Sin conexión a Supabase.</div>';
+                return;
+            }
+            try {
+                const { data, error } = await sb
+                    .from('snackeando_users')
+                    .select('*')
+                    .eq('role', 'Vendedor')
+                    .order('created_at', { ascending: false });
+                if (error) throw error;
+                allSellerAccounts = data || [];
+                if (allSellerAccounts.length === 0) {
+                    listEl.innerHTML = '<div style="color:var(--text-muted); font-size:0.84rem; padding:10px 0;">Aún no hay cuentas de vendedor creadas. Crea la de <strong>ventas@snackeando.org</strong> arriba.</div>';
+                    return;
+                }
+                listEl.innerHTML = allSellerAccounts.map(u => `
+                    <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; padding:10px 12px; border-radius:10px; background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.1); flex-wrap:wrap;">
+                        <div>
+                            <div style="font-weight:700; color:#fff; font-size:0.86rem;">${escapeHtml(u.username)}</div>
+                            <div style="font-size:0.75rem; color:var(--text-muted);">Clave: <code style="color:var(--accent-bronze);">${escapeHtml(u.password)}</code> · Rol: <span style="color:#34d399;">Vendedor (Solo Clientes B2B)</span></div>
+                        </div>
+                        <div style="display:flex; gap:6px;">
+                            <button type="button" class="btn btn-outline btn-xs" onclick="copySellerCreds('${u.id}')">Copiar Acceso WA</button>
+                            <button type="button" class="btn btn-danger btn-xs" onclick="deleteSellerAccount('${u.id}')">Eliminar</button>
+                        </div>
+                    </div>
+                `).join('');
+            } catch (err) {
+                listEl.innerHTML = `<div style="color:#fca5a5; font-size:0.82rem;">Error cargando vendedores: ${escapeHtml(err.message)}</div>`;
+            }
+        }
+
+        async function createSellerAccount(e) {
+            e.preventDefault();
+            if (currentUserRole !== 'Administrador') return;
+            const user = document.getElementById('seller-new-user').value.trim();
+            const pass = document.getElementById('seller-new-pass').value.trim();
+            if (!user || !pass) return;
+
+            const btn = document.getElementById('btn-create-seller');
+            btn.disabled = true;
+            document.getElementById('seller-rls-hint').classList.add('hidden');
+            try {
+                const { error } = await sb.from('snackeando_users').insert([{
+                    username: user,
+                    password: pass,
+                    role: 'Vendedor'
+                }]);
+                if (error) throw error;
+                document.getElementById('seller-new-user').value = '';
+                document.getElementById('seller-new-pass').value = '';
+                showToast(`Acceso de Vendedor creado para ${user}.`);
+                await loadSellerAccounts();
+            } catch (err) {
+                document.getElementById('seller-rls-hint').classList.remove('hidden');
+                alert('No se pudo crear el vendedor en Supabase: ' + (err.message || err));
+            } finally {
+                btn.disabled = false;
+            }
+        }
+
+        function copySellerCreds(id) {
+            const u = allSellerAccounts.find(x => x.id === id);
+            if (!u) return;
+            const url = window.location.href.split('#')[0].split('?')[0];
+            const msg = `Hola, te comparto tu acceso exclusivo al *Portal Comercial de Clientes B2B · Snackeando*:\n\n🔗 *Enlace:* ${url}\n👤 *Usuario:* ${u.username}\n🔑 *Contraseña:* ${u.password}\n\nDesde aquí podrás consultar y registrar clientes/leads, enviarles el cuestionario digital de alta y compartirles el Kit Comercial por correo.`;
+            navigator.clipboard.writeText(msg).then(() => showToast('Credenciales del vendedor copiadas para WhatsApp.'));
+        }
+
+        async function deleteSellerAccount(id) {
+            if (currentUserRole !== 'Administrador') return;
+            if (!confirm('¿Revocar este acceso de vendedor?')) return;
+            try {
+                const { error } = await sb.from('snackeando_users').delete().eq('id', id);
+                if (error) throw error;
+                showToast('Acceso de vendedor eliminado.');
+                await loadSellerAccounts();
+            } catch (err) {
+                document.getElementById('seller-rls-hint').classList.remove('hidden');
+                alert('Error al eliminar acceso: ' + err.message);
             }
         }
 
