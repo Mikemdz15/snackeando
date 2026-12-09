@@ -281,6 +281,7 @@
             font-size: 0.72rem;
             font-weight: 700;
             letter-spacing: 0.3px;
+            white-space: nowrap;
         }
         .badge-green { background: rgba(16, 185, 129, 0.15); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.35); }
         .badge-amber { background: rgba(245, 158, 11, 0.15); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.35); }
@@ -541,6 +542,66 @@
         /* ========================================================= */
         /* CLIENTS B2B CRM & DIGITAL QUESTIONNAIRE STYLES            */
         /* ========================================================= */
+        #view-admin.container {
+            max-width: 1400px;
+        }
+
+        .cli-table-wrap {
+            overflow-x: auto;
+            scrollbar-width: thin;
+            scrollbar-color: rgba(255, 255, 255, 0.16) transparent;
+        }
+        .cli-table-wrap::-webkit-scrollbar {
+            height: 6px;
+        }
+        .cli-table-wrap::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        .cli-table-wrap::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.16);
+            border-radius: 999px;
+        }
+
+        .cli-clean-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        .cli-clean-table thead th {
+            text-align: left;
+            padding: 11px 10px;
+            color: var(--accent-bronze);
+            font-size: 0.71rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.7px;
+            white-space: nowrap;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+        }
+        .cli-clean-table tbody td {
+            padding: 13px 10px;
+            font-size: 0.81rem;
+            white-space: nowrap;
+            vertical-align: middle;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+        }
+        .cli-clean-table tbody tr:hover td {
+            background: rgba(255, 255, 255, 0.025);
+        }
+        .cli-trunc {
+            display: inline-block;
+            vertical-align: middle;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+        .btn-xs {
+            padding: 5px 9px;
+            font-size: 0.74rem;
+            border-radius: 7px;
+            gap: 5px;
+            white-space: nowrap;
+        }
+
         .module-switcher {
             display: inline-flex;
             background: rgba(10, 15, 28, 0.92);
@@ -1482,21 +1543,23 @@
                     </div>
                 </div>
 
-                <div style="overflow-x: auto;">
-                    <table class="data-table">
+                <div class="cli-table-wrap">
+                    <table class="cli-clean-table">
                         <thead>
                             <tr>
-                                <th>Empresa / Ubicación</th>
-                                <th>Clasificación y Etapa</th>
-                                <th>Ejecutivo Origen</th>
-                                <th>Contacto Principal</th>
-                                <th>Plantilla / Máquina</th>
-                                <th style="min-width: 145px;">Levantamiento &amp; KYC</th>
+                                <th>Empresa</th>
+                                <th>Ubicación</th>
+                                <th>Estatus</th>
+                                <th>Ejecutivo</th>
+                                <th>Contacto</th>
+                                <th>WhatsApp</th>
+                                <th>Plantilla</th>
+                                <th>Avance / KYC</th>
                                 <th style="text-align: right;">Acciones</th>
                             </tr>
                         </thead>
                         <tbody id="cli-table-tbody">
-                            <tr><td colspan="7" style="text-align: center; color: var(--text-muted); padding: 32px;">Cargando cartera de clientes...</td></tr>
+                            <tr><td colspan="9" style="text-align: center; color: var(--text-muted); padding: 32px;">Cargando cartera de clientes...</td></tr>
                         </tbody>
                     </table>
                 </div>
@@ -4803,8 +4866,8 @@ create policy "Permitir acceso publico b2b_clients" on public.snackeando_b2b_cli
                     }
                 }
 
-                // Fallback / Merge with cloud JSONB rows stored in snackeando_eval_submissions
-                if (!loadedFromCloud && evalTablesReady) {
+                // Also fetch any rows stored in snackeando_eval_submissions (__b2b_client__:*) and merge/migrate cleanly
+                if (evalTablesReady) {
                     try {
                         const { data: subRows, error: subErr } = await sb
                             .from('snackeando_eval_submissions')
@@ -4812,13 +4875,46 @@ create policy "Permitir acceso publico b2b_clients" on public.snackeando_b2b_cli
                             .like('candidate_username', `${CLI_SUB_PREFIX}%`)
                             .order('created_at', { ascending: false });
                         if (!subErr && Array.isArray(subRows)) {
-                            loaded = subRows.map(r => normalizeClientRecord({
+                            const fromSubs = subRows.map(r => normalizeClientRecord({
                                 ...(r.answers || {}),
                                 _submission_row_id: r.id,
                                 id: (r.answers && r.answers.id) || r.candidate_username.replace(CLI_SUB_PREFIX, ''),
                                 created_at: (r.answers && r.answers.created_at) || r.created_at
                             }));
-                            loadedFromCloud = true;
+                            if (!loadedFromCloud) {
+                                loaded = fromSubs;
+                                loadedFromCloud = true;
+                            } else {
+                                const existingIds = new Set(loaded.map(x => x.id));
+                                for (const item of fromSubs) {
+                                    if (!existingIds.has(item.id)) {
+                                        loaded.push(item);
+                                        existingIds.add(item.id);
+                                        if (hasDedicated) {
+                                            await sb.from('snackeando_b2b_clients').upsert([{
+                                                id: item.id,
+                                                updated_at: item.updated_at,
+                                                company_name: item.company_name,
+                                                legal_name: item.legal_name,
+                                                rfc: item.rfc,
+                                                classification: item.classification,
+                                                stage: item.stage,
+                                                sales_rep: item.sales_rep,
+                                                contact_name: item.contact_name,
+                                                contact_role: item.contact_role,
+                                                contact_phone: item.contact_phone,
+                                                contact_email: item.contact_email,
+                                                municipality: item.municipality,
+                                                address: item.address,
+                                                machine_ids: item.machine_ids,
+                                                headcount: item.headcount,
+                                                completion_pct: item.completion_pct,
+                                                questionnaire: item
+                                            }], { onConflict: 'id' });
+                                        }
+                                    }
+                                }
+                            }
                         }
                     } catch (e) {
                         console.warn('Submissions JSONB CRM fallback warning:', e);
@@ -4990,7 +5086,7 @@ create policy "Permitir acceso publico b2b_clients" on public.snackeando_b2b_cli
             if (filtered.length === 0) {
                 tbody.innerHTML = `
                     <tr>
-                        <td colspan="7" style="text-align: center; padding: 36px 20px; color: var(--text-muted);">
+                        <td colspan="9" style="text-align: center; padding: 36px 20px; color: var(--text-muted);">
                             <div style="margin-bottom: 10px; font-size: 0.92rem; color: #e5e7eb; font-weight: 600;">
                                 ${allB2bClients.length === 0 ? 'Aún no hay leads ni clientes registrados en este módulo.' : 'Ninguna cuenta coincide con los filtros actuales.'}
                             </div>
@@ -5008,70 +5104,92 @@ create policy "Permitir acceso publico b2b_clients" on public.snackeando_b2b_cli
                 return;
             }
 
+            const shortShifts = (s) => {
+                if (!s) return '';
+                if (s.startsWith('3 Turnos')) return '3T (24h)';
+                if (s.startsWith('2 Turnos')) return '2T';
+                if (s.startsWith('1 Turno')) return '1T';
+                if (s.startsWith('Turnos 12')) return '12x12';
+                return s;
+            };
+
+            const shortStage = (s) => {
+                if (!s) return '';
+                if (s.includes('Onboarding')) return 'Onboarding';
+                if (s.includes('Operando')) return 'Activo 100%';
+                if (s.includes('Prospección')) return 'Prospección';
+                if (s.includes('Levantamiento')) return 'Levantamiento';
+                if (s.includes('Jurídica') || s.includes('Contrato')) return 'Contrato';
+                return s;
+            };
+
             tbody.innerHTML = filtered.map(c => {
                 const isContracted = c.classification === 'Cliente Contratado';
                 const clsBadge = isContracted
-                    ? '<span class="badge badge-green">Cliente Contratado</span>'
-                    : '<span class="badge badge-amber">Lead por Contratar</span>';
-                const hcBadge = c.headcount >= 150
-                    ? `<span class="badge badge-green">${c.headcount} colab.</span>`
-                    : (c.headcount > 0 ? `<span class="badge badge-amber">${c.headcount} colab.</span>` : '<span class="badge badge-gray">Sin plantilla</span>');
+                    ? '<span class="badge badge-green">Contratado</span>'
+                    : '<span class="badge badge-amber">Lead</span>';
+                const respDot = c.client_submitted_at
+                    ? `<span title="Respondido directamente por el cliente (${new Date(c.client_submitted_at).toLocaleString('es-MX')})" style="display:inline-flex; align-items:center; justify-content:center; width:17px; height:17px; border-radius:50%; background:rgba(16,185,129,0.2); border:1px solid rgba(16,185,129,0.5); color:#34d399; font-size:0.66rem; font-weight:900; margin-left:6px; vertical-align:middle;">✓</span>`
+                    : '';
+                const shiftTag = shortShifts(c.shifts);
+                const hcText = c.headcount > 0
+                    ? `<span class="badge ${c.headcount >= 150 ? 'badge-green' : 'badge-amber'}">${c.headcount} colab.</span>${shiftTag ? `<span style="color:var(--text-muted); font-size:0.75rem; margin-left:6px;">${escapeHtml(shiftTag)}</span>` : ''}`
+                    : '<span class="badge badge-gray">Sin dato</span>';
                 const cleanPhone = (c.contact_phone || '').replace(/\D/g, '');
                 const waHref = cleanPhone ? `https://wa.me/${cleanPhone.length === 10 ? '52' + cleanPhone : cleanPhone}` : '';
 
                 return `
                     <tr>
                         <td>
-                            <div style="font-weight: 700; color: #fff;">${escapeHtml(c.company_name || 'Sin nombre')}</div>
-                            <div style="font-size: 0.76rem; color: var(--text-muted);">${escapeHtml(c.municipality || c.address || 'Ubicación pendiente')}</div>
+                            <span class="cli-trunc" style="max-width: 165px; font-weight: 700; color: #fff;" title="${escapeHtml(c.company_name || '')}">${escapeHtml(c.company_name || 'Sin nombre')}</span>${respDot}
                         </td>
                         <td>
-                            ${clsBadge}
-                            <div style="font-size: 0.76rem; color: #d1d5db; margin-top: 4px;">${escapeHtml(c.stage)}</div>
-                            ${c.client_submitted_at ? '<div style="margin-top:4px;"><span class="badge badge-green" style="font-size:0.66rem;">✓ Respondido por Cliente</span></div>' : ''}
+                            <span class="cli-trunc" style="max-width: 120px; color: #cbd5e1;" title="${escapeHtml(c.municipality || c.address || '')}">${escapeHtml(c.municipality || '—')}</span>
                         </td>
                         <td>
-                            <div style="font-weight: 600; color: var(--accent-bronze);">${escapeHtml(c.sales_rep)}</div>
-                            <div style="font-size: 0.74rem; color: var(--text-muted);">${escapeHtml(c.commercial_scheme.split('·')[0])}</div>
+                            ${clsBadge}<span style="color: #9ca3af; font-size: 0.75rem; margin-left: 6px;">${escapeHtml(shortStage(c.stage))}</span>
                         </td>
                         <td>
-                            <div style="font-weight: 600; color: #f3f4f6;">${escapeHtml(c.contact_name || 'Pendiente')}</div>
-                            <div style="font-size: 0.75rem; color: var(--text-muted);">
-                                ${escapeHtml(c.contact_role || '')}
-                                ${c.contact_phone ? ` · ${waHref ? `<a href="${waHref}" target="_blank" style="color:#34d399; text-decoration:none;">${escapeHtml(c.contact_phone)}</a>` : escapeHtml(c.contact_phone)}` : ''}
+                            <span style="font-weight: 600; color: var(--accent-bronze);">${escapeHtml(c.sales_rep)}</span>
+                        </td>
+                        <td>
+                            <span class="cli-trunc" style="max-width: 185px; font-weight: 600; color: #f3f4f6;" title="${escapeHtml((c.contact_name || '') + (c.contact_role ? ' · ' + c.contact_role : ''))}">${escapeHtml(c.contact_name || 'Pendiente')}</span>
+                        </td>
+                        <td style="font-variant-numeric: tabular-nums;">
+                            ${c.contact_phone
+                                ? (waHref ? `<a href="${waHref}" target="_blank" style="color:#34d399; text-decoration:none; font-weight:600;">${escapeHtml(c.contact_phone)}</a>` : escapeHtml(c.contact_phone))
+                                : '<span style="color:var(--text-muted);">—</span>'}
+                        </td>
+                        <td>
+                            ${hcText}
+                        </td>
+                        <td>
+                            <div style="display: inline-flex; align-items: center; gap: 7px;">
+                                <span style="font-weight: 700; color: #fff; font-size: 0.76rem; min-width: 34px;">${c.completion_pct}%</span>
+                                <div class="progress-track" style="width: 44px; height: 6px;">
+                                    <div class="progress-fill" style="width: ${c.completion_pct}%;"></div>
+                                </div>
+                                <span style="font-size: 0.73rem; font-weight: 700; color: ${c.kyc_count === 4 ? '#34d399' : 'var(--text-muted)'};">${c.kyc_count}/4</span>
                             </div>
                         </td>
-                        <td>
-                            ${hcBadge}
-                            <div style="font-size: 0.75rem; color: var(--text-muted); margin-top: 4px;">
-                                ${c.machine_ids ? `Máq: <strong style="color:#fff;">${escapeHtml(c.machine_ids)}</strong>` : escapeHtml(c.shifts || 'Turnos pend.')}
+                        <td style="text-align: right;">
+                            <div style="display: inline-flex; align-items: center; gap: 6px;">
+                                <button type="button" class="btn btn-emerald btn-xs" onclick="openShareClientModal('${c.id}')" title="Enviar Liga del Cuestionario al Cliente">
+                                    <i data-lucide="send" style="width: 12px; height: 12px;"></i>
+                                    Liga
+                                </button>
+                                <button type="button" class="btn btn-primary btn-xs" onclick="openClientQuestionnaire('${c.id}')" title="Abrir y Editar Cuestionario Digital">
+                                    <i data-lucide="clipboard-edit" style="width: 12px; height: 12px;"></i>
+                                    Editar
+                                </button>
+                                <button type="button" class="btn btn-outline btn-xs" onclick="openClientSheetTab('${c.id}')" title="Ver Ficha Ejecutiva y Descargar PDF">
+                                    <i data-lucide="file-text" style="width: 12px; height: 12px;"></i>
+                                    PDF
+                                </button>
+                                <button type="button" class="btn btn-danger btn-xs" onclick="deleteClientRecord('${c.id}')" title="Eliminar registro" style="padding: 5px 7px;">
+                                    <i data-lucide="trash-2" style="width: 12px; height: 12px;"></i>
+                                </button>
                             </div>
-                        </td>
-                        <td>
-                            <div style="display: flex; justify-content: space-between; font-size: 0.74rem; margin-bottom: 5px;">
-                                <span style="color: #e5e7eb; font-weight: 700;">${c.completion_pct}% Cuestionario</span>
-                                <span style="color: ${c.kyc_count === 4 ? '#34d399' : 'var(--text-muted)'};">KYC ${c.kyc_count}/4</span>
-                            </div>
-                            <div class="progress-track">
-                                <div class="progress-fill" style="width: ${c.completion_pct}%;"></div>
-                            </div>
-                        </td>
-                        <td style="text-align: right; white-space: nowrap;">
-                            <button type="button" class="btn btn-emerald btn-sm" onclick="openShareClientModal('${c.id}')" title="Enviar Liga del Cuestionario al Cliente">
-                                <i data-lucide="send" style="width: 13px; height: 13px;"></i>
-                                Liga Cliente
-                            </button>
-                            <button type="button" class="btn btn-primary btn-sm" onclick="openClientQuestionnaire('${c.id}')" title="Abrir Cuestionario Digital">
-                                <i data-lucide="clipboard-edit" style="width: 13px; height: 13px;"></i>
-                                Cuestionario
-                            </button>
-                            <button type="button" class="btn btn-outline btn-sm" onclick="openClientSheetTab('${c.id}')" title="Ver Ficha Ejecutiva y Descargar PDF">
-                                <i data-lucide="file-text" style="width: 13px; height: 13px;"></i>
-                                Ficha PDF
-                            </button>
-                            <button type="button" class="btn btn-danger btn-sm" onclick="deleteClientRecord('${c.id}')" title="Eliminar">
-                                <i data-lucide="trash-2" style="width: 13px; height: 13px;"></i>
-                            </button>
                         </td>
                     </tr>
                 `;
