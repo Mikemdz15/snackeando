@@ -1241,7 +1241,7 @@
 
                     <!-- Actual Form -->
                     <div class="lg:col-span-7">
-                        <form id="leadForm" action="https://formsubmit.co/mmendez@induwell.com" method="POST" onsubmit="handleFormSubmit(event)" class="space-y-3.5 sm:space-y-4">
+                        <form id="leadForm" action="https://formsubmit.co/ventas@snackeando.org" method="POST" onsubmit="handleFormSubmit(event)" class="space-y-3.5 sm:space-y-4">
                             <input type="hidden" name="_captcha" value="false">
                             <input type="hidden" name="_template" value="table">
                             <input type="hidden" name="_next" value="https://snackeandov.vercel.app/#contacto">
@@ -1336,7 +1336,7 @@
                     <a href="#" onclick="openWhatsAppModal(event)" title="Chatear por WhatsApp" class="w-9 h-9 rounded-xl bg-slate-900 border border-slate-800 flex items-center justify-center text-emerald-400 hover:bg-slate-800 transition-colors">
                         <i data-lucide="message-circle" class="w-4 h-4"></i>
                     </a>
-                    <a href="mailto:mmendez@induwell.com" class="w-9 h-9 rounded-xl bg-slate-900 border border-slate-800 flex items-center justify-center text-brand-orange hover:bg-slate-800 transition-colors">
+                    <a href="mailto:ventas@snackeando.org" class="w-9 h-9 rounded-xl bg-slate-900 border border-slate-800 flex items-center justify-center text-brand-orange hover:bg-slate-800 transition-colors">
                         <i data-lucide="mail" class="w-4 h-4"></i>
                     </a>
                 </div>
@@ -1555,7 +1555,7 @@
             document.getElementById('resGananciaNeta').textContent = '$' + (netProfit > 0 ? netProfit : 0).toLocaleString('es-MX', { minimumFractionDigits: 0, maximumFractionDigits: 0 }) + ' MXN';
         }
 
-        // Lead Form to Email (mmendez@induwell.com) & WhatsApp (+52 55 7610 7392)
+        // Lead Form to Email (ventas@snackeando.org) & WhatsApp (+52 55 3333 2245)
         function handleFormSubmit(e) {
             e.preventDefault();
             const leadType = document.querySelector('input[name="leadType"]:checked')?.value || 'Modelo Empresas ($0 Pesos - Sin Costo)';
@@ -1576,7 +1576,7 @@
             formData.append('Ciudad_Estado', ciudad);
             formData.append('Detalles', detalle || 'Sin detalles adicionales');
 
-            fetch('https://formsubmit.co/ajax/mmendez@induwell.com', {
+            fetch('https://formsubmit.co/ajax/ventas@snackeando.org', {
                 method: 'POST',
                 body: formData
             }).then(res => res.json())
@@ -1587,12 +1587,12 @@
 
             const successEl = document.getElementById('formSuccess');
             if (successEl) {
-                successEl.innerHTML = `✅ <strong>¡Solicitud enviada con éxito!</strong> La información de <strong>${nombre}</strong> ha sido enviada a <strong>mmendez@induwell.com</strong> y a nuestro WhatsApp.`;
+                successEl.innerHTML = `✅ <strong>¡Solicitud enviada con éxito!</strong> La información de <strong>${nombre}</strong> ha sido enviada a <strong>ventas@snackeando.org</strong> y a nuestro WhatsApp.`;
                 successEl.classList.remove('hidden');
             }
 
             setTimeout(() => {
-                window.open(`https://wa.me/525576107392?text=${msg}`, '_blank');
+                window.open(`https://wa.me/525533332245?text=${msg}`, '_blank');
             }, 600);
         }
 
@@ -1632,7 +1632,7 @@
             formData.append('Correo_Electronico', email);
             formData.append('Ciudad_Estado', ciudad);
 
-            fetch('https://formsubmit.co/ajax/mmendez@induwell.com', {
+            fetch('https://formsubmit.co/ajax/ventas@snackeando.org', {
                 method: 'POST',
                 body: formData
             }).then(res => res.json())
@@ -1643,7 +1643,7 @@
 
             closeWhatsAppModal();
 
-            window.open(`https://wa.me/525576107392?text=${msg}`, '_blank');
+            window.open(`https://wa.me/525533332245?text=${msg}`, '_blank');
         }
 
         // Initial Calculation
