@@ -1,0 +1,1575 @@
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Snackeando | Presentación Comercial B2B · Renta Cero</title>
+    <meta name="description" content="Snackeando: Máquina expendedora inteligente a $0 MXN para su empresa, prestación laboral real y precios promedio 42% menores que OXXO y 48% menores que Auto Vend.">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800;900&family=Outfit:wght@400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <style>
+        :root {
+            --bg-dark: #080c14;
+            --bg-card: rgba(15, 23, 42, 0.78);
+            --border-subtle: rgba(255, 255, 255, 0.11);
+            --brand-orange: #ff6600;
+            --brand-orange-light: #ff8533;
+            --brand-gold: #f59e0b;
+            --brand-emerald: #10b981;
+            --text-main: #f8fafc;
+            --text-muted: #cbd5e1;
+            --text-dim: #94a3b8;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html {
+            scroll-behavior: smooth;
+            background: var(--bg-dark);
+            color: var(--text-main);
+            font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+            overflow-x: hidden;
+        }
+
+        body {
+            background: var(--bg-dark);
+            color: var(--text-main);
+            overflow-x: hidden;
+            line-height: 1.55;
+        }
+
+        /* ==============================================================
+           TOPBAR MINIMALISTA (ESTILO REFERENCIA + COLORES SNACKEANDO)
+           ============================================================== */
+        .top-nav {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 80;
+            padding: 16px 36px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+            background: linear-gradient(180deg, rgba(8, 12, 20, 0.92) 0%, rgba(8, 12, 20, 0.55) 65%, transparent 100%);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            transition: background 0.25s ease, border-color 0.25s ease;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+        }
+
+        .top-nav.scrolled {
+            background: rgba(8, 12, 20, 0.94);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .brand-lockup {
+            display: inline-flex;
+            align-items: center;
+            gap: 11px;
+            text-decoration: none;
+        }
+
+        .brand-logo-badge {
+            background: #ffffff;
+            border-radius: 8px;
+            padding: 3px 6px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.4);
+        }
+
+        .brand-logo-badge img {
+            height: 26px;
+            width: auto;
+            display: block;
+            object-fit: contain;
+        }
+
+        .brand-wordmark {
+            font-family: 'Barlow Condensed', sans-serif;
+            font-weight: 900;
+            font-size: 1.55rem;
+            letter-spacing: 0.03em;
+            text-transform: uppercase;
+            line-height: 1;
+            color: #ffffff;
+        }
+
+        .brand-wordmark span {
+            color: var(--brand-orange);
+        }
+
+        .nav-links {
+            display: flex;
+            align-items: center;
+            gap: 26px;
+        }
+
+        .nav-links a {
+            color: #e2e8f0;
+            text-decoration: none;
+            font-size: 0.84rem;
+            font-weight: 600;
+            letter-spacing: 0.01em;
+            transition: color 0.18s ease;
+            white-space: nowrap;
+        }
+
+        .nav-links a:hover,
+        .nav-links a.active {
+            color: var(--brand-orange);
+        }
+
+        .nav-actions {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .speech-pill-btn {
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            color: #f1f5f9;
+            font-size: 0.78rem;
+            font-weight: 700;
+            padding: 7px 13px;
+            border-radius: 999px;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.18s ease;
+            font-family: inherit;
+        }
+
+        .speech-pill-btn:hover {
+            border-color: var(--brand-orange);
+            color: #ffffff;
+            background: rgba(255, 102, 0, 0.16);
+        }
+
+        .nav-cta-link {
+            color: var(--brand-orange);
+            text-decoration: none;
+            font-size: 0.86rem;
+            font-weight: 700;
+            white-space: nowrap;
+            transition: color 0.18s ease;
+        }
+
+        .nav-cta-link:hover {
+            color: var(--brand-orange-light);
+        }
+
+        /* ==============================================================
+           BLOQUES CINEMATOGRÁFICOS FULL-BLEED BACKGROUND
+           ============================================================== */
+        .stage-section {
+            position: relative;
+            min-height: 100vh;
+            width: 100%;
+            display: flex;
+            align-items: center;
+            padding: 108px 36px 76px;
+            overflow: hidden;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+        }
+
+        .stage-bg {
+            position: absolute;
+            inset: 0;
+            background-size: cover;
+            background-repeat: no-repeat;
+            z-index: 0;
+            transform: scale(1.02);
+        }
+
+        .stage-scrim {
+            position: absolute;
+            inset: 0;
+            z-index: 1;
+        }
+
+        .stage-inner {
+            position: relative;
+            z-index: 2;
+            width: 100%;
+            max-width: 1260px;
+            margin: 0 auto;
+        }
+
+        /* Editorial Kicker + Condensed Headline */
+        .kicker {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 0.74rem;
+            font-weight: 800;
+            letter-spacing: 0.18em;
+            text-transform: uppercase;
+            color: #e2e8f0;
+            margin-bottom: 16px;
+        }
+
+        .kicker-line {
+            width: 24px;
+            height: 2px;
+            background: var(--brand-orange);
+            display: inline-block;
+            flex-shrink: 0;
+        }
+
+        .display-title {
+            font-family: 'Barlow Condensed', 'Outfit', sans-serif;
+            font-weight: 900;
+            text-transform: uppercase;
+            line-height: 0.94;
+            letter-spacing: -0.015em;
+            color: #ffffff;
+            text-shadow: 0 10px 34px rgba(0, 0, 0, 0.55);
+            margin-bottom: 20px;
+        }
+
+        .display-xl {
+            font-size: clamp(3.3rem, 7.6vw, 6.2rem);
+        }
+
+        .display-lg {
+            font-size: clamp(2.8rem, 6vw, 4.9rem);
+        }
+
+        .dot-orange {
+            color: var(--brand-orange);
+        }
+
+        .lead-copy {
+            font-size: clamp(1rem, 1.35vw, 1.18rem);
+            color: #e2e8f0;
+            max-width: 600px;
+            line-height: 1.62;
+            margin-bottom: 26px;
+        }
+
+        /* Editorial Underlined CTAs (like reference) + Solid Buttons */
+        .cta-row {
+            display: flex;
+            align-items: center;
+            gap: 26px;
+            flex-wrap: wrap;
+        }
+
+        .link-underline {
+            color: #ffffff;
+            text-decoration: none;
+            font-size: 0.95rem;
+            font-weight: 700;
+            padding-bottom: 5px;
+            border-bottom: 2px solid rgba(255, 255, 255, 0.75);
+            transition: all 0.18s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+        }
+
+        .link-underline:hover {
+            border-bottom-color: var(--brand-orange);
+            color: var(--brand-orange-light);
+        }
+
+        .link-underline-orange {
+            color: var(--brand-orange-light);
+            text-decoration: none;
+            font-size: 0.95rem;
+            font-weight: 700;
+            padding-bottom: 5px;
+            border-bottom: 2px solid var(--brand-orange);
+            transition: all 0.18s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+        }
+
+        .link-underline-orange:hover {
+            color: #ffffff;
+            border-bottom-color: #ffffff;
+        }
+
+        .btn-solid-orange {
+            background: linear-gradient(135deg, #ff6600 0%, #e05200 100%);
+            color: #ffffff;
+            border: none;
+            border-radius: 10px;
+            padding: 13px 22px;
+            font-size: 0.9rem;
+            font-weight: 700;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+            box-shadow: 0 10px 28px rgba(255, 102, 0, 0.34);
+            transition: transform 0.16s ease, filter 0.16s ease;
+            font-family: inherit;
+        }
+
+        .btn-solid-orange:hover {
+            transform: translateY(-2px);
+            filter: brightness(1.08);
+        }
+
+        .btn-ghost {
+            background: rgba(15, 23, 42, 0.75);
+            color: #f8fafc;
+            border: 1px solid rgba(255, 255, 255, 0.22);
+            border-radius: 10px;
+            padding: 12px 20px;
+            font-size: 0.88rem;
+            font-weight: 700;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+            backdrop-filter: blur(10px);
+            transition: all 0.16s ease;
+            font-family: inherit;
+        }
+
+        .btn-ghost:hover {
+            border-color: var(--brand-orange);
+            background: rgba(255, 102, 0, 0.16);
+        }
+
+        /* Glass Cards inside Editorial Blocks */
+        .glass-cards-3 {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 14px;
+            margin-top: 28px;
+            max-width: 780px;
+        }
+
+        .glass-card {
+            background: rgba(8, 12, 20, 0.74);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 1px solid rgba(255, 255, 255, 0.13);
+            border-radius: 14px;
+            padding: 18px;
+        }
+
+        .glass-card-val {
+            font-family: 'Outfit', sans-serif;
+            font-size: 1.55rem;
+            font-weight: 900;
+            color: #ffffff;
+            line-height: 1.1;
+            margin-bottom: 5px;
+        }
+
+        .glass-card-label {
+            font-size: 0.74rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.07em;
+            color: var(--brand-orange-light);
+            margin-bottom: 6px;
+        }
+
+        .glass-card p {
+            font-size: 0.82rem;
+            color: #cbd5e1;
+            line-height: 1.45;
+        }
+
+        /* Hero Bottom Strip */
+        .hero-stat-strip {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 12px;
+            margin-top: 44px;
+            max-width: 820px;
+            border-top: 1px solid rgba(255, 255, 255, 0.16);
+            padding-top: 20px;
+        }
+
+        .hero-stat-item strong {
+            display: block;
+            font-family: 'Outfit', sans-serif;
+            font-size: 1.45rem;
+            font-weight: 900;
+            color: #ffffff;
+        }
+
+        .hero-stat-item span {
+            font-size: 0.78rem;
+            color: #cbd5e1;
+        }
+
+        /* Bloque 2 Benefits List */
+        .benefit-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 14px;
+            max-width: 780px;
+            margin-top: 24px;
+        }
+
+        .benefit-item {
+            background: rgba(8, 12, 20, 0.76);
+            backdrop-filter: blur(14px);
+            border: 1px solid rgba(255, 255, 255, 0.13);
+            border-left: 3px solid var(--brand-orange);
+            border-radius: 12px;
+            padding: 16px 18px;
+        }
+
+        .benefit-item h3 {
+            font-family: 'Outfit', sans-serif;
+            font-size: 0.98rem;
+            font-weight: 800;
+            color: #ffffff;
+            margin-bottom: 5px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .benefit-item p {
+            font-size: 0.83rem;
+            color: #cbd5e1;
+            line-height: 1.48;
+        }
+
+        .impact-banner {
+            margin-top: 18px;
+            max-width: 780px;
+            background: linear-gradient(90deg, rgba(255, 102, 0, 0.22) 0%, rgba(16, 185, 129, 0.18) 100%);
+            border: 1px solid rgba(255, 102, 0, 0.45);
+            border-radius: 12px;
+            padding: 14px 18px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+
+        /* ==============================================================
+           BLOQUE 3: COMPARATIVO INTERACTIVO DE PRECIOS
+           ============================================================== */
+        .price-summary-strip {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 12px;
+            margin-bottom: 18px;
+        }
+
+        .price-kpi {
+            background: rgba(15, 23, 42, 0.86);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            border-radius: 14px;
+            padding: 14px 18px;
+            backdrop-filter: blur(12px);
+        }
+
+        .price-kpi.highlight {
+            border-color: rgba(255, 102, 0, 0.6);
+            background: linear-gradient(135deg, rgba(255, 102, 0, 0.18), rgba(15, 23, 42, 0.9));
+        }
+
+        .price-kpi-tag {
+            font-size: 0.72rem;
+            font-weight: 800;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: #94a3b8;
+            margin-bottom: 4px;
+        }
+
+        .price-kpi-num {
+            font-family: 'Outfit', sans-serif;
+            font-size: 1.9rem;
+            font-weight: 900;
+            color: #ffffff;
+            line-height: 1.1;
+        }
+
+        .price-kpi-sub {
+            font-size: 0.78rem;
+            color: #cbd5e1;
+            margin-top: 3px;
+        }
+
+        .price-box {
+            background: rgba(8, 12, 20, 0.88);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            border-radius: 16px;
+            padding: 18px;
+            box-shadow: 0 24px 50px rgba(0, 0, 0, 0.5);
+        }
+
+        .price-toolbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 14px;
+        }
+
+        .cat-pills {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+
+        .cat-pill {
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            background: rgba(255, 255, 255, 0.04);
+            color: #cbd5e1;
+            font-size: 0.75rem;
+            font-weight: 700;
+            padding: 6px 12px;
+            border-radius: 999px;
+            cursor: pointer;
+            transition: all 0.15s ease;
+            font-family: inherit;
+        }
+
+        .cat-pill:hover {
+            border-color: var(--brand-orange);
+            color: #ffffff;
+        }
+
+        .cat-pill.active {
+            background: var(--brand-orange);
+            border-color: var(--brand-orange);
+            color: #ffffff;
+        }
+
+        .price-search-wrap {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .price-search {
+            background: rgba(15, 23, 42, 0.95);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            color: #ffffff;
+            border-radius: 9px;
+            padding: 7px 12px;
+            font-size: 0.8rem;
+            width: 210px;
+            font-family: inherit;
+        }
+
+        .price-search:focus {
+            outline: none;
+            border-color: var(--brand-orange);
+        }
+
+        .price-table-scroll {
+            overflow-x: auto;
+            overflow-y: auto;
+            max-height: 390px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+        }
+
+        .price-table-scroll.expanded {
+            max-height: none;
+        }
+
+        .cmp-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.83rem;
+        }
+
+        .cmp-table thead th {
+            position: sticky;
+            top: 0;
+            z-index: 5;
+            background: #0f172a;
+            color: #94a3b8;
+            font-size: 0.7rem;
+            font-weight: 800;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            padding: 11px 14px;
+            text-align: left;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+            white-space: nowrap;
+        }
+
+        .cmp-table thead th.num,
+        .cmp-table tbody td.num,
+        .cmp-table tfoot td.num {
+            text-align: right;
+        }
+
+        .cmp-table tbody td {
+            padding: 9px 14px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+            color: #f1f5f9;
+            white-space: nowrap;
+        }
+
+        .cmp-table tbody tr:hover td {
+            background: rgba(255, 102, 0, 0.08);
+        }
+
+        .cmp-table tbody tr.cat-divider td {
+            background: rgba(255, 255, 255, 0.04);
+            color: var(--brand-gold);
+            font-size: 0.72rem;
+            font-weight: 800;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            padding: 7px 14px;
+        }
+
+        .cmp-table tfoot td {
+            position: sticky;
+            bottom: 0;
+            background: #0f172a;
+            border-top: 2px solid var(--brand-orange);
+            padding: 11px 14px;
+            font-weight: 800;
+            color: #ffffff;
+            white-space: nowrap;
+        }
+
+        .snack-price {
+            color: #ff8533;
+            font-weight: 800;
+            font-size: 0.9rem;
+        }
+
+        .save-pill {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 2px 9px;
+            border-radius: 999px;
+            font-size: 0.75rem;
+            font-weight: 800;
+            background: rgba(16, 185, 129, 0.16);
+            color: #34d399;
+            border: 1px solid rgba(16, 185, 129, 0.35);
+        }
+
+        .save-pill.gold {
+            background: rgba(245, 158, 11, 0.18);
+            color: #fbbf24;
+            border-color: rgba(245, 158, 11, 0.35);
+        }
+
+        /* ==============================================================
+           BLOQUE 4: VISTAS DE LA MÁQUINA (GALERÍA INTERACTIVA)
+           ============================================================== */
+        .machine-layout {
+            display: grid;
+            grid-template-columns: 1.15fr 0.85fr;
+            gap: 24px;
+            align-items: center;
+            margin-top: 18px;
+        }
+
+        .machine-stage-card {
+            background: rgba(15, 23, 42, 0.75);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            border-radius: 18px;
+            padding: 16px;
+            backdrop-filter: blur(14px);
+        }
+
+        .machine-main-frame {
+            position: relative;
+            border-radius: 14px;
+            overflow: hidden;
+            background: radial-gradient(circle at 50% 45%, #ffffff 0%, #f1f5f9 65%, #cbd5e1 100%);
+            height: 410px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: zoom-in;
+        }
+
+        .machine-main-frame.scene-dark {
+            background: #0b0f19;
+        }
+
+        .machine-main-frame img {
+            max-width: 100%;
+            max-height: 100%;
+            width: auto;
+            height: 100%;
+            object-fit: contain;
+            transition: transform 0.3s ease;
+        }
+
+        .machine-main-frame.cover-fit img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .machine-caption-bar {
+            position: absolute;
+            left: 12px;
+            right: 12px;
+            bottom: 12px;
+            background: rgba(8, 12, 20, 0.86);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            border-radius: 10px;
+            padding: 10px 14px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        .machine-thumbs {
+            display: grid;
+            grid-template-columns: repeat(6, minmax(0, 1fr));
+            gap: 8px;
+            margin-top: 10px;
+        }
+
+        .machine-thumb {
+            border: 2px solid rgba(255, 255, 255, 0.12);
+            border-radius: 10px;
+            overflow: hidden;
+            background: #ffffff;
+            height: 64px;
+            cursor: pointer;
+            padding: 0;
+            position: relative;
+            transition: all 0.16s ease;
+        }
+
+        .machine-thumb img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        .machine-thumb.active {
+            border-color: var(--brand-orange);
+            box-shadow: 0 0 0 2px rgba(255, 102, 0, 0.45);
+            transform: translateY(-2px);
+        }
+
+        .machine-specs-stack {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .spec-row {
+            background: rgba(8, 12, 20, 0.78);
+            backdrop-filter: blur(14px);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 13px;
+            padding: 14px 16px;
+            display: flex;
+            gap: 14px;
+            align-items: flex-start;
+        }
+
+        .spec-icon {
+            width: 38px;
+            height: 38px;
+            border-radius: 10px;
+            background: rgba(255, 102, 0, 0.16);
+            border: 1px solid rgba(255, 102, 0, 0.4);
+            color: var(--brand-orange-light);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .spec-row h4 {
+            font-family: 'Outfit', sans-serif;
+            font-size: 0.94rem;
+            font-weight: 800;
+            color: #ffffff;
+            margin-bottom: 2px;
+        }
+
+        .spec-row p {
+            font-size: 0.81rem;
+            color: #cbd5e1;
+            line-height: 1.45;
+        }
+
+        /* ==============================================================
+           SPEECH DECK CONTROLS (RIGHT SIDE DOTS + ARROW NAV)
+           ============================================================== */
+        .speech-dots {
+            position: fixed;
+            right: 20px;
+            top: 50%;
+            transform: translateY(-50%);
+            z-index: 70;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            background: rgba(8, 12, 20, 0.65);
+            backdrop-filter: blur(10px);
+            padding: 10px 7px;
+            border-radius: 999px;
+            border: 1px solid rgba(255, 255, 255, 0.12);
+        }
+
+        .speech-dot {
+            width: 9px;
+            height: 9px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.28);
+            border: none;
+            cursor: pointer;
+            transition: all 0.18s ease;
+            padding: 0;
+        }
+
+        .speech-dot.active {
+            background: var(--brand-orange);
+            transform: scale(1.35);
+            box-shadow: 0 0 10px rgba(255, 102, 0, 0.8);
+        }
+
+        /* Lightbox Modal */
+        .lightbox {
+            position: fixed;
+            inset: 0;
+            z-index: 100;
+            background: rgba(4, 7, 13, 0.92);
+            backdrop-filter: blur(10px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+        }
+
+        .lightbox.open {
+            display: flex;
+        }
+
+        .lightbox-inner {
+            position: relative;
+            max-width: 980px;
+            width: 100%;
+            text-align: center;
+        }
+
+        .lightbox-inner img {
+            max-width: 100%;
+            max-height: 82vh;
+            border-radius: 14px;
+            background: #ffffff;
+            object-fit: contain;
+        }
+
+        .lightbox-close {
+            position: absolute;
+            top: -14px;
+            right: -6px;
+            background: var(--brand-orange);
+            color: #ffffff;
+            border: none;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            font-size: 1.1rem;
+            font-weight: 800;
+            cursor: pointer;
+        }
+
+        /* ==============================================================
+           RESPONSIVE (TABLET & MOBILE)
+           ============================================================== */
+        @media (max-width: 1024px) {
+            .nav-links { display: none; }
+            .machine-layout { grid-template-columns: 1fr; }
+        }
+
+        @media (max-width: 768px) {
+            .top-nav { padding: 12px 16px; }
+            .speech-pill-btn { display: none; }
+            .stage-section { padding: 92px 16px 56px; min-height: auto; }
+            .hero-stat-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            .glass-cards-3 { grid-template-columns: 1fr; }
+            .benefit-grid { grid-template-columns: 1fr; }
+            .price-summary-strip { grid-template-columns: 1fr; }
+            .price-search { width: 100%; }
+            .machine-main-frame { height: 290px; }
+            .machine-caption-bar { position: static; margin-top: 8px; }
+            .machine-thumbs { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+            .speech-dots { display: none; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ==============================================================
+         TOPBAR FIJA MINIMALISTA
+         ============================================================== -->
+    <header class="top-nav" id="top-nav">
+        <a href="#inicio" class="brand-lockup">
+            <span class="brand-logo-badge">
+                <img src="../Imagenes%20Web/Logo_Snackeando.jpeg" alt="Snackeando">
+            </span>
+            <span class="brand-wordmark">SNACK<span>EANDO</span></span>
+        </a>
+
+        <nav class="nav-links" aria-label="Navegación de presentación">
+            <a href="#cero-costo">01 Cero Costo</a>
+            <a href="#prestacion">02 Prestación</a>
+            <a href="#precios">03 Precios</a>
+            <a href="#maquina">04 La Máquina</a>
+        </nav>
+
+        <div class="nav-actions">
+            <button type="button" class="speech-pill-btn" onclick="nextSpeechSlide()" title="Avanzar siguiente bloque (Flecha abajo)">
+                <i data-lucide="presentation" style="width:14px;height:14px;color:#ff6600;"></i>
+                Siguiente Bloque ↓
+            </button>
+            <a href="#contacto" class="nav-cta-link">Agendar recorrido</a>
+        </div>
+    </header>
+
+    <!-- Speech Vertical Dots -->
+    <div class="speech-dots" aria-label="Progreso del speech">
+        <button class="speech-dot active" data-target="inicio" title="Portada" onclick="scrollToStage('inicio')"></button>
+        <button class="speech-dot" data-target="cero-costo" title="01 Cero Costo" onclick="scrollToStage('cero-costo')"></button>
+        <button class="speech-dot" data-target="prestacion" title="02 Prestación" onclick="scrollToStage('prestacion')"></button>
+        <button class="speech-dot" data-target="precios" title="03 Comparativo de Precios" onclick="scrollToStage('precios')"></button>
+        <button class="speech-dot" data-target="maquina" title="04 Vistas de la Máquina" onclick="scrollToStage('maquina')"></button>
+        <button class="speech-dot" data-target="contacto" title="Agenda" onclick="scrollToStage('contacto')"></button>
+    </div>
+
+    <!-- ==============================================================
+         PORTADA / HERO CINEMATOGRÁFICO
+         ============================================================== -->
+    <section id="inicio" class="stage-section" data-stage="inicio">
+        <div class="stage-bg" style="background-image: url('../Imagenes%20Web/hero_mall_bg.jpg'); background-position: right center;"></div>
+        <div class="stage-scrim" style="background: linear-gradient(90deg, rgba(8,12,20,0.96) 0%, rgba(8,12,20,0.84) 45%, rgba(8,12,20,0.28) 100%);"></div>
+
+        <div class="stage-inner">
+            <div class="kicker">
+                <span class="kicker-line"></span>
+                SNACKEANDO · VENDING CORPORATIVO INTELIGENTE
+            </div>
+
+            <h1 class="display-title display-xl">
+                BIENESTAR REAL,<br>
+                COSTO CERO<span class="dot-orange">.</span>
+            </h1>
+
+            <p class="lead-copy">
+                Instalamos y operamos máquinas expendedoras de última generación dentro de tu planta u oficina a <strong>$0 MXN de renta</strong>, con marcas líderes <strong>30%+ abajo de OXXO y 35%+ abajo de Auto Vend</strong>.
+            </p>
+
+            <div class="cta-row">
+                <a href="#cero-costo" class="link-underline">Recorrer los 4 pilares <i data-lucide="arrow-down" style="width:15px;height:15px;"></i></a>
+                <a href="#precios" class="link-underline-orange">Ver comparativo de precios (37 productos)</a>
+            </div>
+
+            <div class="hero-stat-strip">
+                <div class="hero-stat-item">
+                    <strong style="color:#10b981;">$0 MXN</strong>
+                    <span>Renta, instalación y abasto</span>
+                </div>
+                <div class="hero-stat-item">
+                    <strong style="color:#ff8533;">-30% a -42%</strong>
+                    <span>Más barato vs. OXXO</span>
+                </div>
+                <div class="hero-stat-item">
+                    <strong style="color:#fbbf24;">-35% a -48%</strong>
+                    <span>Vs. vending Auto Vend</span>
+                </div>
+                <div class="hero-stat-item">
+                    <strong>~1 m²</strong>
+                    <span>Solo toma 110V 24/7</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==============================================================
+         BLOQUE 1: CERO COSTO PARA EL CLIENTE
+         ============================================================== -->
+    <section id="cero-costo" class="stage-section" data-stage="cero-costo">
+        <div class="stage-bg" style="background-image: url('../Imagenes%20Web/Vending%20fabrica.jpg'); background-position: center right;"></div>
+        <div class="stage-scrim" style="background: linear-gradient(90deg, rgba(8,12,20,0.95) 0%, rgba(8,12,20,0.82) 52%, rgba(8,12,20,0.34) 100%);"></div>
+
+        <div class="stage-inner">
+            <div class="kicker">
+                <span class="kicker-line"></span>
+                01 · MODELO LLAVE EN MANO PARA SU EMPRESA
+            </div>
+
+            <h2 class="display-title display-lg">
+                CERO COSTO<br>
+                PARA TU EMPRESA<span class="dot-orange">.</span>
+            </h2>
+
+            <p class="lead-copy">
+                Su empresa no invierte un solo peso ni firma consumos mínimos. Snackeando absorbe el 100% del equipo, logística y mantenimiento gracias a la <strong>pantalla digital superior donde proyectamos pauta publicitaria</strong> y al volumen diario del centro de trabajo.
+            </p>
+
+            <div class="glass-cards-3">
+                <div class="glass-card">
+                    <div class="glass-card-label">Inversión y Renta</div>
+                    <div class="glass-card-val" style="color:#10b981;">$0 MXN</div>
+                    <p>Cero renta mensual, cero cuota de instalación y sin plazos forzosos con penalización.</p>
+                </div>
+                <div class="glass-card">
+                    <div class="glass-card-label">Operación Total</div>
+                    <div class="glass-card-val" style="color:#ff8533;">100% Nuestra</div>
+                    <p>Resurtido inteligente por telemetría en tiempo real y mantenimiento preventivo incluido.</p>
+                </div>
+                <div class="glass-card">
+                    <div class="glass-card-label">Requisito Único</div>
+                    <div class="glass-card-val">1 m² + 110V</div>
+                    <p>Espacio bajo techo y toma eléctrica estándar 110V 24/7; soporte al usuario directo vía QR.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==============================================================
+         BLOQUE 2: PRESTACIÓN Y BENEFICIO PARA LOS COLABORADORES
+         ============================================================== -->
+    <section id="prestacion" class="stage-section" data-stage="prestacion">
+        <div class="stage-bg" style="background-image: url('../Imagenes%20Web/corporate_breakroom.jpg'); background-position: center right;"></div>
+        <div class="stage-scrim" style="background: linear-gradient(90deg, rgba(8,12,20,0.95) 0%, rgba(8,12,20,0.82) 52%, rgba(8,12,20,0.32) 100%);"></div>
+
+        <div class="stage-inner">
+            <div class="kicker">
+                <span class="kicker-line"></span>
+                02 · PRESTACIÓN REAL SIN IMPACTAR NÓMINA
+            </div>
+
+            <h2 class="display-title display-lg">
+                PRESTACIÓN DIRECTA<br>
+                AL COLABORADOR<span class="dot-orange">.</span>
+            </h2>
+
+            <p class="lead-copy" style="margin-bottom: 18px;">
+                Transforma un metro cuadrado de pasillo o comedor en un beneficio tangible de clima laboral y ahorro diario para todo tu equipo operativo y administrativo.
+            </p>
+
+            <div class="benefit-grid">
+                <div class="benefit-item">
+                    <h3><i data-lucide="wallet" style="width:17px;height:17px;color:#10b981;"></i> Alivio Real al Bolsillo</h3>
+                    <p>Tus colaboradores pagan en promedio 42% menos que en tienda de conveniencia por los mismos productos de marca líder.</p>
+                </div>
+                <div class="benefit-item">
+                    <h3><i data-lucide="clock" style="width:17px;height:17px;color:#ff8533;"></i> Cobertura Total 24/7</h3>
+                    <p>Atiende turnos vespertinos, nocturnos y fines de semana cuando el comedor industrial o tiendas externas están cerradas.</p>
+                </div>
+                <div class="benefit-item">
+                    <h3><i data-lucide="shield-check" style="width:17px;height:17px;color:#fbbf24;"></i> Menos Salidas a la Calle</h3>
+                    <p>Evita pérdida de tiempo productivo y riesgos de traslado externo durante descansos cortos o comidas.</p>
+                </div>
+                <div class="benefit-item">
+                    <h3><i data-lucide="monitor-play" style="width:17px;height:17px;color:#60a5fa;"></i> Comunicado Mensual en Pantalla</h3>
+                    <p>Además de nuestra pauta publicitaria, ponemos a tu disposición <strong>1 comunicado interno mensual</strong> sin costo para avisos clave de RH.</p>
+                </div>
+            </div>
+
+            <div class="impact-banner">
+                <div style="font-size:0.86rem; color:#f8fafc;">
+                    <strong style="color:#ff8533;">Ejemplo de Impacto (Planta 200 emp.):</strong> Con solo 1 compra diaria por colaborador, tu plantilla ahorra más de <strong style="color:#34d399;">$18,000+ MXN al mes</strong> sin costo para la empresa.
+                </div>
+                <a href="#precios" class="link-underline-orange" style="font-size:0.82rem;">Comprobar precios ↓</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==============================================================
+         BLOQUE 3: COMPARATIVO DE PRECIOS (-30% OXXO / -35% AUTO VEND)
+         ============================================================== -->
+    <section id="precios" class="stage-section" data-stage="precios">
+        <div class="stage-bg" style="background-image: url('../Imagenes%20Web/Snackeando%20hospital.jpg'); background-position: center center;"></div>
+        <div class="stage-scrim" style="background: linear-gradient(180deg, rgba(8,12,20,0.92) 0%, rgba(8,12,20,0.86) 50%, rgba(8,12,20,0.95) 100%);"></div>
+
+        <div class="stage-inner">
+            <div class="kicker">
+                <span class="kicker-line"></span>
+                03 · AUDITORÍA TRANSPARENTE · 37 PRODUCTOS ORIGINALES
+            </div>
+
+            <div style="display:flex; justify-content:space-between; align-items:flex-end; gap:18px; flex-wrap:wrap; margin-bottom:20px;">
+                <div>
+                    <h2 class="display-title display-lg" style="margin-bottom:10px;">
+                        30%+ MENOS QUE OXXO<span class="dot-orange">.</span><br>
+                        35%+ MENOS QUE AUTO VEND<span class="dot-orange">.</span>
+                    </h2>
+                    <p class="lead-copy" style="margin-bottom:0; max-width:680px;">
+                        Nuestro compromiso mínimo parte de -30% vs. OXXO y -35% vs. Auto Vend. En nuestro catálogo completo auditado, el ahorro promedio real alcanza <strong>-42% frente a OXXO</strong> y <strong>-48% frente a Auto Vend</strong>.
+                    </p>
+                </div>
+                <a href="../kit-comercial/Comparativo_Precios_Snackeando_vs_OXXO_y_AutoVend.pdf" download class="btn-solid-orange">
+                    <i data-lucide="file-down" style="width:16px;height:16px;"></i>
+                    Descargar Comparativo PDF
+                </a>
+            </div>
+
+            <div class="price-summary-strip">
+                <div class="price-kpi highlight">
+                    <div class="price-kpi-tag" style="color:#ffedd5;">Promedio Snackeando</div>
+                    <div class="price-kpi-num" style="color:#ff8533;">$11.59 MXN</div>
+                    <div class="price-kpi-sub">Precios enteros · Marcas líderes originales</div>
+                </div>
+                <div class="price-kpi">
+                    <div class="price-kpi-tag">Ahorro Promedio vs. OXXO ($20.65)</div>
+                    <div class="price-kpi-num" style="color:#34d399;">-42% <span style="font-size:0.86rem; font-weight:700; color:#94a3b8;">(hasta -67%)</span></div>
+                    <div class="price-kpi-sub">Supera la meta mínima de -30% vs. tienda</div>
+                </div>
+                <div class="price-kpi">
+                    <div class="price-kpi-tag">Ahorro Promedio vs. Auto Vend ($22.84)</div>
+                    <div class="price-kpi-num" style="color:#fbbf24;">-48% <span style="font-size:0.86rem; font-weight:700; color:#94a3b8;">(hasta -70%)</span></div>
+                    <div class="price-kpi-sub">Supera la meta mínima de -35% vs. vending</div>
+                </div>
+            </div>
+
+            <div class="price-box">
+                <div class="price-toolbar">
+                    <div class="cat-pills" id="cat-pills">
+                        <button type="button" class="cat-pill active" data-cat="ALL" onclick="filterPrices('ALL', this)">Todos (37)</button>
+                        <button type="button" class="cat-pill" data-cat="Botanas Saladas" onclick="filterPrices('Botanas Saladas', this)">Botanas Saladas (5)</button>
+                        <button type="button" class="cat-pill" data-cat="Sopas Instantáneas" onclick="filterPrices('Sopas Instantáneas', this)">Sopas (2)</button>
+                        <button type="button" class="cat-pill" data-cat="Galletas y Chocolates" onclick="filterPrices('Galletas y Chocolates', this)">Galletas y Chocolates (17)</button>
+                        <button type="button" class="cat-pill" data-cat="Semillas y Cacahuates" onclick="filterPrices('Semillas y Cacahuates', this)">Semillas (10)</button>
+                        <button type="button" class="cat-pill" data-cat="Bebidas Frías" onclick="filterPrices('Bebidas Frías', this)">Bebidas Frías (3)</button>
+                    </div>
+                    <div class="price-search-wrap">
+                        <input id="price-search-input" class="price-search" type="text" placeholder="Buscar producto..." oninput="renderPriceTable()">
+                        <button type="button" id="toggle-expand-btn" class="speech-pill-btn" onclick="toggleExpandPrices()">Ver todos</button>
+                    </div>
+                </div>
+
+                <div class="price-table-scroll" id="price-table-scroll">
+                    <table class="cmp-table">
+                        <thead>
+                            <tr>
+                                <th>Producto (Marca Original)</th>
+                                <th class="num">Snackeando</th>
+                                <th class="num">OXXO</th>
+                                <th class="num">Ahorro vs. OXXO</th>
+                                <th class="num">Auto Vend</th>
+                                <th class="num">Ahorro vs. Auto Vend</th>
+                            </tr>
+                        </thead>
+                        <tbody id="price-table-body"></tbody>
+                        <tfoot>
+                            <tr>
+                                <td>PROMEDIO GENERAL AUDITADO (37 PRODUCTOS)</td>
+                                <td class="num"><span class="snack-price">$11.59</span></td>
+                                <td class="num">$20.65</td>
+                                <td class="num"><span class="save-pill">-42% prom.</span></td>
+                                <td class="num">$22.84</td>
+                                <td class="num"><span class="save-pill gold">-48% prom.</span></td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==============================================================
+         BLOQUE 4: VISTAS DE LA MÁQUINA
+         ============================================================== -->
+    <section id="maquina" class="stage-section" data-stage="maquina">
+        <div class="stage-bg" style="background-image: url('../Imagenes%20Web/ams_side_logo_white.jpg'); background-position: right center; opacity: 0.16;"></div>
+        <div class="stage-scrim" style="background: radial-gradient(circle at 30% 45%, rgba(255, 102, 0, 0.14) 0%, rgba(8, 12, 20, 0.94) 58%, #080c14 100%);"></div>
+
+        <div class="stage-inner">
+            <div class="kicker">
+                <span class="kicker-line"></span>
+                04 · EQUIPO INDUSTRIAL AMS LTC39 · LLAVE EN MANO
+            </div>
+
+            <h2 class="display-title display-lg" style="margin-bottom:8px;">
+                VISTAS DE LA MÁQUINA<br>
+                SNACKEANDO<span class="dot-orange">.</span>
+            </h2>
+            <p class="lead-copy" style="margin-bottom:14px;">
+                Equipo robusto fabricado para operación continua, refrigeración regulada para botanas y bebidas frías, cobro multiformato y pantalla superior integrada. Haz clic en cualquier vista para ampliar.
+            </p>
+
+            <div class="machine-layout">
+                <div class="machine-stage-card">
+                    <div class="machine-main-frame" id="machine-main-frame" onclick="openLightbox()">
+                        <img id="machine-main-img" src="../Imagenes%20Web/ams_front_white.jpg" alt="Vista frontal máquina Snackeando">
+                    </div>
+                    <div class="machine-caption-bar" id="machine-caption-bar" style="position: static; margin-top: 10px;">
+                        <div>
+                            <strong id="machine-main-title" style="font-size:0.9rem; color:#ffffff; display:block;">Vista Frontal con Pantalla Superior</strong>
+                            <span id="machine-main-desc" style="font-size:0.75rem; color:#cbd5e1;">Gabinete brandeado Snackeando + pantalla Full HD superior y lector de tarjetas.</span>
+                        </div>
+                        <button type="button" onclick="openLightbox()" class="speech-pill-btn" style="flex-shrink:0;">
+                            <i data-lucide="zoom-in" style="width:14px;height:14px;color:#ff8533;"></i> Ampliar
+                        </button>
+                    </div>
+
+                    <div class="machine-thumbs" id="machine-thumbs"></div>
+                </div>
+
+                <div class="machine-specs-stack">
+                    <div class="spec-row">
+                        <div class="spec-icon"><i data-lucide="maximize-2" style="width:18px;height:18px;"></i></div>
+                        <div>
+                            <h4>Dimensiones Compactas (~1 m²)</h4>
+                            <p><strong>99 cm ancho × 91 cm fondo × 183 cm alto</strong> (2.15 m totales con pantalla superior). Cabe fácil en comedores, pasillos o accesos principales.</p>
+                        </div>
+                    </div>
+                    <div class="spec-row">
+                        <div class="spec-icon"><i data-lucide="zap" style="width:18px;height:18px;"></i></div>
+                        <div>
+                            <h4>Instalación Eléctrica Estándar 110V</h4>
+                            <p>Requiere únicamente un contacto regulado común <strong>110V–120V AC (24/7)</strong> con tierra física. Sin tuberías de agua ni adecuaciones de obra.</p>
+                        </div>
+                    </div>
+                    <div class="spec-row">
+                        <div class="spec-icon"><i data-lucide="credit-card" style="width:18px;height:18px;"></i></div>
+                        <div>
+                            <h4>Cobro Multiformato Híbrido</h4>
+                            <p>Acepta <strong>tarjetas Visa/Mastercard/Carnet, NFC (Apple Pay / Google Pay)</strong>, además de billetes y monedas con entrega de cambio exacto.</p>
+                        </div>
+                    </div>
+                    <div class="spec-row">
+                        <div class="spec-icon"><i data-lucide="radar" style="width:18px;height:18px;"></i></div>
+                        <div>
+                            <h4>Sensor Óptico + Telemetría en Tiempo Real</h4>
+                            <p>Entrega garantizada por barrera láser (si el producto no cae, no se cobra o reembolsa) y monitoreo remoto para resurtido proactivo sin faltantes.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==============================================================
+         CIERRE / AGENDA RECORRIDO TÉCNICO
+         ============================================================== -->
+    <section id="contacto" class="stage-section" data-stage="contacto" style="min-height: 78vh;">
+        <div class="stage-bg" style="background-image: url('../Imagenes%20Web/Vending%20fabrica.jpg'); background-position: center center;"></div>
+        <div class="stage-scrim" style="background: linear-gradient(90deg, rgba(8,12,20,0.96) 0%, rgba(8,12,20,0.88) 58%, rgba(8,12,20,0.72) 100%);"></div>
+
+        <div class="stage-inner">
+            <div class="kicker">
+                <span class="kicker-line"></span>
+                SIGUIENTE PASO · IMPLEMENTACIÓN SIN COSTO
+            </div>
+
+            <h2 class="display-title display-lg">
+                ¿AGENDAMOS UN RECORRIDO<br>
+                DE 10 MINUTOS<span class="dot-orange">?</span>
+            </h2>
+
+            <p class="lead-copy">
+                Validamos juntos la ubicación en su planta u oficina, confirmamos la toma 110V y coordinamos la colocación sin costo ni rentas mensuales para su empresa.
+            </p>
+
+            <div class="cta-row" style="gap: 12px;">
+                <a href="https://wa.me/525533332245?text=Hola%20Snackeando%2C%20me%20interesa%20agendar%20un%20recorrido%20t%C3%A9cnico%20de%2010%20minutos%20para%20colocar%20una%20m%C3%A1quina%20a%20Costo%20%240." target="_blank" class="btn-solid-orange">
+                    <i data-lucide="message-circle" style="width:17px;height:17px;"></i>
+                    WhatsApp Ventas · 55 3333 2245
+                </a>
+                <a href="mailto:ventas@snackeando.org?subject=Recorrido%20T%C3%A9cnico%20Snackeando%20Costo%20%240" class="btn-ghost">
+                    <i data-lucide="mail" style="width:16px;height:16px;"></i>
+                    ventas@snackeando.org
+                </a>
+                <a href="../kit-comercial/" target="_blank" class="btn-ghost">
+                    <i data-lucide="film" style="width:16px;height:16px;"></i>
+                    Ver Video y Tríptico
+                </a>
+            </div>
+
+            <div style="margin-top: 42px; padding-top: 18px; border-top: 1px solid rgba(255,255,255,0.12); display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; font-size:0.8rem; color:#94a3b8;">
+                <span><strong style="color:#ffffff;">SNACKEANDO</strong> · Vending Inteligente y Bienestar Corporativo</span>
+                <span>ventas@snackeando.org · Tel/WA: 55 3333 2245 · <a href="https://snackeando.org" target="_blank" style="color:#ff8533;text-decoration:none;">snackeando.org</a></span>
+            </div>
+        </div>
+    </section>
+
+    <!-- Lightbox -->
+    <div class="lightbox" id="machine-lightbox" onclick="if (event.target === this) closeLightbox()">
+        <div class="lightbox-inner">
+            <button type="button" class="lightbox-close" onclick="closeLightbox()" aria-label="Cerrar">✕</button>
+            <img id="lightbox-img" src="" alt="Vista ampliada máquina Snackeando">
+            <div id="lightbox-cap" style="margin-top:12px; color:#e2e8f0; font-size:0.92rem; font-weight:600;"></div>
+        </div>
+    </div>
+
+    <script>
+        // ============================================================
+        // 1. CATALOGO AUDITADO DE 37 PRODUCTOS (CERO SKUs)
+        // ============================================================
+        const PRODUCTS = [
+            // Botanas Saladas (5)
+            { cat: 'Botanas Saladas', name: 'Sabritas Original 40g', sn: 18, ox: 25, av: 28 },
+            { cat: 'Botanas Saladas', name: 'Sabritas Adobadas 57g', sn: 10, ox: 17, av: 19 },
+            { cat: 'Botanas Saladas', name: 'Rancheritos 40g', sn: 12, ox: 15, av: 17 },
+            { cat: 'Botanas Saladas', name: 'Doritos Nacho 54g', sn: 15, ox: 22, av: 24 },
+            { cat: 'Botanas Saladas', name: 'Cheetos Torciditos 46g', sn: 12, ox: 20, av: 22 },
+
+            // Sopas Instantáneas (2)
+            { cat: 'Sopas Instantáneas', name: 'Maruchan Camarón Habanero 64g', sn: 13, ox: 18, av: 20 },
+            { cat: 'Sopas Instantáneas', name: 'Maruchan Camarón Piquín 64g', sn: 13, ox: 18, av: 20 },
+
+            // Galletas y Chocolates (17)
+            { cat: 'Galletas y Chocolates', name: 'Kranky 65g', sn: 17, ox: 28, av: 31 },
+            { cat: 'Galletas y Chocolates', name: 'Oreo Clásica 63g', sn: 9, ox: 17, av: 19 },
+            { cat: 'Galletas y Chocolates', name: 'Oreo Golden 63g', sn: 9, ox: 17, av: 19 },
+            { cat: 'Galletas y Chocolates', name: 'Oreo Chocolate 63g', sn: 9, ox: 17, av: 19 },
+            { cat: 'Galletas y Chocolates', name: 'Chips Ahoy 55.2g', sn: 10, ox: 18, av: 20 },
+            { cat: 'Galletas y Chocolates', name: 'Gomitas Ositos 100g', sn: 10, ox: 20, av: 22 },
+            { cat: 'Galletas y Chocolates', name: 'Gomitas Manguitos 96g', sn: 10, ox: 20, av: 22 },
+            { cat: 'Galletas y Chocolates', name: 'Skittles Original 22g', sn: 10, ox: 15, av: 17 },
+            { cat: 'Galletas y Chocolates', name: "M&M's Cacahuate 37.5g", sn: 15, ox: 27, av: 30 },
+            { cat: 'Galletas y Chocolates', name: 'Kinder Délice 40g', sn: 14, ox: 20, av: 22 },
+            { cat: 'Galletas y Chocolates', name: 'Nutella B-Ready 22g', sn: 12, ox: 18, av: 20 },
+            { cat: 'Galletas y Chocolates', name: "Hershey's Barra Cookies 'n' Creme 20g", sn: 12, ox: 18, av: 20 },
+            { cat: 'Galletas y Chocolates', name: 'Bubulubu 35g', sn: 9, ox: 18, av: 20 },
+            { cat: 'Galletas y Chocolates', name: 'Snickers Plus 40g', sn: 15, ox: 24, av: 26 },
+            { cat: 'Galletas y Chocolates', name: 'Milky Way Plus 40g', sn: 15, ox: 24, av: 26 },
+            { cat: 'Galletas y Chocolates', name: 'Halls Menta 25.2g', sn: 7, ox: 14, av: 15 },
+            { cat: 'Galletas y Chocolates', name: 'Trident Xtra Care Menta 13.6g', sn: 7, ox: 12, av: 13 },
+
+            // Semillas y Cacahuates (10)
+            { cat: 'Semillas y Cacahuates', name: 'Cacahuate Enchilado 60g', sn: 10, ox: 22, av: 24 },
+            { cat: 'Semillas y Cacahuates', name: 'Cacahuate Limón y Sal 60g', sn: 10, ox: 22, av: 24 },
+            { cat: 'Semillas y Cacahuates', name: 'Cacahuate Español 60g', sn: 10, ox: 22, av: 24 },
+            { cat: 'Semillas y Cacahuates', name: 'Cacahuate Japonés 60g', sn: 10, ox: 25, av: 28 },
+            { cat: 'Semillas y Cacahuates', name: 'Cacahuate Hot Nuts 60g', sn: 10, ox: 25, av: 28 },
+            { cat: 'Semillas y Cacahuates', name: 'Cacahuate Hot Nuts Queso 60g', sn: 10, ox: 25, av: 28 },
+            { cat: 'Semillas y Cacahuates', name: 'Garbanzo Enchilado 60g', sn: 10, ox: 25, av: 28 },
+            { cat: 'Semillas y Cacahuates', name: 'Pepita Turca 46g', sn: 10, ox: 30, av: 33 },
+            { cat: 'Semillas y Cacahuates', name: 'Pepita Frita 46g', sn: 10, ox: 30, av: 33 },
+            { cat: 'Semillas y Cacahuates', name: 'Cacahuate Garapiñado 60g', sn: 10, ox: 22, av: 24 },
+
+            // Bebidas Frías (3)
+            { cat: 'Bebidas Frías', name: 'Boing Lata Guayaba 340ml', sn: 13, ox: 15, av: 17 },
+            { cat: 'Bebidas Frías', name: 'Boing Lata Mango 340ml', sn: 13, ox: 15, av: 17 },
+            { cat: 'Bebidas Frías', name: 'Coca-Cola Original 600ml', sn: 20, ox: 24, av: 26 }
+        ];
+
+        let activeCat = 'ALL';
+
+        function filterPrices(cat, btn) {
+            activeCat = cat;
+            document.querySelectorAll('#cat-pills .cat-pill').forEach(b => b.classList.remove('active'));
+            if (btn) btn.classList.add('active');
+            renderPriceTable();
+        }
+
+        function renderPriceTable() {
+            const tbody = document.getElementById('price-table-body');
+            const q = (document.getElementById('price-search-input')?.value || '').trim().toLowerCase();
+            if (!tbody) return;
+
+            const filtered = PRODUCTS.filter(p => {
+                if (activeCat !== 'ALL' && p.cat !== activeCat) return false;
+                if (q && !`${p.name} ${p.cat}`.toLowerCase().includes(q)) return false;
+                return true;
+            });
+
+            if (filtered.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; padding:24px; color:#94a3b8;">No se encontraron productos con ese criterio.</td></tr>`;
+                return;
+            }
+
+            let html = '';
+            let lastCat = '';
+            filtered.forEach(p => {
+                if (activeCat === 'ALL' && !q && p.cat !== lastCat) {
+                    lastCat = p.cat;
+                    html += `<tr class="cat-divider"><td colspan="6">${p.cat}</td></tr>`;
+                }
+                const pctOxxo = Math.round(((p.sn - p.ox) / p.ox) * 100);
+                const pctAv = Math.round(((p.sn - p.av) / p.av) * 100);
+                html += `
+                    <tr>
+                        <td><strong>${p.name}</strong></td>
+                        <td class="num"><span class="snack-price">$${p.sn.toFixed(2)}</span></td>
+                        <td class="num" style="color:#94a3b8;">$${p.ox.toFixed(2)}</td>
+                        <td class="num"><span class="save-pill">${pctOxxo}%</span></td>
+                        <td class="num" style="color:#94a3b8;">$${p.av.toFixed(2)}</td>
+                        <td class="num"><span class="save-pill gold">${pctAv}%</span></td>
+                    </tr>
+                `;
+            });
+            tbody.innerHTML = html;
+        }
+
+        function toggleExpandPrices() {
+            const box = document.getElementById('price-table-scroll');
+            const btn = document.getElementById('toggle-expand-btn');
+            const isExp = box.classList.toggle('expanded');
+            btn.innerText = isExp ? 'Compactar vista' : 'Ver todos';
+        }
+
+        // ============================================================
+        // 2. GALERIA DE VISTAS DE LA MAQUINA
+        // ============================================================
+        const MACHINE_VIEWS = [
+            {
+                src: '../Imagenes%20Web/ams_front_white.jpg',
+                title: 'Vista Frontal con Pantalla Digital Superior',
+                desc: 'Gabinete AMS brandeado Snackeando, ventana térmica iluminada LED y lector de tarjetas + efectivo.',
+                cover: false
+            },
+            {
+                src: '../Imagenes%20Web/ams_perspective_white.jpg',
+                title: 'Vista 3/4 y Estructura Completa',
+                desc: 'Diseño robusto en 99×91×183 cm diseñado para alto tráfico continuo 24/7.',
+                cover: false
+            },
+            {
+                src: '../Imagenes%20Web/ams_side_logo_white.jpg',
+                title: 'Lateral con Identidad Snackeando',
+                desc: 'Acabado vinil automotriz de alta durabilidad e identidad visual profesional para áreas comunes.',
+                cover: false
+            },
+            {
+                src: '../Imagenes%20Web/ams_internal_open.png',
+                title: 'Interior y Charolas de Espirales Configuradas',
+                desc: 'Alta capacidad para botanas, galletas, semillas, sopas y bebidas frías refrigeradas.',
+                cover: false
+            },
+            {
+                src: '../Imagenes%20Web/Vending%20fabrica.jpg',
+                title: 'Instalación Real en Planta Industrial',
+                desc: 'Integración limpia en comedor o pasillo operativo atendiendo los 3 turnos.',
+                cover: true
+            },
+            {
+                src: '../Imagenes%20Web/corporate_breakroom.jpg',
+                title: 'Instalación en Comedor Corporativo / Oficinas',
+                desc: 'Estética moderna que eleva la experiencia de descanso y bienestar laboral.',
+                cover: true
+            }
+        ];
+
+        let currentMachineIdx = 0;
+
+        function renderMachineThumbs() {
+            const wrap = document.getElementById('machine-thumbs');
+            if (!wrap) return;
+            wrap.innerHTML = MACHINE_VIEWS.map((v, idx) => `
+                <button type="button" class="machine-thumb ${idx === currentMachineIdx ? 'active' : ''}" onclick="selectMachineView(${idx})" title="${v.title}">
+                    <img src="${v.src}" alt="${v.title}">
+                </button>
+            `).join('');
+        }
+
+        function selectMachineView(idx) {
+            currentMachineIdx = idx;
+            const v = MACHINE_VIEWS[idx];
+            const frame = document.getElementById('machine-main-frame');
+            const img = document.getElementById('machine-main-img');
+            img.src = v.src;
+            img.alt = v.title;
+            frame.classList.toggle('cover-fit', Boolean(v.cover));
+            frame.classList.toggle('scene-dark', Boolean(v.cover));
+            document.getElementById('machine-main-title').innerText = v.title;
+            document.getElementById('machine-main-desc').innerText = v.desc;
+            renderMachineThumbs();
+        }
+
+        function openLightbox() {
+            const v = MACHINE_VIEWS[currentMachineIdx];
+            document.getElementById('lightbox-img').src = v.src;
+            document.getElementById('lightbox-cap').innerText = `${v.title} — ${v.desc}`;
+            document.getElementById('machine-lightbox').classList.add('open');
+        }
+
+        function closeLightbox() {
+            document.getElementById('machine-lightbox').classList.remove('open');
+        }
+
+        // ============================================================
+        // 3. NAVEGACIÓN DE SPEECH (BLOQUE A BLOQUE)
+        // ============================================================
+        const STAGES = ['inicio', 'cero-costo', 'prestacion', 'precios', 'maquina', 'contacto'];
+
+        function scrollToStage(id) {
+            const el = document.getElementById(id);
+            if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+
+        function getCurrentStageIndex() {
+            const mid = window.scrollY + window.innerHeight * 0.4;
+            let best = 0;
+            STAGES.forEach((id, i) => {
+                const el = document.getElementById(id);
+                if (el && el.offsetTop <= mid) best = i;
+            });
+            return best;
+        }
+
+        function nextSpeechSlide() {
+            const idx = getCurrentStageIndex();
+            const next = Math.min(STAGES.length - 1, idx + 1);
+            scrollToStage(STAGES[next]);
+        }
+
+        function prevSpeechSlide() {
+            const idx = getCurrentStageIndex();
+            const prev = Math.max(0, idx - 1);
+            scrollToStage(STAGES[prev]);
+        }
+
+        window.addEventListener('scroll', () => {
+            const nav = document.getElementById('top-nav');
+            if (nav) nav.classList.toggle('scrolled', window.scrollY > 40);
+
+            const activeIdx = getCurrentStageIndex();
+            const activeId = STAGES[activeIdx];
+            document.querySelectorAll('.speech-dot').forEach(dot => {
+                dot.classList.toggle('active', dot.getAttribute('data-target') === activeId);
+            });
+            document.querySelectorAll('.nav-links a').forEach(a => {
+                a.classList.toggle('active', a.getAttribute('href') === `#${activeId}`);
+            });
+        });
+
+        document.addEventListener('keydown', (e) => {
+            if (document.activeElement && ['INPUT', 'TEXTAREA'].includes(document.activeElement.tagName)) return;
+            if (e.key === 'Escape') closeLightbox();
+            if (e.key === 'PageDown') { e.preventDefault(); nextSpeechSlide(); }
+            if (e.key === 'PageUp') { e.preventDefault(); prevSpeechSlide(); }
+        });
+
+        // Init
+        renderPriceTable();
+        renderMachineThumbs();
+        if (window.lucide) lucide.createIcons();
+    </script>
+</body>
+</html>
