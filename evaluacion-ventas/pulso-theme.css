@@ -284,11 +284,11 @@ body.pulso-shell-active #view-admin.container {
 .pulso-topbar {
     background: var(--p-surface);
     border-bottom: 1px solid var(--p-border);
-    padding: 11px 20px;
+    padding: 10px 16px;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 12px;
+    gap: 8px;
     position: sticky;
     top: 0;
     z-index: 45;
@@ -337,7 +337,7 @@ body.pulso-shell-active #view-admin.container {
 
 .pulso-search-pill {
     position: relative;
-    width: 185px;
+    width: 155px;
 }
 
 body.pulso-shell-active .pulso-search-pill input {
@@ -737,10 +737,16 @@ body.theme-dark .p-badge-red { color: #fca5a5; }
 
 .p-kanban-col {
     background: var(--p-surface-2);
-    border: 1px solid var(--p-border);
+    border: 2px solid var(--p-border);
     border-radius: 13px;
     padding: 10px;
     min-height: 280px;
+    transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.p-kanban-col.drag-over {
+    border: 2px dashed var(--p-indigo);
+    background: rgba(79, 70, 229, 0.08);
 }
 
 .p-kanban-col-head {
@@ -762,7 +768,28 @@ body.theme-dark .p-badge-red { color: #fca5a5; }
     padding: 11px 12px;
     margin-bottom: 9px;
     box-shadow: var(--p-shadow);
-    transition: border-color 0.14s ease;
+    transition: border-color 0.14s ease, opacity 0.14s ease, transform 0.14s ease;
+    cursor: grab;
+    user-select: none;
+}
+
+.p-kanban-card:active {
+    cursor: grabbing;
+}
+
+.p-kanban-card.dragging {
+    opacity: 0.5;
+    transform: scale(0.97);
+    border-color: var(--p-indigo);
+}
+
+.p-kanban-grip {
+    color: var(--p-muted);
+    font-size: 0.85rem;
+    line-height: 1;
+    cursor: grab;
+    padding-right: 4px;
+    flex-shrink: 0;
 }
 
 .p-kanban-card:hover {

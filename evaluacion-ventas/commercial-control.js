@@ -863,11 +863,15 @@
                     const rk = computeClientRisk(c);
                     const hc = c.headcount || 0;
                     const icpWarn = hc > 0 && hc < 150 && !c.icp_approved;
+                    const prevSt = idx > 0 ? PIPELINE_STAGES[idx - 1] : null;
                     const nextSt = idx < PIPELINE_STAGES.length - 1 ? PIPELINE_STAGES[idx + 1] : null;
                     return `
-                        <div class="p-kanban-card">
+                        <div class="p-kanban-card" draggable="true" title="Arrastra esta tarjeta con la manita a otra columna" ondragstart="onKanbanDragStart(event,'${c.id}')" ondragend="onKanbanDragEnd(event)">
                             <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:6px; margin-bottom:4px;">
-                                <div class="p-kanban-card-title" onclick="openAccountDossier('${c.id}')">${escapeHtml(c.company_name || 'Sin nombre')}</div>
+                                <div style="display:flex; align-items:flex-start; gap:3px; min-width:0;">
+                                    <span class="p-kanban-grip" title="Arrastrar">⠿</span>
+                                    <div class="p-kanban-card-title" onclick="openAccountDossier('${c.id}')">${escapeHtml(c.company_name || 'Sin nombre')}</div>
+                                </div>
                                 <span class="p-badge ${rk.badge}" title="${escapeHtml(rk.label)}">${rk.emoji}</span>
                             </div>
                             <div class="p-kanban-meta">
@@ -879,8 +883,9 @@
                                 ${c.next_action_date ? `<span style="color:var(--p-indigo);font-weight:700;"> (${formatShortDate(c.next_action_date)})</span>` : ''}
                             </div>
                             <div style="display:flex; justify-content:space-between; align-items:center; gap:4px; border-top:1px solid var(--p-border); padding-top:7px;">
-                                <span style="font-size:0.7rem; color:var(--p-muted); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:95px;">${escapeHtml(c.sales_rep)}</span>
+                                <span style="font-size:0.7rem; color:var(--p-muted); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:80px;">${escapeHtml(c.sales_rep)}</span>
                                 <div style="display:flex; gap:4px;">
+                                    ${prevSt ? `<button type="button" class="p-btn p-btn-xs" title="Regresar a ${escapeHtml(STAGE_SHORT[prevSt])}" onclick="moveLeadStage('${c.id}','${escapeHtml(prevSt)}')">←</button>` : ''}
                                     <button type="button" class="p-btn p-btn-xs" title="Registrar toque" onclick="openQuickTouchModal('${c.id}')">+Toque</button>
                                     <button type="button" class="p-btn p-btn-xs" title="Kit por Mail" onclick="openShareKitMailModal('${c.id}')">Mail</button>
                                     ${nextSt ? `<button type="button" class="p-btn p-btn-xs p-btn-primary" title="Avanzar a ${escapeHtml(STAGE_SHORT[nextSt])}" onclick="moveLeadStage('${c.id}','${escapeHtml(nextSt)}')">→</button>` : ''}
@@ -888,10 +893,10 @@
                             </div>
                         </div>
                     `;
-                }).join('') : `<div style="text-align:center; padding:26px 8px; font-size:0.76rem; color:var(--p-muted);">Sin cuentas en esta etapa</div>`;
+                }).join('') : `<div style="text-align:center; padding:26px 8px; font-size:0.76rem; color:var(--p-muted); border:1px dashed var(--p-border); border-radius:10px;">Suelta aquí o sin cuentas</div>`;
 
                 return `
-                    <div class="p-kanban-col">
+                    <div class="p-kanban-col" ondragover="onKanbanDragOver(event)" ondragleave="onKanbanDragLeave(event)" ondrop="onKanbanDrop(event,'${escapeHtml(stName)}')">
                         <div class="p-kanban-col-head">
                             <span>${escapeHtml(STAGE_SHORT[stName] || stName)}</span>
                             <span class="p-badge p-badge-slate">${colItems.length}</span>
@@ -959,18 +964,66 @@
         }
     }
 
+    window._draggedKanbanId = null;
+
+    window.onKanbanDragStart = function (e, clientId) {
+        window._draggedKanbanId = clientId;
+        if (e.dataTransfer) {
+            e.dataTransfer.effectAllowed = 'move';
+            e.dataTransfer.setData('text/plain', clientId);
+        }
+        const card = e.currentTarget;
+        if (card) setTimeout(() => card.classList.add('dragging'), 0);
+    };
+
+    window.onKanbanDragEnd = function (e) {
+        if (e.currentTarget) e.currentTarget.classList.remove('dragging');
+        document.querySelectorAll('.p-kanban-col.drag-over').forEach(col => col.classList.remove('drag-over'));
+        window._draggedKanbanId = null;
+    };
+
+    window.onKanbanDragOver = function (e) {
+        e.preventDefault();
+        if (e.dataTransfer) e.dataTransfer.dropEffect = 'move';
+        const col = e.currentTarget;
+        if (col && !col.classList.contains('drag-over')) col.classList.add('drag-over');
+    };
+
+    window.onKanbanDragLeave = function (e) {
+        const col = e.currentTarget;
+        if (col && (!e.relatedTarget || !col.contains(e.relatedTarget))) {
+            col.classList.remove('drag-over');
+        }
+    };
+
+    window.onKanbanDrop = async function (e, targetStage) {
+        e.preventDefault();
+        const col = e.currentTarget;
+        if (col) col.classList.remove('drag-over');
+        const clientId = (e.dataTransfer && e.dataTransfer.getData('text/plain')) || window._draggedKanbanId;
+        window._draggedKanbanId = null;
+        if (!clientId) return;
+        const c = allB2bClients.find(x => x.id === clientId);
+        if (!c) return;
+        const prevStage = canonicalStage(c.stage, c.classification);
+        if (prevStage === targetStage) return;
+        await window.moveLeadStage(clientId, targetStage);
+    };
+
     window.moveLeadStage = async function (clientId, newStage) {
         const c = allB2bClients.find(x => x.id === clientId);
         if (!c) return;
+        const prevStage = canonicalStage(c.stage, c.classification);
+        if (prevStage === newStage) return;
         const isPlaced = newStage === 'Máquina Colocada · Onboarding';
         const updated = normalizeClientRecord({
             ...c,
             updated_at: new Date().toISOString(),
             stage: newStage,
-            classification: isPlaced ? 'Cliente Contratado' : c.classification,
-            machine_status: isPlaced ? 'Colocada en sitio · Por coordinar arranque' : c.machine_status
+            classification: isPlaced ? 'Cliente Contratado' : 'Lead por Contratar',
+            machine_status: isPlaced ? 'Colocada en sitio · Por coordinar arranque' : 'En prospección / Sin máquina aún'
         });
-        addActivityEntry(updated, 'Etapa', `Movimiento de etapa a "${newStage}".`);
+        addActivityEntry(updated, 'Etapa', `Movimiento de etapa de "${prevStage}" a "${newStage}".`);
         try {
             await persistClientRecord(updated);
             showToast(`"${updated.company_name}" movido a ${STAGE_SHORT[newStage] || newStage}.`);
