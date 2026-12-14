@@ -686,12 +686,53 @@ body.theme-dark .p-badge-red { color: #fca5a5; }
 .p-hm-slate { background: #64748b; color: #ffffff; }
 .p-hm-blue { background: #2563eb; color: #ffffff; }
 
-/* ---------- SINGLE-LINE CLEAN TABLES ---------- */
+/* ---------- SINGLE-LINE CLEAN TABLES & DUAL-AXIS SCROLL ---------- */
 .p-table-wrap {
-    overflow-x: auto;
+    overflow: auto;
+    max-height: min(68vh, 660px);
     border: 1px solid var(--p-border);
     border-radius: 12px;
     background: var(--p-surface);
+    scrollbar-width: thin;
+    scrollbar-color: #94a3b8 var(--p-surface-2);
+}
+
+.p-table-wrap.p-table-wrap-scroll {
+    max-height: min(54vh, 500px);
+    overflow: auto;
+    border-radius: 12px 12px 0 0;
+}
+
+.p-table-wrap::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+}
+
+.p-table-wrap::-webkit-scrollbar-track {
+    background: var(--p-surface-2);
+    border-radius: 10px;
+}
+
+.p-table-wrap::-webkit-scrollbar-thumb {
+    background: #94a3b8;
+    border-radius: 999px;
+    border: 2px solid var(--p-surface-2);
+}
+
+.p-table-wrap::-webkit-scrollbar-thumb:hover {
+    background: #64748b;
+}
+
+body.theme-dark .p-table-wrap {
+    scrollbar-color: #475569 var(--p-surface-2);
+}
+
+body.theme-dark .p-table-wrap::-webkit-scrollbar-thumb {
+    background: #475569;
+}
+
+body.theme-dark .p-table-wrap::-webkit-scrollbar-thumb:hover {
+    background: #64748b;
 }
 
 .p-table {
@@ -701,6 +742,9 @@ body.theme-dark .p-badge-red { color: #fca5a5; }
 }
 
 .p-table thead th {
+    position: sticky;
+    top: 0;
+    z-index: 3;
     background: var(--p-surface-2);
     color: var(--p-muted);
     font-size: 0.68rem;
@@ -713,6 +757,26 @@ body.theme-dark .p-badge-red { color: #fca5a5; }
     white-space: nowrap;
 }
 
+.p-table-wrap-scroll .p-table thead th:first-child {
+    position: sticky;
+    left: 0;
+    z-index: 5;
+    background: var(--p-surface-2);
+    box-shadow: 2px 0 6px -2px rgba(15, 23, 42, 0.08);
+}
+
+.p-table-wrap-scroll .p-table tbody td:first-child {
+    position: sticky;
+    left: 0;
+    z-index: 2;
+    background: var(--p-surface);
+    box-shadow: 2px 0 6px -2px rgba(15, 23, 42, 0.08);
+}
+
+.p-table-wrap-scroll .p-table tbody tr:hover td:first-child {
+    background: var(--p-surface-2);
+}
+
 .p-table tbody td {
     padding: 9px 10px;
     border-bottom: 1px solid var(--p-border);
@@ -723,6 +787,61 @@ body.theme-dark .p-badge-red { color: #fca5a5; }
 
 .p-table tbody tr:hover td {
     background: var(--p-surface-2);
+}
+
+/* ---------- SORTABLE COLUMN HEADERS & PAGINATION ---------- */
+.p-th-sortable {
+    cursor: pointer;
+    user-select: none;
+    transition: color 0.14s ease, background-color 0.14s ease;
+}
+
+.p-th-sortable:hover {
+    color: var(--p-indigo) !important;
+    background: rgba(79, 70, 229, 0.06) !important;
+}
+
+.p-th-sortable.sort-asc,
+.p-th-sortable.sort-desc {
+    color: var(--p-indigo) !important;
+}
+
+.p-sort-ind {
+    display: inline-flex;
+    align-items: center;
+    margin-left: 5px;
+    font-size: 0.72rem;
+    opacity: 0.45;
+    font-weight: 800;
+    vertical-align: middle;
+}
+
+.p-th-sortable:hover .p-sort-ind,
+.p-th-sortable.sort-asc .p-sort-ind,
+.p-th-sortable.sort-desc .p-sort-ind {
+    opacity: 1;
+    color: var(--p-indigo);
+}
+
+.p-table-pager {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    padding: 10px 14px;
+    background: var(--p-surface);
+    border: 1px solid var(--p-border);
+    border-top: none;
+    border-radius: 0 0 12px 12px;
+    font-size: 0.78rem;
+    color: var(--p-text-secondary);
+}
+
+body.pulso-shell-active .p-table-pager select {
+    width: auto;
+    padding: 4px 8px;
+    font-size: 0.75rem;
 }
 
 /* ---------- KANBAN BOARD ---------- */

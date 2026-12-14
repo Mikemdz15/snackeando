@@ -1410,12 +1410,56 @@
     };
 
     let baseClientsFilters = { search: '', stage: 'ALL', rep: 'ALL', assetState: 'ALL' };
+    let baseClientsSort = { key: null, dir: 'asc' };
+    let baseClientsPage = 1;
+    let baseClientsPageSize = 20;
 
     window.onBaseClientsFilter = function () {
+        const activeEl = document.activeElement;
+        const activeId = activeEl ? activeEl.id : '';
+        const selStart = activeEl && typeof activeEl.selectionStart === 'number' ? activeEl.selectionStart : null;
+        const selEnd = activeEl && typeof activeEl.selectionEnd === 'number' ? activeEl.selectionEnd : null;
+
         baseClientsFilters.search = (document.getElementById('bc-search')?.value || '').trim().toLowerCase();
         baseClientsFilters.stage = document.getElementById('bc-stage')?.value || 'ALL';
         baseClientsFilters.rep = document.getElementById('bc-rep')?.value || 'ALL';
         baseClientsFilters.assetState = document.getElementById('bc-asset')?.value || 'ALL';
+        baseClientsPage = 1;
+        renderBaseClientsView();
+
+        if (activeId === 'bc-search') {
+            const searchEl = document.getElementById('bc-search');
+            if (searchEl) {
+                searchEl.focus();
+                if (selStart !== null && selEnd !== null && typeof searchEl.setSelectionRange === 'function') {
+                    try { searchEl.setSelectionRange(selStart, selEnd); } catch (_) { }
+                }
+            }
+        }
+    };
+
+    window.sortBaseClientsBy = function (key) {
+        if (baseClientsSort.key === key) {
+            baseClientsSort.dir = baseClientsSort.dir === 'asc' ? 'desc' : 'asc';
+        } else {
+            baseClientsSort.key = key;
+            baseClientsSort.dir = 'asc';
+        }
+        baseClientsPage = 1;
+        renderBaseClientsView();
+    };
+
+    window.setBaseClientsPage = function (page) {
+        const p = parseInt(page, 10) || 1;
+        baseClientsPage = Math.max(1, p);
+        renderBaseClientsView();
+        const wrap = document.getElementById('base-clients-table-wrap');
+        if (wrap) wrap.scrollTop = 0;
+    };
+
+    window.setBaseClientsPageSize = function (val) {
+        baseClientsPageSize = val === 'ALL' ? 'ALL' : Math.max(1, parseInt(val, 10) || 20);
+        baseClientsPage = 1;
         renderBaseClientsView();
     };
 
@@ -1437,16 +1481,76 @@
         });
     }
 
+    function getBaseClientSortValue(c, key) {
+        switch (key) {
+            case 'company_name': return (c.company_name || '').trim();
+            case 'stage': {
+                const st = canonicalStage(c.stage, c.classification);
+                return (STAGE_SHORT[st] || st || '').trim();
+            }
+            case 'contact_name': return (c.contact_name || '').trim();
+            case 'contact_phone': return (c.contact_phone || '').trim();
+            case 'contact_email': return (c.contact_email || '').trim();
+            case 'municipality': return (c.municipality || '').trim();
+            case 'headcount': return Number(c.headcount || 0);
+            case 'planned_machines': return Number(c.planned_machines || 0);
+            case 'assets': return getClientAssignedAssets(c).map(a => a.id).join(', ');
+            case 'sales_rep': return (c.sales_rep || '').trim();
+            default: return '';
+        }
+    }
+
+    function sortBaseClientsList(list) {
+        if (!baseClientsSort.key) return [...list];
+        const key = baseClientsSort.key;
+        const mult = baseClientsSort.dir === 'asc' ? 1 : -1;
+        const isNum = key === 'headcount' || key === 'planned_machines';
+
+        return [...list].sort((a, b) => {
+            const va = getBaseClientSortValue(a, key);
+            const vb = getBaseClientSortValue(b, key);
+            if (isNum) {
+                return (va - vb) * mult;
+            }
+            const sa = String(va || '').trim();
+            const sb = String(vb || '').trim();
+            const ea = !sa || sa === '—';
+            const eb = !sb || sb === '—';
+            if (ea && eb) return 0;
+            if (ea) return 1;
+            if (eb) return -1;
+            return sa.localeCompare(sb, 'es', { numeric: true, sensitivity: 'base' }) * mult;
+        });
+    }
+
     function renderBaseClientsView() {
         const container = document.getElementById('pview-base-clientes');
         if (!container) return;
 
         const reps = [...new Set(allB2bClients.map(c => c.sales_rep || 'Equipo Comercial'))];
-        const filtered = getFilteredBaseClients();
+        const filtered = sortBaseClientsList(getFilteredBaseClients());
+        const totalRows = filtered.length;
+        const isAll = baseClientsPageSize === 'ALL';
+        const effectiveSize = isAll ? Math.max(1, totalRows) : baseClientsPageSize;
+        const totalPages = Math.max(1, Math.ceil(totalRows / effectiveSize));
+        if (baseClientsPage > totalPages) baseClientsPage = totalPages;
+        if (baseClientsPage < 1) baseClientsPage = 1;
+
+        const startIdx = isAll ? 0 : (baseClientsPage - 1) * effectiveSize;
+        const endIdx = isAll ? totalRows : Math.min(totalRows, startIdx + effectiveSize);
+        const pageItems = filtered.slice(startIdx, endIdx);
+
         const totalPlaced = allB2bClients.filter(c => canonicalStage(c.stage, c.classification) === 'Máquina Colocada · Onboarding');
         const missingAssetsCount = totalPlaced.filter(c => getClientAssignedAssets(c).length === 0).length;
 
-        const rowsHtml = filtered.length ? filtered.map(c => {
+        const thSort = (key, label) => {
+            const active = baseClientsSort.key === key;
+            const cls = active ? `p-th-sortable sort-${baseClientsSort.dir}` : 'p-th-sortable';
+            const ind = active ? (baseClientsSort.dir === 'asc' ? '↑' : '↓') : '⇅';
+            return `<th class="${cls}" onclick="sortBaseClientsBy('${key}')" title="Clic para ordenar ascendente / descendente">${label}<span class="p-sort-ind">${ind}</span></th>`;
+        };
+
+        const rowsHtml = pageItems.length ? pageItems.map(c => {
             const st = canonicalStage(c.stage, c.classification);
             const linked = getClientAssignedAssets(c);
             const isPlaced = st === 'Máquina Colocada · Onboarding';
@@ -1481,6 +1585,9 @@
                 </tr>
             `;
         }).join('') : `<tr><td colspan="11" style="text-align:center; padding:28px; color:var(--p-muted);">No hay clientes/leads que coincidan con los filtros.</td></tr>`;
+
+        const shownFrom = totalRows === 0 ? 0 : startIdx + 1;
+        const shownTo = totalRows === 0 ? 0 : endIdx;
 
         container.innerHTML = `
             <div class="p-kpi-grid" style="margin-bottom:16px;">
@@ -1517,31 +1624,44 @@
                 </div>
             </div>
 
-            <div class="p-table-wrap">
-                <table class="p-table">
+            <div id="base-clients-table-wrap" class="p-table-wrap p-table-wrap-scroll">
+                <table class="p-table" data-custom-sort="true">
                     <thead>
                         <tr>
-                            <th>Empresa</th>
-                            <th>Etapa</th>
-                            <th>Contacto</th>
-                            <th>Teléfono / WA</th>
-                            <th>Correo</th>
-                            <th>Municipio</th>
-                            <th>Plantilla</th>
-                            <th>Máq. Acordadas</th>
-                            <th>Activos Asignados</th>
-                            <th>Ejecutivo</th>
-                            <th>Acciones</th>
+                            ${thSort('company_name', 'Empresa')}
+                            ${thSort('stage', 'Etapa')}
+                            ${thSort('contact_name', 'Contacto')}
+                            ${thSort('contact_phone', 'Teléfono / WA')}
+                            ${thSort('contact_email', 'Correo')}
+                            ${thSort('municipality', 'Municipio')}
+                            ${thSort('headcount', 'Plantilla')}
+                            ${thSort('planned_machines', 'Máq. Acordadas')}
+                            ${thSort('assets', 'Activos Asignados')}
+                            ${thSort('sales_rep', 'Ejecutivo')}
+                            <th data-no-sort="true">Acciones</th>
                         </tr>
                     </thead>
                     <tbody>${rowsHtml}</tbody>
                 </table>
             </div>
+            <div class="p-table-pager">
+                <div>Mostrando <strong>${shownFrom}–${shownTo}</strong> de <strong>${totalRows}</strong> clientes/leads · Desliza vertical y horizontalmente dentro de la tabla</div>
+                <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                    <select aria-label="Registros por página" onchange="setBaseClientsPageSize(this.value)">
+                        <option value="20" ${baseClientsPageSize === 20 ? 'selected' : ''}>20 por página</option>
+                        <option value="50" ${baseClientsPageSize === 50 ? 'selected' : ''}>50 por página</option>
+                        <option value="ALL" ${baseClientsPageSize === 'ALL' ? 'selected' : ''}>Ver todos (${totalRows})</option>
+                    </select>
+                    <button type="button" class="p-btn p-btn-xs" onclick="setBaseClientsPage(${baseClientsPage - 1})" ${baseClientsPage <= 1 ? 'disabled' : ''}>← Anterior</button>
+                    <span style="font-weight:700;">Pág. ${baseClientsPage} / ${totalPages}</span>
+                    <button type="button" class="p-btn p-btn-xs" onclick="setBaseClientsPage(${baseClientsPage + 1})" ${baseClientsPage >= totalPages ? 'disabled' : ''}>Siguiente →</button>
+                </div>
+            </div>
         `;
     }
 
     function buildExportRows() {
-        return getFilteredBaseClients().map(c => {
+        return sortBaseClientsList(getFilteredBaseClients()).map(c => {
             const linked = getClientAssignedAssets(c);
             return {
                 Empresa: c.company_name || '',
@@ -3089,4 +3209,160 @@
         fill.style.width = `${pct}%`;
         txt.innerText = `${pct}% completado`;
     };
+
+    // ------------------------------------------------------------------
+    // 11. ORDENAMIENTO UNIVERSAL ASC/DESC EN TODAS LAS TABLAS
+    // ------------------------------------------------------------------
+    const SORTABLE_TABLE_SELECTOR = 'table.p-table, table.p-heatmap-table, table.data-table, table.exec-table';
+    const ES_MONTH_MAP = {
+        ene: 0, feb: 1, mar: 2, abr: 3, may: 4, jun: 5,
+        jul: 6, ago: 7, sep: 8, oct: 9, nov: 10, dic: 11
+    };
+
+    function parseCellSortValue(td) {
+        if (!td) return { kind: 'empty', val: '' };
+        const raw = (td.dataset && td.dataset.sort !== undefined ? td.dataset.sort : (td.innerText || td.textContent || '')).trim();
+        const low = raw.toLowerCase();
+        if (!raw || raw === '—' || raw === '-' || low === 's/d' || low === 'n/a' || low === 'sin asignar' || low === 'sin fecha' || low === 'sin dato' || low === 'sin correo' || low === 'sin teléfono' || low === 'plantilla s/d') {
+            return { kind: 'empty', val: '' };
+        }
+
+        // ISO YYYY-MM-DD
+        const isoM = raw.match(/^(\d{4})-(\d{2})-(\d{2})/);
+        if (isoM) {
+            return { kind: 'num', val: Date.UTC(+isoM[1], +isoM[2] - 1, +isoM[3]) };
+        }
+        // DD/MM/YYYY
+        const dmyM = raw.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
+        if (dmyM) {
+            return { kind: 'num', val: Date.UTC(+dmyM[3], +dmyM[2] - 1, +dmyM[1]) };
+        }
+        // Spanish short date e.g. 14-dic, 02-ene
+        const esM = low.match(/^(\d{1,2})-(ene|feb|mar|abr|may|jun|jul|ago|sep|oct|nov|dic)\b/);
+        if (esM && Object.prototype.hasOwnProperty.call(ES_MONTH_MAP, esM[2])) {
+            return { kind: 'num', val: (ES_MONTH_MAP[esM[2]] * 100) + parseInt(esM[1], 10) };
+        }
+
+        // Numeric / unit prefixes (250 emp., 2 máq., 85%, $1,200, 85% · KYC 3/4, 3 / 4)
+        const numM = raw.replace(/\$/g, '').replace(/,/g, '').match(/^([+-]?\d+(?:\.\d+)?)\s*(?:%|emp\.?|máq\.?|maq\.?|días|dias|d|h|\/|$|\s)/i);
+        if (numM) {
+            const parsed = parseFloat(numM[1]);
+            if (!Number.isNaN(parsed)) return { kind: 'num', val: parsed };
+        }
+
+        return { kind: 'str', val: raw };
+    }
+
+    function enhanceSortableTables(root) {
+        const scope = root && typeof root.querySelectorAll === 'function' ? root : document;
+        const tables = scope.querySelectorAll(SORTABLE_TABLE_SELECTOR);
+        tables.forEach(tbl => {
+            if (tbl.dataset.customSort === 'true' || tbl.dataset.noSort === 'true') return;
+            const thead = tbl.querySelector('thead');
+            if (!thead) return;
+            const headRows = thead.querySelectorAll('tr');
+            if (headRows.length !== 1) return;
+            const ths = headRows[0].querySelectorAll('th');
+            ths.forEach((th, idx) => {
+                if (th.dataset.noSort === 'true' || th.colSpan > 1 || th.rowSpan > 1) return;
+                const label = (th.innerText || th.textContent || '').replace(/[⇅↑↓]/g, '').trim();
+                if (!label || /^(acciones|acción)$/i.test(label)) return;
+                if (th.classList.contains('p-th-sortable')) {
+                    th.dataset.colIdx = String(idx);
+                    return;
+                }
+                th.classList.add('p-th-sortable');
+                th.dataset.colIdx = String(idx);
+                if (!th.title) th.title = 'Clic para ordenar ascendente / descendente';
+                if (!th.querySelector('.p-sort-ind')) {
+                    const ind = document.createElement('span');
+                    ind.className = 'p-sort-ind';
+                    ind.setAttribute('aria-hidden', 'true');
+                    ind.textContent = '⇅';
+                    th.appendChild(ind);
+                }
+            });
+        });
+    }
+
+    function handleUniversalTableSortClick(e) {
+        const th = e.target && e.target.closest ? e.target.closest('th.p-th-sortable') : null;
+        if (!th) return;
+        const tbl = th.closest('table');
+        if (!tbl || tbl.dataset.customSort === 'true' || tbl.dataset.noSort === 'true') return;
+        const tbody = tbl.querySelector('tbody');
+        if (!tbody) return;
+
+        const colIdx = parseInt(th.dataset.colIdx || '-1', 10);
+        if (colIdx < 0) return;
+
+        const nextDir = th.dataset.sortDir === 'asc' ? 'desc' : 'asc';
+        tbl.querySelectorAll('thead th.p-th-sortable').forEach(other => {
+            other.classList.remove('sort-asc', 'sort-desc');
+            delete other.dataset.sortDir;
+            const oi = other.querySelector('.p-sort-ind');
+            if (oi) oi.textContent = '⇅';
+        });
+
+        th.dataset.sortDir = nextDir;
+        th.classList.add(nextDir === 'asc' ? 'sort-asc' : 'sort-desc');
+        const ind = th.querySelector('.p-sort-ind');
+        if (ind) ind.textContent = nextDir === 'asc' ? '↑' : '↓';
+
+        const mult = nextDir === 'asc' ? 1 : -1;
+        const rows = Array.from(tbody.querySelectorAll(':scope > tr'));
+        const sortableRows = [];
+        const fixedRows = [];
+        rows.forEach(tr => {
+            const firstTd = tr.children[0];
+            if (tr.dataset.sortFixed === 'true' || (tr.children.length === 1 && firstTd && firstTd.colSpan > 1)) {
+                fixedRows.push(tr);
+            } else {
+                sortableRows.push(tr);
+            }
+        });
+
+        sortableRows.sort((ra, rb) => {
+            const a = parseCellSortValue(ra.children[colIdx]);
+            const b = parseCellSortValue(rb.children[colIdx]);
+            if (a.kind === 'empty' && b.kind === 'empty') return 0;
+            if (a.kind === 'empty') return 1;
+            if (b.kind === 'empty') return -1;
+            if (a.kind === 'num' && b.kind === 'num') return (a.val - b.val) * mult;
+            if (a.kind !== b.kind) {
+                return a.kind === 'num' ? -1 * mult : 1 * mult;
+            }
+            return String(a.val).localeCompare(String(b.val), 'es', { numeric: true, sensitivity: 'base' }) * mult;
+        });
+
+        const frag = document.createDocumentFragment();
+        sortableRows.forEach(tr => frag.appendChild(tr));
+        fixedRows.forEach(tr => frag.appendChild(tr));
+        tbody.appendChild(frag);
+    }
+
+    window.enhanceSortableTables = enhanceSortableTables;
+
+    if (!window.__snackeandoUniversalSortBound) {
+        window.__snackeandoUniversalSortBound = true;
+        document.addEventListener('click', handleUniversalTableSortClick);
+        let sortEnhanceScheduled = false;
+        const obs = new MutationObserver(() => {
+            if (sortEnhanceScheduled) return;
+            sortEnhanceScheduled = true;
+            requestAnimationFrame(() => {
+                sortEnhanceScheduled = false;
+                enhanceSortableTables(document);
+            });
+        });
+        if (document.body) {
+            obs.observe(document.body, { childList: true, subtree: true });
+            enhanceSortableTables(document);
+        } else {
+            document.addEventListener('DOMContentLoaded', () => {
+                obs.observe(document.body, { childList: true, subtree: true });
+                enhanceSortableTables(document);
+            });
+        }
+    }
 })();
