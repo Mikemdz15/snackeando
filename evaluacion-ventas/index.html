@@ -2353,24 +2353,41 @@
                 <button type="button" class="p-btn p-btn-xs" onclick="closeQuickTouchModal()">✕</button>
             </div>
             <form onsubmit="saveQuickTouchModal(event)">
-                <div style="margin-bottom:10px;">
-                    <label class="field-label">Canal del Toque</label>
-                    <select id="qt-type">
-                        <option value="Llamada">Llamada</option>
-                        <option value="WhatsApp">WhatsApp</option>
-                        <option value="Correo Kit">Correo Kit</option>
-                        <option value="Visita Técnica">Visita Técnica</option>
-                        <option value="Junta RH">Junta RH</option>
-                    </select>
+                <div class="grid-2" style="gap:10px; margin-bottom:10px;">
+                    <div>
+                        <label class="field-label">Canal del Toque</label>
+                        <select id="qt-type">
+                            <option value="Llamada">Llamada</option>
+                            <option value="WhatsApp">WhatsApp</option>
+                            <option value="Correo Kit">Correo Kit</option>
+                            <option value="Visita Técnica">Visita Técnica</option>
+                            <option value="Junta RH">Junta RH</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="field-label">Etapa Comercial</label>
+                        <select id="qt-stage" onchange="onQuickTouchStageChange()">
+                            <option value="Prospección Inicial">1- Prospección</option>
+                            <option value="Visita Técnica / Recorrido">2- Visita Técnica</option>
+                            <option value="Propuesta / En Negociación">3- Negociación</option>
+                            <option value="Contrato / KYC en Trámite">4- Contrato / KYC</option>
+                            <option value="Máquina Colocada · Onboarding">5- Colocada / Activo</option>
+                            <option value="Pausado / Descartado">6- Pausado / Descartado</option>
+                        </select>
+                    </div>
                 </div>
                 <div style="margin-bottom:10px;">
                     <label class="field-label">Resultado del Contacto *</label>
                     <textarea id="qt-note" required style="min-height:70px;" placeholder="¿Qué se acordó?"></textarea>
                 </div>
-                <div class="grid-2" style="gap:10px; margin-bottom:14px;">
+                <div class="grid-2" style="gap:10px; margin-bottom:10px;">
                     <div><label class="field-label">Siguiente Acción</label><input id="qt-next-action" type="text"></div>
                     <div><label class="field-label">Nueva Fecha Compromiso</label><input id="qt-next-date" type="date"></div>
                 </div>
+                <label style="display:flex; align-items:center; gap:8px; font-size:0.78rem; color:var(--p-text-secondary); margin-bottom:14px; cursor:pointer;">
+                    <input id="qt-clear-date" type="checkbox" style="width:auto;" onchange="onQuickTouchClearToggle()">
+                    <span>Marcar compromiso actual como cumplido / En espera del cliente (sin fecha vencida)</span>
+                </label>
                 <div style="display:flex; justify-content:flex-end; gap:10px;">
                     <button type="button" class="p-btn" onclick="closeQuickTouchModal()">Cancelar</button>
                     <button type="submit" class="p-btn p-btn-primary">Guardar Toque</button>

@@ -26,6 +26,42 @@
         'Pausado / Descartado': '6- Pausado / Descartado'
     };
 
+    const STAGE_DEFAULTS = {
+        'Prospección Inicial': { action: 'Enviar Kit Comercial / primer contacto', days: 3, slaDays: 7 },
+        'Visita Técnica / Recorrido': { action: 'Confirmar cita y recorrido técnico en planta', days: 3, slaDays: 4 },
+        'Propuesta / En Negociación': { action: 'Validar propuesta y definir cantidad de máquinas', days: 3, slaDays: 4 },
+        'Contrato / KYC en Trámite': { action: 'Recabar documentos KYC y firma de contrato', days: 4, slaDays: 5 },
+        'Máquina Colocada · Onboarding': { action: '', days: 0, slaDays: 0 },
+        'Pausado / Descartado': { action: '', days: 0, slaDays: 0 }
+    };
+
+    const CLOSING_STAGES = new Set([
+        'Visita Técnica / Recorrido',
+        'Propuesta / En Negociación',
+        'Contrato / KYC en Trámite'
+    ]);
+
+    function getStageDefaultFollowup(stage) {
+        const def = STAGE_DEFAULTS[stage];
+        if (!def || !def.days) return { next_action: '', next_action_date: '' };
+        return {
+            next_action: def.action,
+            next_action_date: addDaysIso(def.days)
+        };
+    }
+
+    function isStaleStage1Action(text) {
+        return /enviar kit|kit enviado|seguimiento correo|seguimiento a correo/i.test(String(text || ''));
+    }
+
+    function getLastActivityDays(c) {
+        const today = todayIso();
+        const logs = Array.isArray(c && c.activity_log) ? c.activity_log : [];
+        const latestIso = (logs[0] && logs[0].ts) || (c && (c.updated_at || c.created_at)) || today;
+        const d = daysBetween(String(latestIso).slice(0, 10), today);
+        return Math.max(0, d === null ? 0 : d);
+    }
+
     const VAULT_DOC_TYPES = [
         { key: 'csf', label: 'Constancia de Situación Fiscal (CSF)', kycFlag: 'kyc_csf', required: true },
         { key: 'acta_poder', label: 'Acta Constitutiva y Poder Rep. Legal', kycFlag: 'kyc_acta', required: true },
@@ -115,32 +151,38 @@
         if (stage === 'Pausado / Descartado') {
             return { key: 'detenido', label: 'Detenido', emoji: '⛔', badge: 'p-badge-slate' };
         }
-        const today = todayIso();
-        const isPlaced = stage === 'Máquina Colocada · Onboarding';
-        const isContractSigned = Boolean(c.contract_signed) || (c.contract_status || '').toLowerCase().includes('firmado');
-
-        if (isPlaced && isContractSigned && (!c.next_action_date || c.next_action_date >= today)) {
+        if (stage === 'Máquina Colocada · Onboarding') {
             return { key: 'cerrado', label: 'Cerrado / Activo', emoji: '✅', badge: 'p-badge-emerald' };
         }
 
-        if (c.next_action_date) {
-            const diff = daysBetween(today, c.next_action_date);
-            if (diff !== null) {
-                if (diff < 0) return { key: 'atraso', label: `Atraso (${Math.abs(diff)}d)`, emoji: '🔥', badge: 'p-badge-red' };
-                if (diff <= 2) return { key: 'pronto', label: diff === 0 ? 'Vence Hoy' : `En ${diff * 24}h`, emoji: '🟡', badge: 'p-badge-amber' };
-                return { key: 'entiempo', label: 'En Tiempo', emoji: '🟢', badge: 'p-badge-emerald' };
+        const today = todayIso();
+        const lastDays = getLastActivityDays(c);
+
+        if (CLOSING_STAGES.has(stage)) {
+            if (c.next_action_date) {
+                const diff = daysBetween(today, c.next_action_date);
+                if (diff !== null) {
+                    if (diff < 0) return { key: 'atraso', label: `Vencido (${Math.abs(diff)}d)`, emoji: '🔥', badge: 'p-badge-red' };
+                    if (diff === 0) return { key: 'pronto', label: 'Para Hoy', emoji: '🟡', badge: 'p-badge-amber' };
+                    if (diff <= 2) return { key: 'pronto', label: `En ${diff * 24}h`, emoji: '🟡', badge: 'p-badge-amber' };
+                    return { key: 'entiempo', label: 'En Seguimiento', emoji: '🟢', badge: 'p-badge-emerald' };
+                }
             }
+            const sla = (STAGE_DEFAULTS[stage] && STAGE_DEFAULTS[stage].slaDays) || 5;
+            if (lastDays > sla) {
+                return { key: 'pronto', label: `Sin mov. (${lastDays}d)`, emoji: '🟡', badge: 'p-badge-amber' };
+            }
+            return { key: 'entiempo', label: 'En Espera Cliente', emoji: '🟢', badge: 'p-badge-emerald' };
         }
 
-        // Sin fecha compromiso: revisar antigüedad de última actualización
-        const ageDays = daysBetween((c.updated_at || c.created_at || today).slice(0, 10), today) || 0;
-        if (ageDays > 14) {
+        // Etapa 1 (Prospección Inicial): nunca dispara alerta roja crítica de cierre
+        if (lastDays > 14) {
             return { key: 'detenido', label: 'Sin toque >14d', emoji: '⛔', badge: 'p-badge-slate' };
         }
-        if (ageDays > 5) {
-            return { key: 'atraso', label: 'Sin fecha comp.', emoji: '🔥', badge: 'p-badge-red' };
+        if (lastDays > 7 || (c.next_action_date && c.next_action_date <= today)) {
+            return { key: 'pronto', label: 'Por contactar', emoji: '🟡', badge: 'p-badge-amber' };
         }
-        return { key: 'pronto', label: 'Falta programar', emoji: '🟡', badge: 'p-badge-amber' };
+        return { key: 'entiempo', label: 'En Prospección', emoji: '🟢', badge: 'p-badge-emerald' };
     }
 
     function computeValidationReasons(c) {
@@ -311,7 +353,7 @@
 
     const VIEW_META = {
         dashboard: { title: 'Dashboard Ejecutivo Comercial', sub: 'Telemetría del embudo B2B, seguimiento a compromisos y estado de activos.' },
-        agenda: { title: 'Agenda de Seguimientos y Toques', sub: 'Priorización diaria por vencimiento, citas técnicas y reactivación.' },
+        agenda: { title: 'Agenda de Seguimientos y Toques', sub: 'Oportunidades en cierre (Etapas 2–4) separadas de la cola de prospección (Etapa 1).' },
         validar: { title: 'Bandeja "Por Validar"', sub: 'Excepciones ICP (<150 empleados), fichas nuevas de clientes y contratos pendientes.' },
         embudo: { title: 'Embudo Comercial B2B', sub: 'Control visual por etapa en Kanban o tabla ejecutiva con filtros rápidos.' },
         cartera: { title: 'Cartera de Clientes Activos', sub: 'Seguimiento comercial post-colocación, renovaciones a 12 meses y pantalla digital.' },
@@ -393,7 +435,10 @@
 
     function updateSidebarCounters() {
         const activeLeads = allB2bClients.filter(c => canonicalStage(c.stage, c.classification) !== 'Máquina Colocada · Onboarding' && canonicalStage(c.stage, c.classification) !== 'Pausado / Descartado');
-        const overdueCount = allB2bClients.filter(c => computeClientRisk(c).key === 'atraso').length;
+        const overdueCount = allB2bClients.filter(c => {
+            const st = canonicalStage(c.stage, c.classification);
+            return CLOSING_STAGES.has(st) && computeClientRisk(c).key === 'atraso';
+        }).length;
         const valCount = allB2bClients.filter(c => computeValidationReasons(c).length > 0).length;
         const activeClientsCount = allB2bClients.filter(c => canonicalStage(c.stage, c.classification) === 'Máquina Colocada · Onboarding').length;
         const availMachines = allAssetsLeasing.filter(a => !a.assigned_client || ['recibida', 'disponible', 'almacen'].includes((a.status || '').toLowerCase())).length;
@@ -700,66 +745,310 @@
         });
     }
 
+    let agendaFilters = { search: '', stage: 'ALL', rep: 'ALL' };
+    let agendaShowAllProspects = false;
+
+    window.onAgendaFilterChange = function () {
+        const activeEl = document.activeElement;
+        const activeId = activeEl ? activeEl.id : '';
+        const selStart = activeEl && typeof activeEl.selectionStart === 'number' ? activeEl.selectionStart : null;
+        const selEnd = activeEl && typeof activeEl.selectionEnd === 'number' ? activeEl.selectionEnd : null;
+
+        agendaFilters.search = (document.getElementById('ag-search')?.value || '').trim().toLowerCase();
+        agendaFilters.stage = document.getElementById('ag-stage')?.value || 'ALL';
+        agendaFilters.rep = document.getElementById('ag-rep')?.value || 'ALL';
+        renderAgendaView();
+
+        if (activeId === 'ag-search') {
+            const sEl = document.getElementById('ag-search');
+            if (sEl) {
+                sEl.focus();
+                if (selStart !== null && selEnd !== null && typeof sEl.setSelectionRange === 'function') {
+                    try { sEl.setSelectionRange(selStart, selEnd); } catch (_) { }
+                }
+            }
+        }
+    };
+
+    window.toggleAgendaAllProspects = function () {
+        agendaShowAllProspects = !agendaShowAllProspects;
+        renderAgendaView();
+    };
+
+    window.resolveAgendaTask = async function (clientId) {
+        const c = allB2bClients.find(x => x.id === clientId);
+        if (!c) return;
+        const st = canonicalStage(c.stage, c.classification);
+        const updated = normalizeClientRecord({
+            ...c,
+            updated_at: new Date().toISOString(),
+            next_action: CLOSING_STAGES.has(st) ? 'En espera de respuesta del cliente' : (c.next_action || ''),
+            next_action_date: ''
+        });
+        addActivityEntry(updated, 'Compromiso cumplido', 'Compromiso marcado como cumplido / En espera de respuesta del cliente.');
+        try {
+            await persistClientRecord(updated);
+            showToast(`"${updated.company_name}": compromiso cumplido (en espera del cliente).`);
+            window.refreshPulsoIfReady();
+        } catch (err) {
+            alert('Error al resolver compromiso: ' + (err.message || err));
+        }
+    };
+
+    window.rescheduleAgendaTask = async function (clientId, days) {
+        const c = allB2bClients.find(x => x.id === clientId);
+        if (!c) return;
+        const st = canonicalStage(c.stage, c.classification);
+        const nextDt = addDaysIso(days);
+        const def = STAGE_DEFAULTS[st];
+        const nextAct = CLOSING_STAGES.has(st) && (!c.next_action || isStaleStage1Action(c.next_action)) && def
+            ? def.action
+            : (c.next_action || (def ? def.action : 'Seguimiento comercial'));
+        const updated = normalizeClientRecord({
+            ...c,
+            updated_at: new Date().toISOString(),
+            next_action: nextAct,
+            next_action_date: nextDt
+        });
+        addActivityEntry(updated, 'Reprogramación', `Seguimiento reprogramado +${days} días (${formatShortDate(nextDt)}): ${nextAct}`);
+        try {
+            await persistClientRecord(updated);
+            showToast(`"${updated.company_name}" reprogramado al ${formatShortDate(nextDt)}.`);
+            window.refreshPulsoIfReady();
+        } catch (err) {
+            alert('Error al reprogramar seguimiento: ' + (err.message || err));
+        }
+    };
+
+    window.syncStaleClosingActions = async function () {
+        const today = todayIso();
+        const stale = allB2bClients.filter(c => {
+            const st = canonicalStage(c.stage, c.classification);
+            return CLOSING_STAGES.has(st) && ((c.next_action_date && c.next_action_date < today) || isStaleStage1Action(c.next_action));
+        });
+        if (!stale.length) {
+            showToast('Las acciones de cierre ya están al día.');
+            return;
+        }
+        if (!confirm(`Se actualizarán ${stale.length} oportunidad(es) en cierre (Etapas 2–4) que heredaron acciones o fechas vencidas de prospección con la acción correspondiente a su etapa actual. ¿Continuar?`)) {
+            return;
+        }
+        try {
+            for (const c of stale) {
+                const st = canonicalStage(c.stage, c.classification);
+                const def = getStageDefaultFollowup(st);
+                const updated = normalizeClientRecord({
+                    ...c,
+                    updated_at: new Date().toISOString(),
+                    next_action: def.next_action || c.next_action,
+                    next_action_date: def.next_action_date || addDaysIso(3)
+                });
+                addActivityEntry(updated, 'Actualización', `Acción sincronizada a etapa ${STAGE_SHORT[st] || st}: ${updated.next_action}`);
+                await persistClientRecord(updated);
+            }
+            showToast(`${stale.length} cuenta(s) en cierre actualizadas a su etapa actual.`);
+            window.refreshPulsoIfReady();
+        } catch (err) {
+            alert('Error actualizando acciones heredadas: ' + (err.message || err));
+        }
+    };
+
     function renderAgendaView() {
         const container = document.getElementById('pview-agenda');
         if (!container) return;
 
         const today = todayIso();
-        const plus7 = addDaysIso(7);
-        const active = allB2bClients.filter(c => canonicalStage(c.stage, c.classification) !== 'Pausado / Descartado');
+        const stageWeight = {
+            'Contrato / KYC en Trámite': 4,
+            'Propuesta / En Negociación': 3,
+            'Visita Técnica / Recorrido': 2,
+            'Prospección Inicial': 1
+        };
 
-        const overdue = active.filter(c => c.next_action_date && c.next_action_date < today);
-        const dueToday = active.filter(c => c.next_action_date === today);
-        const upcoming = active.filter(c => c.next_action_date && c.next_action_date > today && c.next_action_date <= plus7);
-        const unscheduled = active.filter(c => !c.next_action_date);
+        const activeLeads = allB2bClients.filter(c => {
+            const st = canonicalStage(c.stage, c.classification);
+            return st !== 'Máquina Colocada · Onboarding' && st !== 'Pausado / Descartado';
+        });
 
-        const renderGroup = (title, badgeCls, list, emptyMsg) => `
-            <div class="p-card" style="margin-bottom:16px;">
-                <div class="p-section-head">
-                    <span class="p-section-title">${title} <span class="p-badge ${badgeCls}">${list.length}</span></span>
-                </div>
-                ${list.length === 0 ? `<div style="font-size:0.82rem; color:var(--p-muted);">${emptyMsg}</div>` : `
-                    <div class="p-table-wrap">
-                        <table class="p-table">
-                            <thead>
-                                <tr>
-                                    <th>Empresa</th>
-                                    <th>Etapa</th>
-                                    <th>Ejecutivo</th>
-                                    <th>Siguiente Acción</th>
-                                    <th>Fecha Compromiso</th>
-                                    <th>Acciones</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                ${list.map(c => `
-                                    <tr>
-                                        <td><strong style="cursor:pointer;color:var(--p-indigo);" onclick="openAccountDossier('${c.id}')">${escapeHtml(c.company_name || 'Sin nombre')}</strong></td>
-                                        <td><span class="p-badge p-badge-slate">${escapeHtml(STAGE_SHORT[canonicalStage(c.stage, c.classification)] || c.stage)}</span></td>
-                                        <td>${escapeHtml(c.sales_rep)}</td>
-                                        <td>${escapeHtml(c.next_action || c.next_steps || 'Definir próximo toque')}</td>
-                                        <td><strong>${formatShortDate(c.next_action_date)}</strong></td>
-                                        <td>
-                                            <div style="display:flex;gap:6px;">
-                                                <button type="button" class="p-btn p-btn-xs p-btn-primary" onclick="openQuickTouchModal('${c.id}')">+ Toque</button>
-                                                <button type="button" class="p-btn p-btn-xs" onclick="openAccountDossier('${c.id}')">Expediente</button>
-                                                <button type="button" class="p-btn p-btn-xs" onclick="openShareKitMailModal('${c.id}')">Mail</button>
-                                            </div>
-                                        </td>
-                                    </tr>
-                                `).join('')}
-                            </tbody>
-                        </table>
-                    </div>
-                `}
+        const allClosing = activeLeads.filter(c => CLOSING_STAGES.has(canonicalStage(c.stage, c.classification)));
+        const allProspects = activeLeads.filter(c => canonicalStage(c.stage, c.classification) === 'Prospección Inicial');
+        const closingOverdueAll = allClosing.filter(c => computeClientRisk(c).key === 'atraso');
+        const closingActionAll = allClosing.filter(c => computeClientRisk(c).key === 'pronto');
+        const staleClosingCount = allClosing.filter(c => (c.next_action_date && c.next_action_date < today) || isStaleStage1Action(c.next_action)).length;
+
+        const reps = [...new Set(activeLeads.map(c => c.sales_rep || 'Equipo Comercial'))];
+
+        const applyAgFilters = (list) => list.filter(c => {
+            const st = canonicalStage(c.stage, c.classification);
+            if (agendaFilters.stage === 'CLOSING_ONLY' && !CLOSING_STAGES.has(st)) return false;
+            if (agendaFilters.stage !== 'ALL' && agendaFilters.stage !== 'CLOSING_ONLY' && st !== agendaFilters.stage) return false;
+            if (agendaFilters.rep !== 'ALL' && (c.sales_rep || 'Equipo Comercial') !== agendaFilters.rep) return false;
+            if (agendaFilters.search) {
+                const hay = `${c.company_name} ${c.contact_name} ${c.sales_rep} ${c.next_action}`.toLowerCase();
+                if (!hay.includes(agendaFilters.search)) return false;
+            }
+            return true;
+        });
+
+        const closing = applyAgFilters(allClosing).sort((a, b) => {
+            const ra = computeClientRisk(a).key === 'atraso' ? 0 : (computeClientRisk(a).key === 'pronto' ? 1 : 2);
+            const rb = computeClientRisk(b).key === 'atraso' ? 0 : (computeClientRisk(b).key === 'pronto' ? 1 : 2);
+            if (ra !== rb) return ra - rb;
+            const wa = stageWeight[canonicalStage(a.stage, a.classification)] || 0;
+            const wb = stageWeight[canonicalStage(b.stage, b.classification)] || 0;
+            if (wa !== wb) return wb - wa;
+            return (a.next_action_date || '9999-12-31').localeCompare(b.next_action_date || '9999-12-31');
+        });
+
+        const prospects = applyAgFilters(allProspects).sort((a, b) => {
+            const da = a.next_action_date || '9999-12-31';
+            const db = b.next_action_date || '9999-12-31';
+            return da.localeCompare(db);
+        });
+        const shownProspects = agendaShowAllProspects ? prospects : prospects.slice(0, 15);
+
+        const showClosingBlock = agendaFilters.stage !== 'Prospección Inicial';
+        const showProspectBlock = agendaFilters.stage === 'ALL' || agendaFilters.stage === 'Prospección Inicial';
+
+        const closingRowsHtml = closing.map(c => {
+            const st = canonicalStage(c.stage, c.classification);
+            const rk = computeClientRisk(c);
+            const mach = Math.max(0, parseInt(c.planned_machines, 10) || 0);
+            const staleTag = isStaleStage1Action(c.next_action)
+                ? `<span class="p-badge p-badge-amber" style="margin-left:5px;" title="Acción heredada de prospección">Heredada E1</span>`
+                : '';
+            return `
+                <tr>
+                    <td style="max-width:185px; overflow:hidden; text-overflow:ellipsis;" title="${escapeHtml(c.company_name || 'Sin nombre')}"><strong style="cursor:pointer;color:var(--p-indigo);" onclick="openLeadQuickDrawer('${c.id}')">${escapeHtml(c.company_name || 'Sin nombre')}</strong></td>
+                    <td><span class="p-badge p-badge-indigo">${escapeHtml(STAGE_SHORT[st] || st)}</span></td>
+                    <td>${mach > 0 ? `<strong>${mach}</strong> máq.` : '—'}</td>
+                    <td>${escapeHtml(c.sales_rep)}</td>
+                    <td><span class="p-badge ${rk.badge}">${rk.emoji} ${escapeHtml(rk.label)}</span></td>
+                    <td style="max-width:230px; overflow:hidden; text-overflow:ellipsis;" title="${escapeHtml(c.next_action || c.next_steps || (STAGE_DEFAULTS[st]?.action) || '')}">${escapeHtml(c.next_action || c.next_steps || (STAGE_DEFAULTS[st]?.action) || 'Definir seguimiento')}${staleTag}</td>
+                    <td><strong>${c.next_action_date ? formatShortDate(c.next_action_date) : 'En espera'}</strong></td>
+                    <td>
+                        <div style="display:flex; gap:4px;">
+                            <button type="button" class="p-btn p-btn-xs p-btn-emerald" title="Marcar compromiso cumplido / En espera del cliente" onclick="resolveAgendaTask('${c.id}')">✓ Hecho</button>
+                            <button type="button" class="p-btn p-btn-xs" title="Reprogramar +3 días" onclick="rescheduleAgendaTask('${c.id}', 3)">+3d</button>
+                            <button type="button" class="p-btn p-btn-xs" title="Reprogramar +7 días" onclick="rescheduleAgendaTask('${c.id}', 7)">+7d</button>
+                            <button type="button" class="p-btn p-btn-xs p-btn-primary" onclick="openQuickTouchModal('${c.id}')">+ Toque</button>
+                            <button type="button" class="p-btn p-btn-xs" onclick="openLeadQuickDrawer('${c.id}')">Ficha</button>
+                        </div>
+                    </td>
+                </tr>
+            `;
+        }).join('');
+
+        const prospectRowsHtml = shownProspects.map(c => {
+            const rk = computeClientRisk(c);
+            return `
+                <tr>
+                    <td style="max-width:190px; overflow:hidden; text-overflow:ellipsis;" title="${escapeHtml(c.company_name || 'Sin nombre')}"><strong style="cursor:pointer;color:var(--p-indigo);" onclick="openLeadQuickDrawer('${c.id}')">${escapeHtml(c.company_name || 'Sin nombre')}</strong></td>
+                    <td>${escapeHtml(c.contact_name || '—')}</td>
+                    <td>${escapeHtml(c.sales_rep)}</td>
+                    <td><span class="p-badge ${rk.badge}">${rk.emoji} ${escapeHtml(rk.label)}</span></td>
+                    <td style="max-width:250px; overflow:hidden; text-overflow:ellipsis;" title="${escapeHtml(c.next_action || c.next_steps || 'Enviar Kit Comercial')}">${escapeHtml(c.next_action || c.next_steps || 'Enviar Kit Comercial')}</td>
+                    <td><strong>${c.next_action_date ? formatShortDate(c.next_action_date) : 'Sin fecha'}</strong></td>
+                    <td>
+                        <div style="display:flex; gap:4px;">
+                            <button type="button" class="p-btn p-btn-xs" title="Reprogramar +3 días" onclick="rescheduleAgendaTask('${c.id}', 3)">+3d</button>
+                            <button type="button" class="p-btn p-btn-xs" title="Reprogramar +7 días" onclick="rescheduleAgendaTask('${c.id}', 7)">+7d</button>
+                            <button type="button" class="p-btn p-btn-xs p-btn-primary" onclick="openQuickTouchModal('${c.id}')">+ Toque</button>
+                            <button type="button" class="p-btn p-btn-xs" onclick="openShareKitMailModal('${c.id}')">Mail</button>
+                            <button type="button" class="p-btn p-btn-xs" onclick="openLeadQuickDrawer('${c.id}')">Ficha</button>
+                        </div>
+                    </td>
+                </tr>
+            `;
+        }).join('');
+
+        container.innerHTML = `
+            <div class="p-kpi-grid" style="margin-bottom:16px;">
+                <div class="p-kpi-card"><div class="p-kpi-label">Oportunidades en Cierre (2–4)</div><div class="p-kpi-val" style="color:var(--p-indigo);">${allClosing.length}</div><div class="p-kpi-sub">Visita Técnica, Negociación y Contrato</div></div>
+                <div class="p-kpi-card ${closingOverdueAll.length > 0 ? 'danger-tint' : ''}"><div class="p-kpi-label" style="${closingOverdueAll.length > 0 ? 'color:#dc2626;' : ''}">Vencidos en Cierre (2–4)</div><div class="p-kpi-val" style="${closingOverdueAll.length > 0 ? 'color:#dc2626;' : ''}">${closingOverdueAll.length}</div><div class="p-kpi-sub">Compromisos vencidos reales de cierre</div></div>
+                <div class="p-kpi-card"><div class="p-kpi-label">Para Hoy / Sin Movimiento</div><div class="p-kpi-val" style="color:#d97706;">${closingActionAll.length}</div><div class="p-kpi-sub">Cuentas 2–4 que requieren seguimiento</div></div>
+                <div class="p-kpi-card"><div class="p-kpi-label">Cola de Prospección (Etapa 1)</div><div class="p-kpi-val">${allProspects.length}</div><div class="p-kpi-sub">Separada para no contaminar cierres</div></div>
             </div>
-        `;
 
-        container.innerHTML =
-            renderGroup('🔥 Compromisos Vencidos (Atención Inmediata)', 'p-badge-red', overdue, 'Sin compromisos vencidos.') +
-            renderGroup('📅 Compromisos de Hoy', 'p-badge-amber', dueToday, 'No hay toques programados para hoy.') +
-            renderGroup('🗓️ Próximos 7 Días', 'p-badge-cobalt', upcoming, 'Sin seguimientos programados esta semana.') +
-            renderGroup('⚠️ Cuentas Sin Fecha Compromiso Asignada', 'p-badge-slate', unscheduled, 'Todas las cuentas activas tienen próxima fecha asignada.');
+            <div class="p-card" style="margin-bottom:14px; padding:12px 16px;">
+                <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+                    <input id="ag-search" type="text" value="${escapeHtml(agendaFilters.search)}" placeholder="Buscar empresa, contacto, acción..." oninput="onAgendaFilterChange()" style="max-width:260px;">
+                    <select id="ag-stage" onchange="onAgendaFilterChange()" style="max-width:210px;">
+                        <option value="ALL" ${agendaFilters.stage === 'ALL' ? 'selected' : ''}>Todas (Cierre + Prospección)</option>
+                        <option value="CLOSING_ONLY" ${agendaFilters.stage === 'CLOSING_ONLY' ? 'selected' : ''}>Solo Oportunidades en Cierre (2–4)</option>
+                        <option value="Contrato / KYC en Trámite" ${agendaFilters.stage === 'Contrato / KYC en Trámite' ? 'selected' : ''}>4- Contrato / KYC</option>
+                        <option value="Propuesta / En Negociación" ${agendaFilters.stage === 'Propuesta / En Negociación' ? 'selected' : ''}>3- Negociación</option>
+                        <option value="Visita Técnica / Recorrido" ${agendaFilters.stage === 'Visita Técnica / Recorrido' ? 'selected' : ''}>2- Visita Técnica</option>
+                        <option value="Prospección Inicial" ${agendaFilters.stage === 'Prospección Inicial' ? 'selected' : ''}>1- Prospección</option>
+                    </select>
+                    <select id="ag-rep" onchange="onAgendaFilterChange()" style="max-width:170px;">
+                        <option value="ALL">Todos ejecutivos</option>
+                        ${reps.map(r => `<option value="${escapeHtml(r)}" ${agendaFilters.rep === r ? 'selected' : ''}>${escapeHtml(r)}</option>`).join('')}
+                    </select>
+                </div>
+            </div>
+
+            ${showClosingBlock ? `
+                <div class="p-card" style="margin-bottom:16px;">
+                    <div class="p-section-head">
+                        <div>
+                            <span class="p-section-title">🎯 Oportunidades en Cierre (Etapas 2, 3 y 4) <span class="p-badge p-badge-indigo">${closing.length}</span></span>
+                            <div class="p-section-sub">Foco directivo: destrabar visitas, propuestas y contratos. Al mover de etapa o dar "✓ Hecho", no quedan tareas viejas vencidas.</div>
+                        </div>
+                        ${staleClosingCount > 0 ? `<button type="button" class="p-btn p-btn-xs" style="background:rgba(245,158,11,0.14); border-color:rgba(245,158,11,0.45); color:#b45309; font-weight:700;" onclick="syncStaleClosingActions()">↻ Actualizar acciones heredadas (${staleClosingCount})</button>` : ''}
+                    </div>
+                    ${closing.length === 0 ? `<div style="font-size:0.82rem; color:var(--p-muted);">No hay oportunidades en cierre con los filtros actuales.</div>` : `
+                        <div class="p-table-wrap">
+                            <table class="p-table">
+                                <thead>
+                                    <tr>
+                                        <th>Empresa</th>
+                                        <th>Etapa</th>
+                                        <th>Máq.</th>
+                                        <th>Ejecutivo</th>
+                                        <th>Estatus</th>
+                                        <th>Siguiente Acción</th>
+                                        <th>Fecha Compromiso</th>
+                                        <th>Acciones</th>
+                                    </tr>
+                                </thead>
+                                <tbody>${closingRowsHtml}</tbody>
+                            </table>
+                        </div>
+                    `}
+                </div>
+            ` : ''}
+
+            ${showProspectBlock ? `
+                <div class="p-card">
+                    <div class="p-section-head">
+                        <div>
+                            <span class="p-section-title">📨 Cola de Prospección (1- Prospección) <span class="p-badge p-badge-slate">${prospects.length}</span></span>
+                            <div class="p-section-sub">Seguimiento comercial inicial (envío de Kit, llamadas RH). Separado para no saturar tus alertas de cierre.</div>
+                        </div>
+                        ${prospects.length > 15 ? `<button type="button" class="p-btn p-btn-xs" onclick="toggleAgendaAllProspects()">${agendaShowAllProspects ? 'Mostrar primeros 15' : `Ver todos (${prospects.length})`}</button>` : ''}
+                    </div>
+                    ${prospects.length === 0 ? `<div style="font-size:0.82rem; color:var(--p-muted);">Sin prospectos pendientes con los filtros actuales.</div>` : `
+                        <div class="p-table-wrap" style="max-height:420px;">
+                            <table class="p-table">
+                                <thead>
+                                    <tr>
+                                        <th>Empresa</th>
+                                        <th>Contacto</th>
+                                        <th>Ejecutivo</th>
+                                        <th>Estatus</th>
+                                        <th>Siguiente Acción</th>
+                                        <th>Fecha Compromiso</th>
+                                        <th>Acciones</th>
+                                    </tr>
+                                </thead>
+                                <tbody>${prospectRowsHtml}</tbody>
+                            </table>
+                        </div>
+                    `}
+                </div>
+            ` : ''}
+        `;
     }
 
     function renderValidationInbox() {
@@ -1135,14 +1424,18 @@
         const prevStage = canonicalStage(c.stage, c.classification);
         if (prevStage === newStage) return;
         const isPlaced = newStage === 'Máquina Colocada · Onboarding';
+        const isPaused = newStage === 'Pausado / Descartado';
+        const stageFollowup = getStageDefaultFollowup(newStage);
         const updated = normalizeClientRecord({
             ...c,
             updated_at: new Date().toISOString(),
             stage: newStage,
             classification: isPlaced ? 'Cliente Contratado' : 'Lead por Contratar',
-            machine_status: isPlaced ? 'Colocada en sitio · Por coordinar arranque' : 'En prospección / Sin máquina aún'
+            machine_status: isPlaced ? 'Colocada en sitio · Por coordinar arranque' : 'En prospección / Sin máquina aún',
+            next_action: (isPlaced || isPaused) ? '' : stageFollowup.next_action,
+            next_action_date: (isPlaced || isPaused) ? '' : stageFollowup.next_action_date
         });
-        addActivityEntry(updated, 'Etapa', `Movimiento de etapa de "${prevStage}" a "${newStage}".`);
+        addActivityEntry(updated, 'Etapa', `Movimiento de etapa de "${STAGE_SHORT[prevStage] || prevStage}" a "${STAGE_SHORT[newStage] || newStage}".`);
         try {
             await persistClientRecord(updated);
             showToast(`"${updated.company_name}" movido a ${STAGE_SHORT[newStage] || newStage}.`);
@@ -1287,8 +1580,25 @@
         const c = allB2bClients.find(x => x.id === activeDrawerClientId);
         if (!c) return;
         const g = (id) => (document.getElementById(id)?.value || '').trim();
+        const prevStage = canonicalStage(c.stage, c.classification);
         const newStage = g('drw-stage');
+        const stageChanged = newStage !== prevStage;
         const isPlaced = newStage === 'Máquina Colocada · Onboarding';
+        const isPaused = newStage === 'Pausado / Descartado';
+        let nextAct = g('drw-next-action');
+        let nextDt = g('drw-next-action-date');
+        if (stageChanged) {
+            const oldAct = (c.next_action || c.next_steps || '').trim();
+            const oldDt = (c.next_action_date || '').trim();
+            const def = getStageDefaultFollowup(newStage);
+            if (isPlaced || isPaused) {
+                if (nextAct === oldAct) nextAct = '';
+                if (nextDt === oldDt) nextDt = '';
+            } else {
+                if (nextAct === oldAct || isStaleStage1Action(nextAct)) nextAct = def.next_action;
+                if (nextDt === oldDt || !nextDt || nextDt < todayIso()) nextDt = def.next_action_date;
+            }
+        }
         const updated = normalizeClientRecord({
             ...c,
             updated_at: new Date().toISOString(),
@@ -1305,8 +1615,8 @@
             municipality: g('drw-municipality'),
             spot_area: g('drw-spot-area'),
             address: g('drw-address'),
-            next_action: g('drw-next-action'),
-            next_action_date: g('drw-next-action-date'),
+            next_action: nextAct,
+            next_action_date: nextDt,
             handoff_notes: g('drw-handoff-notes')
         });
         addActivityEntry(updated, 'Edición', 'Ficha rápida actualizada desde el embudo.');
@@ -2274,12 +2584,62 @@
         const c = allB2bClients.find(x => x.id === clientId);
         if (!c) return;
         quickTouchClientId = clientId;
+        const st = canonicalStage(c.stage, c.classification);
+        const def = STAGE_DEFAULTS[st] || { action: 'Seguimiento comercial', days: 3 };
+        const today = todayIso();
+
         document.getElementById('qt-company-label').innerText = c.company_name || 'Cuenta B2B';
         document.getElementById('qt-note').value = '';
-        document.getElementById('qt-next-action').value = c.next_action || '';
-        document.getElementById('qt-next-date').value = c.next_action_date || addDaysIso(2);
+        const stSel = document.getElementById('qt-stage');
+        if (stSel) stSel.value = st;
+
+        const suggestedAct = (CLOSING_STAGES.has(st) && (!c.next_action || isStaleStage1Action(c.next_action)))
+            ? def.action
+            : (c.next_action || def.action || '');
+        const suggestedDate = (!c.next_action_date || c.next_action_date < today)
+            ? addDaysIso(def.days || 3)
+            : c.next_action_date;
+
+        document.getElementById('qt-next-action').value = suggestedAct;
+        const dtInput = document.getElementById('qt-next-date');
+        dtInput.value = suggestedDate;
+        dtInput.disabled = false;
+        const clr = document.getElementById('qt-clear-date');
+        if (clr) clr.checked = false;
+
         document.getElementById('modal-quick-touch').classList.remove('hidden');
         if (window.lucide) lucide.createIcons();
+    };
+
+    window.onQuickTouchStageChange = function () {
+        const st = document.getElementById('qt-stage')?.value;
+        if (!st) return;
+        const def = getStageDefaultFollowup(st);
+        const dtInput = document.getElementById('qt-next-date');
+        const actInput = document.getElementById('qt-next-action');
+        const clr = document.getElementById('qt-clear-date');
+        const noDateNeeded = st === 'Máquina Colocada · Onboarding' || st === 'Pausado / Descartado';
+        if (actInput) actInput.value = def.next_action;
+        if (clr) clr.checked = noDateNeeded;
+        if (dtInput) {
+            dtInput.disabled = noDateNeeded;
+            dtInput.value = noDateNeeded ? '' : def.next_action_date;
+        }
+    };
+
+    window.onQuickTouchClearToggle = function () {
+        const clr = document.getElementById('qt-clear-date');
+        const dtInput = document.getElementById('qt-next-date');
+        const actInput = document.getElementById('qt-next-action');
+        if (!clr || !dtInput) return;
+        if (clr.checked) {
+            dtInput.value = '';
+            dtInput.disabled = true;
+            if (actInput && !actInput.value.trim()) actInput.value = 'En espera de respuesta del cliente';
+        } else {
+            dtInput.disabled = false;
+            if (!dtInput.value) dtInput.value = addDaysIso(3);
+        }
     };
 
     window.closeQuickTouchModal = function () {
@@ -2290,17 +2650,27 @@
         e.preventDefault();
         const c = allB2bClients.find(x => x.id === quickTouchClientId);
         if (!c) return;
+        const prevStage = canonicalStage(c.stage, c.classification);
         const type = document.getElementById('qt-type').value;
+        const newStage = document.getElementById('qt-stage')?.value || prevStage;
         const note = document.getElementById('qt-note').value.trim();
         const nextAct = document.getElementById('qt-next-action').value.trim();
-        const nextDt = document.getElementById('qt-next-date').value;
+        const clearDate = Boolean(document.getElementById('qt-clear-date')?.checked);
+        const nextDt = clearDate ? '' : document.getElementById('qt-next-date').value;
+        const isPlaced = newStage === 'Máquina Colocada · Onboarding';
+        const isPaused = newStage === 'Pausado / Descartado';
+
         const updated = normalizeClientRecord({
             ...c,
             updated_at: new Date().toISOString(),
-            next_action: nextAct || c.next_action,
-            next_action_date: nextDt || c.next_action_date
+            stage: newStage,
+            classification: isPlaced ? 'Cliente Contratado' : 'Lead por Contratar',
+            machine_status: isPlaced ? 'Colocada en sitio · Por coordinar arranque' : (c.machine_status || 'En prospección / Sin máquina aún'),
+            next_action: (isPlaced || isPaused) ? '' : (nextAct || (clearDate ? 'En espera de respuesta del cliente' : c.next_action)),
+            next_action_date: (isPlaced || isPaused || clearDate) ? '' : (nextDt || addDaysIso(3))
         });
-        addActivityEntry(updated, type, note || `Seguimiento: ${nextAct || type}`);
+        const stageTag = newStage !== prevStage ? ` [Etapa → ${STAGE_SHORT[newStage] || newStage}]` : '';
+        addActivityEntry(updated, type, `${note || `Seguimiento: ${updated.next_action || type}`}${stageTag}`);
         try {
             await persistClientRecord(updated);
             window.closeQuickTouchModal();
