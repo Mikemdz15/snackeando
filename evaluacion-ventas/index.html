@@ -4787,7 +4787,8 @@ create policy "Permitir acceso publico b2b_clients" on public.snackeando_b2b_cli
                 tier: r.tier || '',
                 industrial_park: r.industrial_park || '',
                 sector: r.sector || '',
-                contact_email_web: r.contact_email_web || ''
+                contact_email_web: r.contact_email_web || '',
+                planned_machines: Math.max(0, parseInt(r.planned_machines, 10) || 0)
             };
             rec.kyc_count = [rec.kyc_csf, rec.kyc_acta, rec.kyc_ine, rec.kyc_domicilio].filter(Boolean).length;
             rec.completion_pct = computeClientCompletionPct(rec);

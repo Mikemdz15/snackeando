@@ -814,6 +814,62 @@ body.theme-dark .p-badge-red { color: #fca5a5; }
     margin-bottom: 7px;
 }
 
+.p-kanban-mach-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    padding: 5px 8px;
+    border-radius: 8px;
+    background: var(--p-surface-2);
+    border: 1px solid var(--p-border);
+    margin-bottom: 8px;
+    font-size: 0.73rem;
+}
+
+.p-kanban-mach-row.pending {
+    border-color: rgba(245, 158, 11, 0.45);
+    background: rgba(245, 158, 11, 0.08);
+}
+
+.p-kanban-mach-ctrl {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.p-kanban-mach-btn {
+    width: 22px;
+    height: 22px;
+    border-radius: 6px;
+    border: 1px solid var(--p-border);
+    background: var(--p-surface);
+    color: var(--p-text);
+    font-weight: 800;
+    font-size: 0.8rem;
+    line-height: 1;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+}
+
+.p-kanban-mach-btn:hover {
+    border-color: var(--p-indigo);
+    color: var(--p-indigo);
+}
+
+body.pulso-shell-active .p-kanban-mach-input {
+    width: 40px;
+    padding: 2px 4px;
+    text-align: center;
+    font-size: 0.78rem;
+    font-weight: 800;
+    border-radius: 6px;
+    height: 22px;
+}
+
 /* ---------- FORM INPUTS INSIDE PULSO SHELL ---------- */
 body.pulso-shell-active input,
 body.pulso-shell-active select,

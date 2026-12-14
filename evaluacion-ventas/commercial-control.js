@@ -865,6 +865,8 @@
                     const icpWarn = hc > 0 && hc < 150 && !c.icp_approved;
                     const prevSt = idx > 0 ? PIPELINE_STAGES[idx - 1] : null;
                     const nextSt = idx < PIPELINE_STAGES.length - 1 ? PIPELINE_STAGES[idx + 1] : null;
+                    const showMachCtrl = idx >= 2;
+                    const machCount = Math.max(0, parseInt(c.planned_machines, 10) || 0);
                     return `
                         <div class="p-kanban-card" draggable="true" title="Arrastra esta tarjeta con la manita a otra columna" ondragstart="onKanbanDragStart(event,'${c.id}')" ondragend="onKanbanDragEnd(event)">
                             <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:6px; margin-bottom:4px;">
@@ -878,6 +880,16 @@
                                 ${escapeHtml(c.municipality || 'Sin municipio')} · <strong>${hc > 0 ? hc + ' emp.' : 'Plantilla s/d'}</strong>
                                 ${icpWarn ? '<span class="p-badge p-badge-amber" style="margin-left:4px;">ICP&lt;150</span>' : ''}
                             </div>
+                            ${showMachCtrl ? `
+                                <div class="p-kanban-mach-row ${machCount === 0 ? 'pending' : ''}" draggable="false" ondragstart="event.stopPropagation(); event.preventDefault();" onmousedown="event.stopPropagation();" onclick="event.stopPropagation();">
+                                    <span style="font-weight:700; color:var(--p-text-secondary);">Máq. a contratar</span>
+                                    <div class="p-kanban-mach-ctrl">
+                                        <button type="button" class="p-kanban-mach-btn" title="Restar 1" onclick="updatePlannedMachines('${c.id}', ${Math.max(0, machCount - 1)})">−</button>
+                                        <input type="number" min="0" max="99" class="p-kanban-mach-input" value="${machCount}" onchange="updatePlannedMachines('${c.id}', this.value)" title="Cantidad de máquinas acordadas">
+                                        <button type="button" class="p-kanban-mach-btn" title="Sumar 1" onclick="updatePlannedMachines('${c.id}', ${machCount + 1})">+</button>
+                                    </div>
+                                </div>
+                            ` : ''}
                             <div style="font-size:0.74rem; color:var(--p-text-secondary); margin-bottom:8px;">
                                 <strong>Próx.:</strong> ${escapeHtml((c.next_action || c.next_steps || 'Definir acción').slice(0, 56))}
                                 ${c.next_action_date ? `<span style="color:var(--p-indigo);font-weight:700;"> (${formatShortDate(c.next_action_date)})</span>` : ''}
@@ -895,11 +907,13 @@
                     `;
                 }).join('') : `<div style="text-align:center; padding:26px 8px; font-size:0.76rem; color:var(--p-muted); border:1px dashed var(--p-border); border-radius:10px;">Suelta aquí o sin cuentas</div>`;
 
+                const totalMach = colItems.reduce((sum, x) => sum + (parseInt(x.planned_machines, 10) || 0), 0);
+                const colBadgeText = (idx >= 2 || totalMach > 0) ? `${colItems.length} · ${totalMach} máq.` : `${colItems.length}`;
                 return `
                     <div class="p-kanban-col" ondragover="onKanbanDragOver(event)" ondragleave="onKanbanDragLeave(event)" ondrop="onKanbanDrop(event,'${escapeHtml(stName)}')">
                         <div class="p-kanban-col-head">
                             <span>${escapeHtml(STAGE_SHORT[stName] || stName)}</span>
-                            <span class="p-badge p-badge-slate">${colItems.length}</span>
+                            <span class="p-badge p-badge-slate">${colBadgeText}</span>
                         </div>
                         ${cardsHtml}
                     </div>
@@ -920,6 +934,7 @@
                         <td><span class="p-badge p-badge-slate">${escapeHtml(STAGE_SHORT[st] || st)}</span></td>
                         <td>${escapeHtml(c.municipality || '—')}</td>
                         <td>${c.headcount || 0} emp.</td>
+                        <td><span class="p-badge ${c.planned_machines > 0 ? 'p-badge-indigo' : 'p-badge-slate'}">${c.planned_machines || 0} máq.</span></td>
                         <td>${escapeHtml(c.contact_name || '—')}</td>
                         <td>${escapeHtml(c.contact_phone || '—')}</td>
                         <td>${escapeHtml(c.sales_rep)}</td>
@@ -936,7 +951,7 @@
                         </td>
                     </tr>
                 `;
-            }).join('') : `<tr><td colspan="11" style="text-align:center; padding:28px; color:var(--p-muted);">No hay cuentas que coincidan con los filtros.</td></tr>`;
+            }).join('') : `<tr><td colspan="12" style="text-align:center; padding:28px; color:var(--p-muted);">No hay cuentas que coincidan con los filtros.</td></tr>`;
 
             container.innerHTML = `
                 ${toolbar}
@@ -948,6 +963,7 @@
                                 <th>Etapa</th>
                                 <th>Municipio</th>
                                 <th>Plantilla</th>
+                                <th>Máq.</th>
                                 <th>Contacto</th>
                                 <th>Teléfono</th>
                                 <th>Ejecutivo</th>
@@ -1008,6 +1024,26 @@
         const prevStage = canonicalStage(c.stage, c.classification);
         if (prevStage === targetStage) return;
         await window.moveLeadStage(clientId, targetStage);
+    };
+
+    window.updatePlannedMachines = async function (clientId, rawVal) {
+        const c = allB2bClients.find(x => x.id === clientId);
+        if (!c) return;
+        const nextVal = Math.max(0, Math.min(99, parseInt(rawVal, 10) || 0));
+        if ((c.planned_machines || 0) === nextVal) return;
+        const updated = normalizeClientRecord({
+            ...c,
+            updated_at: new Date().toISOString(),
+            planned_machines: nextVal
+        });
+        addActivityEntry(updated, 'Negociación', `Cantidad de máquinas a contratar actualizada a ${nextVal}.`);
+        try {
+            await persistClientRecord(updated);
+            showToast(`"${updated.company_name}": ${nextVal} máquina(s) a contratar.`);
+            window.refreshPulsoIfReady();
+        } catch (err) {
+            alert('Error al guardar cantidad de máquinas: ' + (err.message || err));
+        }
     };
 
     window.moveLeadStage = async function (clientId, newStage) {
@@ -1143,7 +1179,7 @@
                                 </select>
                             </div>
                         </div>
-                        <div class="grid-3" style="gap:12px; margin-bottom:12px;">
+                        <div class="grid-4" style="gap:12px; margin-bottom:12px;">
                             <div>
                                 <label class="field-label">Etapa Comercial</label>
                                 <select id="dos-stage">
@@ -1156,8 +1192,12 @@
                                 <input id="dos-sales-rep" type="text" value="${escapeHtml(c.sales_rep)}">
                             </div>
                             <div>
-                                <label class="field-label">Colaboradores en Sitio</label>
+                                <label class="field-label">Colaboradores</label>
                                 <input id="dos-headcount" type="number" min="0" value="${c.headcount || 0}">
+                            </div>
+                            <div>
+                                <label class="field-label">Máq. a Contratar</label>
+                                <input id="dos-planned-machines" type="number" min="0" max="99" value="${c.planned_machines || 0}">
                             </div>
                         </div>
                         <div class="grid-2" style="gap:12px; margin-bottom:12px;">
@@ -1511,6 +1551,8 @@
 
         const hc = g('dos-headcount');
         if (hc !== undefined) patch.headcount = parseInt(hc, 10) || 0;
+        const pm = g('dos-planned-machines');
+        if (pm !== undefined) patch.planned_machines = Math.max(0, parseInt(pm, 10) || 0);
         const rfc = g('dos-rfc');
         if (rfc !== undefined) patch.rfc = rfc.toUpperCase();
         const term = g('dos-contract-term');
