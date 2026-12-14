@@ -18,12 +18,12 @@
     ];
 
     const STAGE_SHORT = {
-        'Prospección Inicial': 'Prospección',
-        'Visita Técnica / Recorrido': 'Visita Técnica',
-        'Propuesta / En Negociación': 'Negociación',
-        'Contrato / KYC en Trámite': 'Contrato / KYC',
-        'Máquina Colocada · Onboarding': 'Colocada / Activo',
-        'Pausado / Descartado': 'Pausado'
+        'Prospección Inicial': '1- Prospección',
+        'Visita Técnica / Recorrido': '2- Visita Técnica',
+        'Propuesta / En Negociación': '3- Negociación',
+        'Contrato / KYC en Trámite': '4- Contrato / KYC',
+        'Máquina Colocada · Onboarding': '5- Colocada / Activo',
+        'Pausado / Descartado': '6- Pausado / Descartado'
     };
 
     const VAULT_DOC_TYPES = [
@@ -893,7 +893,7 @@
                         <select id="pf-stage" onchange="onPipelineFilterChange()" style="max-width:190px;">
                             <option value="ALL">Todas las etapas</option>
                             ${PIPELINE_STAGES.map(s => `<option value="${escapeHtml(s)}" ${pipelineFilters.stage === s ? 'selected' : ''}>${escapeHtml(STAGE_SHORT[s] || s)}</option>`).join('')}
-                            <option value="Pausado / Descartado" ${pipelineFilters.stage === 'Pausado / Descartado' ? 'selected' : ''}>Pausado / Descartado</option>
+                            <option value="Pausado / Descartado" ${pipelineFilters.stage === 'Pausado / Descartado' ? 'selected' : ''}>6- Pausado / Descartado</option>
                         </select>
                         <select id="pf-risk" onchange="onPipelineFilterChange()" style="max-width:155px;">
                             <option value="ALL">Todos los semáforos</option>
@@ -1204,7 +1204,7 @@
                             <label class="field-label">Etapa Comercial</label>
                             <select id="drw-stage">
                                 ${PIPELINE_STAGES.map(s => `<option value="${escapeHtml(s)}" ${st === s ? 'selected' : ''}>${escapeHtml(STAGE_SHORT[s] || s)}</option>`).join('')}
-                                <option value="Pausado / Descartado" ${st === 'Pausado / Descartado' ? 'selected' : ''}>Pausado / Descartado</option>
+                                <option value="Pausado / Descartado" ${st === 'Pausado / Descartado' ? 'selected' : ''}>6- Pausado / Descartado</option>
                             </select>
                         </div>
                     </div>
@@ -1668,7 +1668,7 @@
                 'Razón Social': c.legal_name || '',
                 RFC: c.rfc || '',
                 Clasificación: c.classification || '',
-                Etapa: canonicalStage(c.stage, c.classification),
+                Etapa: STAGE_SHORT[canonicalStage(c.stage, c.classification)] || canonicalStage(c.stage, c.classification),
                 Contacto: c.contact_name || '',
                 Puesto: c.contact_role || '',
                 Teléfono: c.contact_phone || '',
@@ -1810,8 +1810,8 @@
                             <div>
                                 <label class="field-label">Etapa Comercial</label>
                                 <select id="dos-stage">
-                                    ${PIPELINE_STAGES.map(s => `<option value="${escapeHtml(s)}" ${st === s ? 'selected' : ''}>${escapeHtml(s)}</option>`).join('')}
-                                    <option value="Pausado / Descartado" ${st === 'Pausado / Descartado' ? 'selected' : ''}>Pausado / Descartado</option>
+                                    ${PIPELINE_STAGES.map(s => `<option value="${escapeHtml(s)}" ${st === s ? 'selected' : ''}>${escapeHtml(STAGE_SHORT[s] || s)}</option>`).join('')}
+                                    <option value="Pausado / Descartado" ${st === 'Pausado / Descartado' ? 'selected' : ''}>6- Pausado / Descartado</option>
                                 </select>
                             </div>
                             <div>
