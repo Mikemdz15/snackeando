@@ -2261,12 +2261,16 @@
         document.getElementById('ast-serial').value = (a && a.serial_number) || '';
         document.getElementById('ast-status').value = (a && a.status) || (prefillClient ? 'assigned' : 'recibida');
 
-        const sel = document.getElementById('ast-client');
+        const inp = document.getElementById('ast-client');
+        const dl = document.getElementById('ast-client-list');
         const clientNames = [...new Set(allB2bClients.map(c => c.company_name).filter(Boolean))];
         if (a && a.assigned_client && !clientNames.includes(a.assigned_client)) clientNames.unshift(a.assigned_client);
-        sel.innerHTML = `<option value="">-- Sin asignar (Disponible) --</option>` +
-            clientNames.map(n => `<option value="${escapeHtml(n)}">${escapeHtml(n)}</option>`).join('');
-        sel.value = prefillClient || (a && a.assigned_client) || '';
+        if (dl) {
+            dl.innerHTML = clientNames.map(n => `<option value="${escapeHtml(n)}"></option>`).join('');
+        }
+        if (inp) {
+            inp.value = prefillClient || (a && a.assigned_client) || '';
+        }
 
         document.getElementById('ast-date').value = (a && a.assignment_date) || todayIso();
         document.getElementById('ast-location').value = (a && a.location) || (prefillClient ? `Instalada en ${prefillClient}` : 'Almacén Central');

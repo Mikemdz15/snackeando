@@ -2300,7 +2300,11 @@
                     </div>
                 </div>
                 <div class="grid-2" style="gap:10px; margin-bottom:10px;">
-                    <div><label class="field-label">Cliente Asignado</label><select id="ast-client"></select></div>
+                    <div>
+                        <label class="field-label" for="ast-client">Cliente Asignado (Escribe o elige)</label>
+                        <input id="ast-client" type="text" list="ast-client-list" placeholder="Escribe nombre o deja vacío si está disponible">
+                        <datalist id="ast-client-list"></datalist>
+                    </div>
                     <div><label class="field-label">Fecha de Colocación</label><input id="ast-date" type="date"></div>
                 </div>
                 <div style="margin-bottom:14px;">
