@@ -728,7 +728,7 @@ body.theme-dark .p-badge-red { color: #fca5a5; }
 /* ---------- KANBAN BOARD ---------- */
 .p-kanban {
     display: grid;
-    grid-template-columns: repeat(5, minmax(245px, 1fr));
+    grid-template-columns: repeat(5, minmax(276px, 1fr));
     gap: 12px;
     overflow-x: auto;
     padding-bottom: 8px;
@@ -769,8 +769,9 @@ body.theme-dark .p-badge-red { color: #fca5a5; }
     margin-bottom: 9px;
     box-shadow: var(--p-shadow);
     transition: border-color 0.14s ease, opacity 0.14s ease, transform 0.14s ease;
-    cursor: grab;
+    cursor: pointer;
     user-select: none;
+    overflow: hidden;
 }
 
 .p-kanban-card:active {
@@ -861,13 +862,153 @@ body.theme-dark .p-badge-red { color: #fca5a5; }
 }
 
 body.pulso-shell-active .p-kanban-mach-input {
-    width: 40px;
-    padding: 2px 4px;
+    width: 34px;
+    padding: 2px 3px;
     text-align: center;
-    font-size: 0.78rem;
+    font-size: 0.76rem;
     font-weight: 800;
     border-radius: 6px;
     height: 22px;
+}
+
+.p-kanban-foot {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 4px;
+    border-top: 1px solid var(--p-border);
+    padding-top: 7px;
+    min-width: 0;
+}
+
+.p-kanban-foot .p-btn-xs {
+    padding: 3px 6px;
+    font-size: 0.69rem;
+    border-radius: 6px;
+}
+
+.p-kanban-contact-strip {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 6px 8px;
+    border-radius: 8px;
+    background: var(--p-bg);
+    border: 1px solid var(--p-border);
+    margin-bottom: 7px;
+    font-size: 0.71rem;
+    color: var(--p-text-secondary);
+}
+
+.p-kanban-contact-row {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.p-kanban-card.asset-ok {
+    border-left: 4px solid #10b981;
+}
+
+.p-kanban-card.asset-missing {
+    border-left: 4px solid #ef4444;
+    background: linear-gradient(180deg, rgba(239, 68, 68, 0.06) 0%, var(--p-surface) 100%);
+}
+
+.p-asset-pill-ok {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    padding: 5px 8px;
+    border-radius: 8px;
+    background: rgba(16, 185, 129, 0.14);
+    border: 1px solid rgba(16, 185, 129, 0.35);
+    color: #047857;
+    font-size: 0.72rem;
+    font-weight: 800;
+    margin-bottom: 7px;
+}
+
+body.theme-dark .p-asset-pill-ok {
+    color: #34d399;
+}
+
+.p-asset-pill-missing {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    padding: 5px 8px;
+    border-radius: 8px;
+    background: rgba(239, 68, 68, 0.14);
+    border: 1px solid rgba(239, 68, 68, 0.42);
+    color: #b91c1c;
+    font-size: 0.72rem;
+    font-weight: 800;
+    margin-bottom: 7px;
+}
+
+body.theme-dark .p-asset-pill-missing {
+    color: #fca5a5;
+}
+
+/* ---------- SLIDE-OVER LEAD DRAWER ---------- */
+.p-drawer-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 200;
+    background: rgba(15, 23, 42, 0.55);
+    backdrop-filter: blur(4px);
+    display: flex;
+    justify-content: flex-end;
+}
+
+.p-drawer-backdrop.hidden {
+    display: none !important;
+}
+
+.p-drawer-panel {
+    width: 100%;
+    max-width: 560px;
+    height: 100%;
+    background: var(--p-surface);
+    color: var(--p-text);
+    border-left: 1px solid var(--p-border);
+    box-shadow: -16px 0 42px rgba(0, 0, 0, 0.28);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+.p-drawer-head {
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--p-border);
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    background: var(--p-surface);
+}
+
+.p-drawer-body {
+    flex: 1;
+    overflow-y: auto;
+    padding: 18px 20px;
+}
+
+.p-drawer-footer {
+    padding: 12px 20px;
+    border-top: 1px solid var(--p-border);
+    background: var(--p-surface-2);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
 }
 
 /* ---------- FORM INPUTS INSIDE PULSO SHELL ---------- */

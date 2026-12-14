@@ -1114,6 +1114,10 @@
                         <button type="button" class="pulso-nav-item" data-pview="kit" onclick="switchPulsoView('kit')">
                             <span class="pulso-nav-left"><i data-lucide="mail" style="width:15px;height:15px;"></i><span>Kit Comercial &amp; Mail</span></span>
                         </button>
+                        <button type="button" class="pulso-nav-item" data-pview="base-clientes" onclick="switchPulsoView('base-clientes')">
+                            <span class="pulso-nav-left"><i data-lucide="database" style="width:15px;height:15px;"></i><span>Base / Alta Clientes</span></span>
+                            <span id="nav-pill-base-clientes" class="pulso-nav-pill">0</span>
+                        </button>
                     </div>
 
                     <div class="pulso-nav-group">
@@ -1122,7 +1126,7 @@
                             <span class="pulso-nav-left"><i data-lucide="folder-lock" style="width:15px;height:15px;"></i><span>Bóveda Legal (KYC)</span></span>
                         </button>
                         <button type="button" class="pulso-nav-item" data-pview="activos" onclick="switchPulsoView('activos')">
-                            <span class="pulso-nav-left"><i data-lucide="monitor" style="width:15px;height:15px;"></i><span>Activos Colocados</span></span>
+                            <span class="pulso-nav-left"><i data-lucide="monitor" style="width:15px;height:15px;"></i><span>Relación de Activos</span></span>
                             <span id="nav-pill-activos" class="pulso-nav-pill">0</span>
                         </button>
                     </div>
@@ -1195,6 +1199,7 @@
                     <div id="pview-embudo" class="pulso-view-panel hidden"></div>
                     <div id="pview-cartera" class="pulso-view-panel hidden"></div>
                     <div id="pview-kit" class="pulso-view-panel hidden"></div>
+                    <div id="pview-base-clientes" class="pulso-view-panel hidden"></div>
                     <div id="pview-boveda" class="pulso-view-panel hidden"></div>
                     <div id="pview-activos" class="pulso-view-panel hidden"></div>
                     <div id="pview-dossier" class="pulso-view-panel hidden"></div>
@@ -2369,6 +2374,91 @@
                 <div style="display:flex; justify-content:flex-end; gap:10px;">
                     <button type="button" class="p-btn" onclick="closeQuickTouchModal()">Cancelar</button>
                     <button type="submit" class="p-btn p-btn-primary">Guardar Toque</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- DRAWER: FICHA RÁPIDA DE LEAD / CLIENTE (CUALQUIER FASE)   -->
+    <!-- ========================================================= -->
+    <div id="modal-lead-drawer" class="p-drawer-backdrop hidden" onclick="if (event.target === this) closeLeadQuickDrawer()">
+        <div class="p-drawer-panel" id="lead-drawer-body-wrap"></div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- MODAL: ALTA DE CLIENTE / NUEVO LEAD COMPLETO              -->
+    <!-- ========================================================= -->
+    <div id="modal-new-client" class="modal-backdrop hidden">
+        <div class="modal-box" style="max-width: 780px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+                <div>
+                    <div style="font-size:0.72rem; font-weight:800; color:var(--p-indigo); text-transform:uppercase;">Registro Comercial B2B</div>
+                    <h3 style="font-size:1.25rem; font-weight:800;">Alta de Cliente / Nuevo Lead</h3>
+                </div>
+                <button type="button" class="p-btn p-btn-xs" onclick="closeNewClientModal()">✕</button>
+            </div>
+
+            <form onsubmit="saveNewClientModal(event)">
+                <div class="grid-3" style="gap:10px; margin-bottom:10px;">
+                    <div><label class="field-label">Nombre Comercial *</label><input id="nc-company-name" type="text" required placeholder="Ej. Planta Industrial Toluca"></div>
+                    <div><label class="field-label">Razón Social</label><input id="nc-legal-name" type="text" placeholder="S.A. de C.V."></div>
+                    <div><label class="field-label">RFC</label><input id="nc-rfc" type="text" style="text-transform:uppercase;" placeholder="ABC210101XX1"></div>
+                </div>
+                <div class="grid-4" style="gap:10px; margin-bottom:10px;">
+                    <div>
+                        <label class="field-label">Etapa Comercial</label>
+                        <select id="nc-stage">
+                            <option value="Prospección Inicial">Prospección</option>
+                            <option value="Visita Técnica / Recorrido">Visita Técnica</option>
+                            <option value="Propuesta / En Negociación">Negociación</option>
+                            <option value="Contrato / KYC en Trámite">Contrato / KYC</option>
+                            <option value="Máquina Colocada · Onboarding">Colocada / Activo</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="field-label">Clasificación</label>
+                        <select id="nc-classification">
+                            <option value="Lead por Contratar">Lead por Contratar</option>
+                            <option value="Cliente Contratado">Cliente Contratado</option>
+                        </select>
+                    </div>
+                    <div><label class="field-label">Plantilla (Colab.)</label><input id="nc-headcount" type="number" min="0" value="150"></div>
+                    <div><label class="field-label">Máq. a Contratar</label><input id="nc-planned-machines" type="number" min="0" max="99" value="1"></div>
+                </div>
+                <div class="grid-4" style="gap:10px; margin-bottom:10px;">
+                    <div><label class="field-label">Nombre del Contacto</label><input id="nc-contact-name" type="text" placeholder="Ej. Lic. Ana López"></div>
+                    <div><label class="field-label">Puesto / Área</label><input id="nc-contact-role" type="text" placeholder="Recursos Humanos"></div>
+                    <div><label class="field-label">Teléfono / WhatsApp</label><input id="nc-contact-phone" type="text" placeholder="722 000 0000"></div>
+                    <div><label class="field-label">Correo Electrónico</label><input id="nc-contact-email" type="email" placeholder="rh@empresa.com"></div>
+                </div>
+                <div class="grid-3" style="gap:10px; margin-bottom:10px;">
+                    <div><label class="field-label">Municipio / Parque Ind.</label><input id="nc-municipality" type="text" placeholder="Ej. Lerma / Toluca 2000"></div>
+                    <div><label class="field-label">Ejecutivo Responsable</label><input id="nc-sales-rep" type="text" value="Eduardo"></div>
+                    <div><label class="field-label">Turnos</label>
+                        <select id="nc-shifts">
+                            <option value="">-- Por validar --</option>
+                            <option value="1 Turno (Matutino)">1 Turno (Matutino)</option>
+                            <option value="2 Turnos (Matutino y Vespertino)">2 Turnos</option>
+                            <option value="3 Turnos (Operación 24 horas)">3 Turnos (24 hrs)</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="grid-2" style="gap:10px; margin-bottom:10px;">
+                    <div><label class="field-label">Dirección Completa</label><input id="nc-address" type="text" placeholder="Calle, No., Parque Industrial, C.P."></div>
+                    <div><label class="field-label">Área / Punto de Instalación</label><input id="nc-spot-area" type="text" placeholder="Ej. Comedor principal"></div>
+                </div>
+                <div class="grid-2" style="gap:10px; margin-bottom:12px;">
+                    <div><label class="field-label">Siguiente Acción</label><input id="nc-next-action" type="text" value="Enviar Kit Comercial y agendar llamada RH"></div>
+                    <div><label class="field-label">Fecha Compromiso</label><input id="nc-next-action-date" type="date"></div>
+                </div>
+                <div style="margin-bottom:14px;">
+                    <label class="field-label">Notas / Acuerdos</label>
+                    <textarea id="nc-handoff-notes" style="min-height:60px;" placeholder="Detalles del contacto, enfoque o acuerdos iniciales..."></textarea>
+                </div>
+                <div style="display:flex; justify-content:flex-end; gap:10px;">
+                    <button type="button" class="p-btn" onclick="closeNewClientModal()">Cancelar</button>
+                    <button type="submit" class="p-btn p-btn-primary">Guardar en Base y Embudo</button>
                 </div>
             </form>
         </div>

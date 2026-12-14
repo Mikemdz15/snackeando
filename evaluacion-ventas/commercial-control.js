@@ -157,7 +157,71 @@
         if (stage === 'Máquina Colocada · Onboarding' && !isSigned) {
             reasons.push('Máquina colocada sin contrato firmado');
         }
+        if (stage === 'Máquina Colocada · Onboarding' && getClientAssignedAssets(c).length === 0) {
+            reasons.push('Colocada sin activo asignado');
+        }
         return reasons;
+    }
+
+    function getClientAssignedAssets(client) {
+        if (!client) return [];
+        const cKey = normalizeCompanyKey(client.company_name);
+        const cNameLow = (client.company_name || '').trim().toLowerCase();
+        const idsSet = new Set(
+            String(client.machine_ids || '')
+                .split(/[,;\s]+/)
+                .map(s => s.trim().toLowerCase())
+                .filter(Boolean)
+        );
+        return allAssetsLeasing.filter(a => {
+            const ac = (a.assigned_client || '').trim();
+            if (ac) {
+                const aLow = ac.toLowerCase();
+                if (cNameLow && (aLow === cNameLow || aLow.includes(cNameLow) || cNameLow.includes(aLow))) return true;
+                if (cKey && normalizeCompanyKey(ac) === cKey) return true;
+            }
+            if (a.id && idsSet.has(a.id.toLowerCase())) return true;
+            return false;
+        });
+    }
+
+    function findClientForAsset(asset) {
+        if (!asset || !asset.assigned_client) return null;
+        const aLow = asset.assigned_client.trim().toLowerCase();
+        const aKey = normalizeCompanyKey(asset.assigned_client);
+        return allB2bClients.find(c => {
+            const cLow = (c.company_name || '').trim().toLowerCase();
+            if (!cLow) return false;
+            return cLow === aLow || cLow.includes(aLow) || aLow.includes(cLow) || (aKey && normalizeCompanyKey(c.company_name) === aKey);
+        }) || null;
+    }
+
+    async function syncClientsWithAssets(clientNamesHint) {
+        const hints = new Set((clientNamesHint || []).filter(Boolean).map(s => normalizeCompanyKey(s)));
+        for (const c of allB2bClients) {
+            const cKey = normalizeCompanyKey(c.company_name);
+            if (hints.size > 0 && !hints.has(cKey)) continue;
+            const linkedIds = allAssetsLeasing
+                .filter(a => {
+                    const ac = (a.assigned_client || '').trim();
+                    if (!ac) return false;
+                    return ac.toLowerCase() === (c.company_name || '').trim().toLowerCase() || (cKey && normalizeCompanyKey(ac) === cKey);
+                })
+                .map(a => a.id)
+                .join(', ');
+            if (linkedIds !== (c.machine_ids || '').trim() && (linkedIds || hints.has(cKey))) {
+                const updated = normalizeClientRecord({
+                    ...c,
+                    updated_at: new Date().toISOString(),
+                    machine_ids: linkedIds
+                });
+                try {
+                    await persistClientRecord(updated);
+                } catch (err) {
+                    console.warn('Error sincronizando machine_ids:', err);
+                }
+            }
+        }
     }
 
     function normalizeCompanyKey(str) {
@@ -252,8 +316,9 @@
         embudo: { title: 'Embudo Comercial B2B', sub: 'Control visual por etapa en Kanban o tabla ejecutiva con filtros rápidos.' },
         cartera: { title: 'Cartera de Clientes Activos', sub: 'Seguimiento comercial post-colocación, renovaciones a 12 meses y pantalla digital.' },
         kit: { title: 'Kit Comercial y Prospección Zoho Mail', sub: 'Envío de Video, Tríptico y Comparativo de 37 precios con registro automático en bitácora.' },
+        'base-clientes': { title: 'Base y Alta de Clientes B2B', sub: 'Directorio maestro exportable de leads y clientes con contacto, máquinas acordadas y activos asignados.' },
         boveda: { title: 'Bóveda Legal, KYC y Evidencias', sub: 'Resguardo de CSF, Acta/Poder, INE, Comprobante, Contratos y Fotos de punto 110V.' },
-        activos: { title: 'Control Comercial de Activos Colocados', sub: 'Inventario de máquinas vending (disponibles, reservadas e instaladas por cliente).' },
+        activos: { title: 'Relación de Activos y Máquinas Vending', sub: 'Registro de flota propia/arrendada, asignación directa a clientes y control de máquinas pendientes.' },
         dossier: { title: 'Expediente Comercial de Cuenta', sub: 'Resumen, bitácora, factibilidad técnica, bóveda documental y activos asignados.' },
         talento: { title: 'Evaluación de Vendedores y Talento', sub: 'Pruebas psicométricas, SJT B2B, diagnóstico anti-copiado y análisis clínico de CV.' },
         usuarios: { title: 'Usuarios, Roles y Permisos', sub: 'Administración de cuentas Administrador, Vendedor y Lector en Supabase.' }
@@ -331,7 +396,8 @@
         const overdueCount = allB2bClients.filter(c => computeClientRisk(c).key === 'atraso').length;
         const valCount = allB2bClients.filter(c => computeValidationReasons(c).length > 0).length;
         const activeClientsCount = allB2bClients.filter(c => canonicalStage(c.stage, c.classification) === 'Máquina Colocada · Onboarding').length;
-        const availMachines = allAssetsLeasing.filter(a => ['recibida', 'disponible', 'almacen'].includes((a.status || '').toLowerCase())).length;
+        const availMachines = allAssetsLeasing.filter(a => !a.assigned_client || ['recibida', 'disponible', 'almacen'].includes((a.status || '').toLowerCase())).length;
+        const placedMissingAsset = allB2bClients.filter(c => canonicalStage(c.stage, c.classification) === 'Máquina Colocada · Onboarding' && getClientAssignedAssets(c).length === 0).length;
 
         const setPill = (id, val, mode) => {
             const el = document.getElementById(id);
@@ -346,7 +412,8 @@
         setPill('nav-pill-validar', valCount, 'warn');
         setPill('nav-pill-embudo', activeLeads.length, '');
         setPill('nav-pill-cartera', activeClientsCount, '');
-        setPill('nav-pill-activos', availMachines || allAssetsLeasing.length, '');
+        setPill('nav-pill-base-clientes', allB2bClients.length, '');
+        setPill('nav-pill-activos', placedMissingAsset > 0 ? placedMissingAsset : (availMachines || allAssetsLeasing.length), placedMissingAsset > 0 ? 'alert' : '');
         const candsCount = typeof allCandidates !== 'undefined' ? allCandidates.length : 0;
         setPill('nav-pill-talento', candsCount, '');
     }
@@ -359,6 +426,7 @@
             case 'embudo': renderPipelineView(); break;
             case 'cartera': renderPortfolioView(); break;
             case 'kit': renderKitModuleView(); break;
+            case 'base-clientes': renderBaseClientsView(); break;
             case 'boveda': renderVaultGlobalView(); break;
             case 'activos': renderAssetsView(); break;
             case 'dossier': renderAccountDossierView(); break;
@@ -867,12 +935,20 @@
                     const nextSt = idx < PIPELINE_STAGES.length - 1 ? PIPELINE_STAGES[idx + 1] : null;
                     const showMachCtrl = idx >= 2;
                     const machCount = Math.max(0, parseInt(c.planned_machines, 10) || 0);
+                    const isPlacedStage = stName === 'Máquina Colocada · Onboarding';
+                    const linkedAssets = getClientAssignedAssets(c);
+                    const assetStatusCls = isPlacedStage ? (linkedAssets.length > 0 ? 'asset-ok' : 'asset-missing') : '';
+                    const assetBannerHtml = isPlacedStage
+                        ? (linkedAssets.length > 0
+                            ? `<div class="p-asset-pill-ok" onclick="event.stopPropagation(); switchPulsoView('activos');"><span>✓ Activo: ${escapeHtml(linkedAssets.map(a => a.id).join(', '))}</span><span>${machCount > 0 ? `${linkedAssets.length}/${machCount}` : 'OK'}</span></div>`
+                            : `<div class="p-asset-pill-missing" onclick="event.stopPropagation(); openAssignAssetForClient('${c.id}');"><span>⚠ Pendiente asignar activo</span><span style="text-decoration:underline;cursor:pointer;">Asignar</span></div>`)
+                        : '';
                     return `
-                        <div class="p-kanban-card" draggable="true" title="Arrastra esta tarjeta con la manita a otra columna" ondragstart="onKanbanDragStart(event,'${c.id}')" ondragend="onKanbanDragEnd(event)">
+                        <div class="p-kanban-card ${assetStatusCls}" draggable="true" title="Clic para abrir ficha del cliente · Arrastra con ⠿ para cambiar de etapa" ondragstart="onKanbanDragStart(event,'${c.id}')" ondragend="onKanbanDragEnd(event)" onclick="openLeadQuickDrawer('${c.id}')">
                             <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:6px; margin-bottom:4px;">
                                 <div style="display:flex; align-items:flex-start; gap:3px; min-width:0;">
-                                    <span class="p-kanban-grip" title="Arrastrar">⠿</span>
-                                    <div class="p-kanban-card-title" onclick="openAccountDossier('${c.id}')">${escapeHtml(c.company_name || 'Sin nombre')}</div>
+                                    <span class="p-kanban-grip" title="Arrastrar" onclick="event.stopPropagation();">⠿</span>
+                                    <div class="p-kanban-card-title">${escapeHtml(c.company_name || 'Sin nombre')}</div>
                                 </div>
                                 <span class="p-badge ${rk.badge}" title="${escapeHtml(rk.label)}">${rk.emoji}</span>
                             </div>
@@ -880,9 +956,15 @@
                                 ${escapeHtml(c.municipality || 'Sin municipio')} · <strong>${hc > 0 ? hc + ' emp.' : 'Plantilla s/d'}</strong>
                                 ${icpWarn ? '<span class="p-badge p-badge-amber" style="margin-left:4px;">ICP&lt;150</span>' : ''}
                             </div>
+                            <div class="p-kanban-contact-strip">
+                                <div class="p-kanban-contact-row">👤 <strong>${escapeHtml(c.contact_name || 'Contacto pendiente')}</strong>${c.contact_role ? ` · ${escapeHtml(c.contact_role)}` : ''}</div>
+                                <div class="p-kanban-contact-row">📞 ${escapeHtml(c.contact_phone || 'Sin teléfono')}</div>
+                                <div class="p-kanban-contact-row">✉️ ${escapeHtml(c.contact_email || 'Sin correo')}</div>
+                            </div>
+                            ${assetBannerHtml}
                             ${showMachCtrl ? `
                                 <div class="p-kanban-mach-row ${machCount === 0 ? 'pending' : ''}" draggable="false" ondragstart="event.stopPropagation(); event.preventDefault();" onmousedown="event.stopPropagation();" onclick="event.stopPropagation();">
-                                    <span style="font-weight:700; color:var(--p-text-secondary);">Máq. a contratar</span>
+                                    <span style="font-weight:700; color:var(--p-text-secondary); white-space:nowrap;">Máq. contratar</span>
                                     <div class="p-kanban-mach-ctrl">
                                         <button type="button" class="p-kanban-mach-btn" title="Restar 1" onclick="updatePlannedMachines('${c.id}', ${Math.max(0, machCount - 1)})">−</button>
                                         <input type="number" min="0" max="99" class="p-kanban-mach-input" value="${machCount}" onchange="updatePlannedMachines('${c.id}', this.value)" title="Cantidad de máquinas acordadas">
@@ -894,10 +976,11 @@
                                 <strong>Próx.:</strong> ${escapeHtml((c.next_action || c.next_steps || 'Definir acción').slice(0, 56))}
                                 ${c.next_action_date ? `<span style="color:var(--p-indigo);font-weight:700;"> (${formatShortDate(c.next_action_date)})</span>` : ''}
                             </div>
-                            <div style="display:flex; justify-content:space-between; align-items:center; gap:4px; border-top:1px solid var(--p-border); padding-top:7px;">
-                                <span style="font-size:0.7rem; color:var(--p-muted); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:80px;">${escapeHtml(c.sales_rep)}</span>
-                                <div style="display:flex; gap:4px;">
+                            <div class="p-kanban-foot" onclick="event.stopPropagation();">
+                                <span style="font-size:0.69rem; color:var(--p-muted); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:58px;">${escapeHtml(c.sales_rep)}</span>
+                                <div style="display:flex; gap:3px; flex-shrink:0;">
                                     ${prevSt ? `<button type="button" class="p-btn p-btn-xs" title="Regresar a ${escapeHtml(STAGE_SHORT[prevSt])}" onclick="moveLeadStage('${c.id}','${escapeHtml(prevSt)}')">←</button>` : ''}
+                                    <button type="button" class="p-btn p-btn-xs" title="Ver/Editar Ficha" onclick="openLeadQuickDrawer('${c.id}')">Ficha</button>
                                     <button type="button" class="p-btn p-btn-xs" title="Registrar toque" onclick="openQuickTouchModal('${c.id}')">+Toque</button>
                                     <button type="button" class="p-btn p-btn-xs" title="Kit por Mail" onclick="openShareKitMailModal('${c.id}')">Mail</button>
                                     ${nextSt ? `<button type="button" class="p-btn p-btn-xs p-btn-primary" title="Avanzar a ${escapeHtml(STAGE_SHORT[nextSt])}" onclick="moveLeadStage('${c.id}','${escapeHtml(nextSt)}')">→</button>` : ''}
@@ -1070,29 +1153,453 @@
     };
 
     window.createNewPulsoLead = function (defaultClass) {
-        const newId = genUuid();
+        window.openNewClientModal(defaultClass);
+    };
+
+    // ------------------------------------------------------------------
+    // 4B. FICHA RÁPIDA DRAWER (CUALQUIER FASE) & ALTA DE CLIENTES EXPORTABLE
+    // ------------------------------------------------------------------
+    let activeDrawerClientId = null;
+
+    window.openLeadQuickDrawer = function (clientId) {
+        const c = allB2bClients.find(x => x.id === clientId);
+        if (!c) return;
+        activeDrawerClientId = clientId;
+        const st = canonicalStage(c.stage, c.classification);
+        const rk = computeClientRisk(c);
+        const linkedAssets = getClientAssignedAssets(c);
+        const isPlaced = st === 'Máquina Colocada · Onboarding';
+        const logs = Array.isArray(c.activity_log) ? c.activity_log.slice(0, 5) : [];
+
+        const waDigits = (c.contact_phone || '').replace(/\D/g, '');
+        const waHref = waDigits ? `https://wa.me/${waDigits.length === 10 ? '52' + waDigits : waDigits}` : '';
+
+        const assetBox = isPlaced
+            ? (linkedAssets.length > 0
+                ? `<div class="p-asset-pill-ok"><span>✓ Activo(s) colocado(s): ${escapeHtml(linkedAssets.map(a => a.id).join(', '))}</span><button type="button" class="p-btn p-btn-xs" onclick="closeLeadQuickDrawer(); switchPulsoView('activos');">Ver en Activos</button></div>`
+                : `<div class="p-asset-pill-missing"><span>⚠ En Colocada / Activo · Pendiente asignar activo</span><button type="button" class="p-btn p-btn-xs p-btn-danger" onclick="closeLeadQuickDrawer(); openAssignAssetForClient('${c.id}');">Asignar Máquina</button></div>`)
+            : (linkedAssets.length > 0
+                ? `<div class="p-asset-pill-ok"><span>Activo asignado: ${escapeHtml(linkedAssets.map(a => a.id).join(', '))}</span></div>`
+                : `<div style="font-size:0.76rem; color:var(--p-muted); margin-bottom:8px;">Sin activo asignado aún · <a href="#" onclick="event.preventDefault(); closeLeadQuickDrawer(); openAssignAssetForClient('${c.id}');" style="color:var(--p-indigo);font-weight:700;">Asignar máquina</a></div>`);
+
+        document.getElementById('lead-drawer-body-wrap').innerHTML = `
+            <div class="p-drawer-head">
+                <div style="min-width:0;">
+                    <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap; margin-bottom:4px;">
+                        <span class="p-badge p-badge-indigo">${escapeHtml(STAGE_SHORT[st] || st)}</span>
+                        <span class="p-badge ${rk.badge}">${rk.emoji} ${escapeHtml(rk.label)}</span>
+                    </div>
+                    <h3 style="font-size:1.18rem; font-weight:800; color:var(--p-text); margin:0;">${escapeHtml(c.company_name || 'Sin nombre')}</h3>
+                    <div style="font-size:0.75rem; color:var(--p-muted);">${escapeHtml(c.legal_name || 'Razón social pendiente')} · ${c.headcount || 0} colab. · Avance ${c.completion_pct}%</div>
+                </div>
+                <button type="button" class="p-btn p-btn-xs" onclick="closeLeadQuickDrawer()">✕</button>
+            </div>
+
+            <form id="lead-drawer-form" onsubmit="saveLeadQuickDrawer(event)" style="display:flex; flex-direction:column; flex:1; min-height:0;">
+                <div class="p-drawer-body">
+                    ${assetBox}
+                    <div class="grid-2" style="gap:10px; margin-bottom:10px;">
+                        <div><label class="field-label">Empresa *</label><input id="drw-company-name" type="text" required value="${escapeHtml(c.company_name)}"></div>
+                        <div>
+                            <label class="field-label">Etapa Comercial</label>
+                            <select id="drw-stage">
+                                ${PIPELINE_STAGES.map(s => `<option value="${escapeHtml(s)}" ${st === s ? 'selected' : ''}>${escapeHtml(STAGE_SHORT[s] || s)}</option>`).join('')}
+                                <option value="Pausado / Descartado" ${st === 'Pausado / Descartado' ? 'selected' : ''}>Pausado / Descartado</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="grid-3" style="gap:10px; margin-bottom:10px;">
+                        <div><label class="field-label">Plantilla</label><input id="drw-headcount" type="number" min="0" value="${c.headcount || 0}"></div>
+                        <div><label class="field-label">Máq. a Contratar</label><input id="drw-planned-machines" type="number" min="0" max="99" value="${c.planned_machines || 0}"></div>
+                        <div><label class="field-label">Ejecutivo</label><input id="drw-sales-rep" type="text" value="${escapeHtml(c.sales_rep)}"></div>
+                    </div>
+
+                    <div style="border-top:1px solid var(--p-border); padding-top:10px; margin:10px 0;">
+                        <div style="font-size:0.72rem; font-weight:800; color:var(--p-indigo); text-transform:uppercase; margin-bottom:8px;">Datos de Contacto del Cliente</div>
+                        <div class="grid-2" style="gap:10px; margin-bottom:8px;">
+                            <div><label class="field-label">Nombre Contacto</label><input id="drw-contact-name" type="text" value="${escapeHtml(c.contact_name)}"></div>
+                            <div><label class="field-label">Puesto / Área</label><input id="drw-contact-role" type="text" value="${escapeHtml(c.contact_role)}"></div>
+                        </div>
+                        <div class="grid-2" style="gap:10px; margin-bottom:8px;">
+                            <div>
+                                <label class="field-label">Teléfono / WhatsApp ${waHref ? `<a href="${waHref}" target="_blank" style="color:var(--p-emerald);margin-left:6px;">Abrir WA</a>` : ''}</label>
+                                <input id="drw-contact-phone" type="text" value="${escapeHtml(c.contact_phone)}">
+                            </div>
+                            <div>
+                                <label class="field-label">Correo Electrónico</label>
+                                <input id="drw-contact-email" type="email" value="${escapeHtml(c.contact_email)}">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="grid-2" style="gap:10px; margin-bottom:8px;">
+                        <div><label class="field-label">Municipio / Parque</label><input id="drw-municipality" type="text" value="${escapeHtml(c.municipality)}"></div>
+                        <div><label class="field-label">Área / Punto</label><input id="drw-spot-area" type="text" value="${escapeHtml(c.spot_area)}"></div>
+                    </div>
+                    <div style="margin-bottom:10px;">
+                        <label class="field-label">Dirección Completa</label>
+                        <input id="drw-address" type="text" value="${escapeHtml(c.address)}">
+                    </div>
+
+                    <div class="grid-2" style="gap:10px; margin-bottom:10px;">
+                        <div><label class="field-label">Siguiente Acción</label><input id="drw-next-action" type="text" value="${escapeHtml(c.next_action || c.next_steps)}"></div>
+                        <div><label class="field-label">Fecha Compromiso</label><input id="drw-next-action-date" type="date" value="${escapeHtml(c.next_action_date || '')}"></div>
+                    </div>
+                    <div style="margin-bottom:12px;">
+                        <label class="field-label">Notas y Acuerdos</label>
+                        <textarea id="drw-handoff-notes" style="min-height:62px;">${escapeHtml(c.handoff_notes)}</textarea>
+                    </div>
+
+                    <div style="border-top:1px solid var(--p-border); padding-top:10px;">
+                        <div style="font-size:0.72rem; font-weight:800; color:var(--p-muted); text-transform:uppercase; margin-bottom:8px;">Últimos Toques (${logs.length})</div>
+                        ${logs.length ? logs.map(l => `
+                            <div class="p-timeline-item">
+                                <div style="display:flex;justify-content:space-between;font-size:0.72rem;"><strong>${escapeHtml(l.type)}</strong><span style="color:var(--p-muted);">${formatShortDate(l.ts)}</span></div>
+                                <div style="font-size:0.77rem;color:var(--p-text-secondary);">${escapeHtml(l.note)}</div>
+                            </div>
+                        `).join('') : `<div style="font-size:0.78rem; color:var(--p-muted);">Sin toques registrados aún.</div>`}
+                    </div>
+                </div>
+
+                <div class="p-drawer-footer">
+                    <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                        <button type="button" class="p-btn p-btn-xs" onclick="openShareKitMailModal('${c.id}')">Kit Mail</button>
+                        <button type="button" class="p-btn p-btn-xs" onclick="openShareClientModal('${c.id}')">Liga</button>
+                        <button type="button" class="p-btn p-btn-xs" onclick="closeLeadQuickDrawer(); openAccountDossier('${c.id}')">Expediente 4 Tabs</button>
+                    </div>
+                    <button type="submit" class="p-btn p-btn-primary">Guardar Cambios</button>
+                </div>
+            </form>
+        `;
+
+        document.getElementById('modal-lead-drawer').classList.remove('hidden');
+        if (window.lucide) lucide.createIcons();
+    };
+
+    window.closeLeadQuickDrawer = function () {
+        document.getElementById('modal-lead-drawer').classList.add('hidden');
+        activeDrawerClientId = null;
+    };
+
+    window.saveLeadQuickDrawer = async function (e) {
+        e.preventDefault();
+        const c = allB2bClients.find(x => x.id === activeDrawerClientId);
+        if (!c) return;
+        const g = (id) => (document.getElementById(id)?.value || '').trim();
+        const newStage = g('drw-stage');
+        const isPlaced = newStage === 'Máquina Colocada · Onboarding';
+        const updated = normalizeClientRecord({
+            ...c,
+            updated_at: new Date().toISOString(),
+            company_name: g('drw-company-name'),
+            stage: newStage,
+            classification: isPlaced ? 'Cliente Contratado' : 'Lead por Contratar',
+            headcount: parseInt(g('drw-headcount'), 10) || 0,
+            planned_machines: Math.max(0, parseInt(g('drw-planned-machines'), 10) || 0),
+            sales_rep: g('drw-sales-rep'),
+            contact_name: g('drw-contact-name'),
+            contact_role: g('drw-contact-role'),
+            contact_phone: g('drw-contact-phone'),
+            contact_email: g('drw-contact-email'),
+            municipality: g('drw-municipality'),
+            spot_area: g('drw-spot-area'),
+            address: g('drw-address'),
+            next_action: g('drw-next-action'),
+            next_action_date: g('drw-next-action-date'),
+            handoff_notes: g('drw-handoff-notes')
+        });
+        addActivityEntry(updated, 'Edición', 'Ficha rápida actualizada desde el embudo.');
+        try {
+            await persistClientRecord(updated);
+            window.closeLeadQuickDrawer();
+            showToast(`Ficha de "${updated.company_name}" actualizada.`);
+            window.refreshPulsoIfReady();
+        } catch (err) {
+            alert('Error guardando ficha: ' + (err.message || err));
+        }
+    };
+
+    window.openNewClientModal = function (defaultClass) {
         const isPlaced = defaultClass === 'Cliente Contratado';
-        const blank = normalizeClientRecord({
-            id: newId,
-            classification: defaultClass || 'Lead por Contratar',
-            stage: isPlaced ? 'Máquina Colocada · Onboarding' : 'Prospección Inicial',
-            sales_rep: (currentAdmin && currentAdmin.username) || 'Equipo Comercial',
+        document.getElementById('nc-company-name').value = '';
+        document.getElementById('nc-legal-name').value = '';
+        document.getElementById('nc-rfc').value = '';
+        document.getElementById('nc-classification').value = defaultClass || 'Lead por Contratar';
+        document.getElementById('nc-stage').value = isPlaced ? 'Máquina Colocada · Onboarding' : 'Prospección Inicial';
+        document.getElementById('nc-headcount').value = 150;
+        document.getElementById('nc-planned-machines').value = 1;
+        document.getElementById('nc-contact-name').value = '';
+        document.getElementById('nc-contact-role').value = '';
+        document.getElementById('nc-contact-phone').value = '';
+        document.getElementById('nc-contact-email').value = '';
+        document.getElementById('nc-municipality').value = '';
+        document.getElementById('nc-sales-rep').value = (currentAdmin && currentAdmin.username) || 'Eduardo';
+        document.getElementById('nc-shifts').value = '';
+        document.getElementById('nc-address').value = '';
+        document.getElementById('nc-spot-area').value = '';
+        document.getElementById('nc-next-action').value = isPlaced ? 'Asignar máquina y completar expediente KYC' : 'Enviar Kit Comercial y agendar llamada RH';
+        document.getElementById('nc-next-action-date').value = addDaysIso(2);
+        document.getElementById('nc-handoff-notes').value = '';
+        document.getElementById('modal-new-client').classList.remove('hidden');
+        if (window.lucide) lucide.createIcons();
+    };
+
+    window.closeNewClientModal = function () {
+        document.getElementById('modal-new-client').classList.add('hidden');
+    };
+
+    window.saveNewClientModal = async function (e) {
+        e.preventDefault();
+        const g = (id) => (document.getElementById(id)?.value || '').trim();
+        const companyName = g('nc-company-name');
+        const rfc = g('nc-rfc').toUpperCase();
+        if (!companyName) return;
+
+        const dup = findDuplicateClient(companyName, rfc, null);
+        if (dup) {
+            if (!confirm(`Ya existe una cuenta similar ("${dup.company_name}"). ¿Deseas darla de alta de todos modos?`)) return;
+        }
+
+        const st = g('nc-stage');
+        const isPlaced = st === 'Máquina Colocada · Onboarding' || g('nc-classification') === 'Cliente Contratado';
+        const nowIso = new Date().toISOString();
+        const rec = normalizeClientRecord({
+            id: genUuid(),
+            created_at: nowIso,
+            updated_at: nowIso,
+            company_name: companyName,
+            legal_name: g('nc-legal-name'),
+            rfc,
+            stage: st,
+            classification: isPlaced ? 'Cliente Contratado' : 'Lead por Contratar',
+            headcount: parseInt(g('nc-headcount'), 10) || 0,
+            planned_machines: Math.max(0, parseInt(g('nc-planned-machines'), 10) || 0),
+            contact_name: g('nc-contact-name'),
+            contact_role: g('nc-contact-role'),
+            contact_phone: g('nc-contact-phone'),
+            contact_email: g('nc-contact-email'),
+            municipality: g('nc-municipality'),
+            sales_rep: g('nc-sales-rep') || 'Equipo Comercial',
+            shifts: g('nc-shifts'),
+            address: g('nc-address'),
+            spot_area: g('nc-spot-area'),
+            next_action: g('nc-next-action'),
+            next_action_date: g('nc-next-action-date'),
+            handoff_notes: g('nc-handoff-notes'),
             machine_status: isPlaced ? 'Colocada en sitio · Por coordinar arranque' : 'En prospección / Sin máquina aún',
             commercial_scheme: 'Renta Cero ($0 MXN) · Comodato Integral',
-            next_action: isPlaced ? 'Completar ficha técnica y programar instalación' : 'Enviar Kit Comercial (Video + Tríptico + Comparativo)',
-            next_action_date: addDaysIso(2),
+            source_origin: 'Alta Manual Clientes',
             activity_log: [{
                 id: genUuid(),
-                ts: new Date().toISOString(),
+                ts: nowIso,
                 type: 'Alta',
-                note: 'Cuenta creada en Plataforma Comercial.',
+                note: `Alta registrada en etapa "${st}".`,
                 author: (currentAdmin && currentAdmin.username) || 'Equipo Comercial'
             }]
         });
-        allB2bClients.unshift(blank);
-        activeDossierId = blank.id;
-        activeDossierTab = 'resumen';
-        window.switchPulsoView('dossier');
+
+        try {
+            await persistClientRecord(rec);
+            window.closeNewClientModal();
+            showToast(`"${rec.company_name}" registrado en Base y Embudo.`);
+            window.refreshPulsoIfReady();
+        } catch (err) {
+            alert('Error al guardar alta de cliente: ' + (err.message || err));
+        }
+    };
+
+    let baseClientsFilters = { search: '', stage: 'ALL', rep: 'ALL', assetState: 'ALL' };
+
+    window.onBaseClientsFilter = function () {
+        baseClientsFilters.search = (document.getElementById('bc-search')?.value || '').trim().toLowerCase();
+        baseClientsFilters.stage = document.getElementById('bc-stage')?.value || 'ALL';
+        baseClientsFilters.rep = document.getElementById('bc-rep')?.value || 'ALL';
+        baseClientsFilters.assetState = document.getElementById('bc-asset')?.value || 'ALL';
+        renderBaseClientsView();
+    };
+
+    function getFilteredBaseClients() {
+        return allB2bClients.filter(c => {
+            const st = canonicalStage(c.stage, c.classification);
+            const linked = getClientAssignedAssets(c);
+            const isPlaced = st === 'Máquina Colocada · Onboarding';
+            if (baseClientsFilters.stage !== 'ALL' && st !== baseClientsFilters.stage) return false;
+            if (baseClientsFilters.rep !== 'ALL' && (c.sales_rep || 'Equipo Comercial') !== baseClientsFilters.rep) return false;
+            if (baseClientsFilters.assetState === 'ASSIGNED' && linked.length === 0) return false;
+            if (baseClientsFilters.assetState === 'PLACED_MISSING' && !(isPlaced && linked.length === 0)) return false;
+            if (baseClientsFilters.assetState === 'UNASSIGNED' && linked.length > 0) return false;
+            if (baseClientsFilters.search) {
+                const hay = `${c.company_name} ${c.legal_name} ${c.rfc} ${c.contact_name} ${c.contact_email} ${c.contact_phone} ${c.municipality} ${linked.map(a => a.id).join(' ')}`.toLowerCase();
+                if (!hay.includes(baseClientsFilters.search)) return false;
+            }
+            return true;
+        });
+    }
+
+    function renderBaseClientsView() {
+        const container = document.getElementById('pview-base-clientes');
+        if (!container) return;
+
+        const reps = [...new Set(allB2bClients.map(c => c.sales_rep || 'Equipo Comercial'))];
+        const filtered = getFilteredBaseClients();
+        const totalPlaced = allB2bClients.filter(c => canonicalStage(c.stage, c.classification) === 'Máquina Colocada · Onboarding');
+        const missingAssetsCount = totalPlaced.filter(c => getClientAssignedAssets(c).length === 0).length;
+
+        const rowsHtml = filtered.length ? filtered.map(c => {
+            const st = canonicalStage(c.stage, c.classification);
+            const linked = getClientAssignedAssets(c);
+            const isPlaced = st === 'Máquina Colocada · Onboarding';
+            const assetCell = linked.length > 0
+                ? `<span class="p-badge p-badge-emerald">${escapeHtml(linked.map(a => a.id).join(', '))}</span>`
+                : (isPlaced
+                    ? `<span class="p-badge p-badge-red" style="cursor:pointer;" onclick="openAssignAssetForClient('${c.id}')">⚠ Pendiente asignar</span>`
+                    : `<span class="p-badge p-badge-slate">Sin asignar</span>`);
+            const waDigits = (c.contact_phone || '').replace(/\D/g, '');
+            const waUrl = waDigits ? `https://wa.me/${waDigits.length === 10 ? '52' + waDigits : waDigits}` : '';
+
+            return `
+                <tr>
+                    <td><strong style="cursor:pointer;color:var(--p-indigo);" onclick="openLeadQuickDrawer('${c.id}')">${escapeHtml(c.company_name || 'Sin nombre')}</strong></td>
+                    <td><span class="p-badge p-badge-slate">${escapeHtml(STAGE_SHORT[st] || st)}</span></td>
+                    <td>${escapeHtml(c.contact_name || '—')}</td>
+                    <td>${waUrl ? `<a href="${waUrl}" target="_blank" style="color:var(--p-emerald);font-weight:700;text-decoration:none;">${escapeHtml(c.contact_phone)}</a>` : escapeHtml(c.contact_phone || '—')}</td>
+                    <td>${c.contact_email ? `<a href="mailto:${escapeHtml(c.contact_email)}" style="color:var(--p-cobalt);text-decoration:none;">${escapeHtml(c.contact_email)}</a>` : '—'}</td>
+                    <td>${escapeHtml(c.municipality || '—')}</td>
+                    <td>${c.headcount || 0} emp.</td>
+                    <td>${c.planned_machines || 0} máq.</td>
+                    <td>${assetCell}</td>
+                    <td>${escapeHtml(c.sales_rep || '—')}</td>
+                    <td>
+                        <div style="display:flex; gap:5px;">
+                            <button type="button" class="p-btn p-btn-xs p-btn-primary" onclick="openLeadQuickDrawer('${c.id}')">Ficha</button>
+                            <button type="button" class="p-btn p-btn-xs" onclick="openAssignAssetForClient('${c.id}')">Asignar Activo</button>
+                            <button type="button" class="p-btn p-btn-xs" onclick="openShareKitMailModal('${c.id}')">Mail</button>
+                            <button type="button" class="p-btn p-btn-xs" onclick="openShareClientModal('${c.id}')">Liga</button>
+                        </div>
+                    </td>
+                </tr>
+            `;
+        }).join('') : `<tr><td colspan="11" style="text-align:center; padding:28px; color:var(--p-muted);">No hay clientes/leads que coincidan con los filtros.</td></tr>`;
+
+        container.innerHTML = `
+            <div class="p-kpi-grid" style="margin-bottom:16px;">
+                <div class="p-kpi-card"><div class="p-kpi-label">Total Base Clientes y Leads</div><div class="p-kpi-val">${allB2bClients.length}</div><div class="p-kpi-sub">Registros sincronizados en Supabase</div></div>
+                <div class="p-kpi-card"><div class="p-kpi-label">Con Correo / Contacto</div><div class="p-kpi-val" style="color:var(--p-cobalt);">${allB2bClients.filter(c => c.contact_email || c.contact_phone).length}</div><div class="p-kpi-sub">Listos para seguimiento comercial</div></div>
+                <div class="p-kpi-card"><div class="p-kpi-label">Con Activo Asignado</div><div class="p-kpi-val" style="color:var(--p-emerald);">${allB2bClients.filter(c => getClientAssignedAssets(c).length > 0).length}</div><div class="p-kpi-sub">Vinculados a relación de activos</div></div>
+                <div class="p-kpi-card ${missingAssetsCount > 0 ? 'danger-tint' : ''}"><div class="p-kpi-label" style="${missingAssetsCount > 0 ? 'color:#dc2626;' : ''}">Colocadas Pendientes Activo</div><div class="p-kpi-val" style="${missingAssetsCount > 0 ? 'color:#dc2626;' : ''}">${missingAssetsCount}</div><div class="p-kpi-sub">En Colocada/Activo sin máquina ligada</div></div>
+            </div>
+
+            <div class="p-card" style="margin-bottom:14px; padding:14px 16px;">
+                <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;">
+                    <div style="display:flex; gap:8px; flex-wrap:wrap; flex:1; min-width:280px;">
+                        <input id="bc-search" type="text" value="${escapeHtml(baseClientsFilters.search)}" placeholder="Buscar empresa, contacto, mail, tel, máquina..." oninput="onBaseClientsFilter()" style="max-width:250px;">
+                        <select id="bc-stage" onchange="onBaseClientsFilter()" style="max-width:175px;">
+                            <option value="ALL">Todas las etapas</option>
+                            ${PIPELINE_STAGES.map(s => `<option value="${escapeHtml(s)}" ${baseClientsFilters.stage === s ? 'selected' : ''}>${escapeHtml(STAGE_SHORT[s] || s)}</option>`).join('')}
+                        </select>
+                        <select id="bc-asset" onchange="onBaseClientsFilter()" style="max-width:205px;">
+                            <option value="ALL">Todos los activos</option>
+                            <option value="ASSIGNED" ${baseClientsFilters.assetState === 'ASSIGNED' ? 'selected' : ''}>Con activo asignado</option>
+                            <option value="PLACED_MISSING" ${baseClientsFilters.assetState === 'PLACED_MISSING' ? 'selected' : ''}>Colocada · Pendiente activo</option>
+                            <option value="UNASSIGNED" ${baseClientsFilters.assetState === 'UNASSIGNED' ? 'selected' : ''}>Sin activo aún</option>
+                        </select>
+                        <select id="bc-rep" onchange="onBaseClientsFilter()" style="max-width:165px;">
+                            <option value="ALL">Todos ejecutivos</option>
+                            ${reps.map(r => `<option value="${escapeHtml(r)}" ${baseClientsFilters.rep === r ? 'selected' : ''}>${escapeHtml(r)}</option>`).join('')}
+                        </select>
+                    </div>
+                    <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                        <button type="button" class="p-btn p-btn-xs" onclick="exportBaseClientsCsv()">Exportar CSV</button>
+                        <button type="button" class="p-btn p-btn-xs p-btn-emerald" onclick="exportBaseClientsExcel()">Exportar Excel</button>
+                        <button type="button" class="p-btn p-btn-xs p-btn-primary" onclick="openNewClientModal('Lead por Contratar')">+ Alta Cliente / Lead</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="p-table-wrap">
+                <table class="p-table">
+                    <thead>
+                        <tr>
+                            <th>Empresa</th>
+                            <th>Etapa</th>
+                            <th>Contacto</th>
+                            <th>Teléfono / WA</th>
+                            <th>Correo</th>
+                            <th>Municipio</th>
+                            <th>Plantilla</th>
+                            <th>Máq. Acordadas</th>
+                            <th>Activos Asignados</th>
+                            <th>Ejecutivo</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>${rowsHtml}</tbody>
+                </table>
+            </div>
+        `;
+    }
+
+    function buildExportRows() {
+        return getFilteredBaseClients().map(c => {
+            const linked = getClientAssignedAssets(c);
+            return {
+                Empresa: c.company_name || '',
+                'Razón Social': c.legal_name || '',
+                RFC: c.rfc || '',
+                Clasificación: c.classification || '',
+                Etapa: canonicalStage(c.stage, c.classification),
+                Contacto: c.contact_name || '',
+                Puesto: c.contact_role || '',
+                Teléfono: c.contact_phone || '',
+                Correo: c.contact_email || '',
+                Municipio: c.municipality || '',
+                Dirección: c.address || '',
+                Plantilla: c.headcount || 0,
+                'Máq. a Contratar': c.planned_machines || 0,
+                'Activos Asignados': linked.map(a => a.id).join(', ') || 'Sin asignar',
+                Ejecutivo: c.sales_rep || '',
+                'Siguiente Acción': c.next_action || '',
+                'Fecha Compromiso': c.next_action_date || ''
+            };
+        });
+    }
+
+    window.exportBaseClientsExcel = function () {
+        const rows = buildExportRows();
+        if (!rows.length) return showToast('No hay filas filtradas para exportar.');
+        if (typeof XLSX === 'undefined') return window.exportBaseClientsCsv();
+        const ws = XLSX.utils.json_to_sheet(rows);
+        const wb = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(wb, ws, 'Clientes_Snackeando');
+        XLSX.writeFile(wb, `Base_Clientes_B2B_Snackeando_${todayIso()}.xlsx`);
+        showToast(`Excel exportado (${rows.length} registros).`);
+    };
+
+    window.exportBaseClientsCsv = function () {
+        const rows = buildExportRows();
+        if (!rows.length) return showToast('No hay filas filtradas para exportar.');
+        const headers = Object.keys(rows[0]);
+        const esc = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
+        const csv = [headers.map(esc).join(','), ...rows.map(r => headers.map(h => esc(r[h])).join(','))].join('\r\n');
+        const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `Base_Clientes_B2B_Snackeando_${todayIso()}.csv`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast(`CSV exportado (${rows.length} registros).`);
+    };
+
+    window.openAssignAssetForClient = function (clientId) {
+        const c = allB2bClients.find(x => x.id === clientId);
+        if (!c) return;
+        // Prefer an unassigned machine from assets_leasing, otherwise open registrar modal prefilled with client
+        const avail = allAssetsLeasing.find(a => !a.assigned_client || !a.assigned_client.trim() || ['recibida', 'disponible', 'almacen'].includes((a.status || '').toLowerCase()));
+        window.openAssetEditorModal(avail ? avail.id : '', c.company_name);
     };
 
     // ------------------------------------------------------------------
@@ -2222,38 +2729,88 @@
         }
     }
 
+    let assetFilters = { status: 'ALL', search: '' };
+
+    window.onAssetFilterChange = function () {
+        assetFilters.status = document.getElementById('ast-filter-status')?.value || 'ALL';
+        assetFilters.search = (document.getElementById('ast-filter-search')?.value || '').trim().toLowerCase();
+        renderAssetsView();
+    };
+
+    function isAssetAvailable(a) {
+        const st = (a.status || '').toLowerCase();
+        const hasClient = Boolean((a.assigned_client || '').trim());
+        return !hasClient || ['recibida', 'disponible', 'almacen'].includes(st);
+    }
+
     function renderAssetsView() {
         const container = document.getElementById('pview-activos');
         if (!container) return;
 
         const total = allAssetsLeasing.length;
-        const avail = allAssetsLeasing.filter(a => ['recibida', 'disponible', 'almacen'].includes((a.status || '').toLowerCase())).length;
-        const assigned = allAssetsLeasing.filter(a => ['assigned', 'instalada', 'activa'].includes((a.status || '').toLowerCase())).length;
+        const avail = allAssetsLeasing.filter(a => isAssetAvailable(a)).length;
+        const assigned = allAssetsLeasing.filter(a => !isAssetAvailable(a) && (a.status || '').toLowerCase() !== 'reservada' && (a.status || '').toLowerCase() !== 'en retiro').length;
         const reserved = allAssetsLeasing.filter(a => (a.status || '').toLowerCase() === 'reservada').length;
+        const placedClients = allB2bClients.filter(c => canonicalStage(c.stage, c.classification) === 'Máquina Colocada · Onboarding');
+        const pendingPlaced = placedClients.filter(c => getClientAssignedAssets(c).length === 0);
 
-        const statusBadge = (st) => {
-            const s = (st || '').toLowerCase();
+        const filteredAssets = allAssetsLeasing.filter(a => {
+            const st = (a.status || '').toLowerCase();
+            const isAvail = isAssetAvailable(a);
+            if (assetFilters.status === 'AVAIL' && !isAvail) return false;
+            if (assetFilters.status === 'ASSIGNED' && (isAvail || st === 'reservada' || st === 'en retiro')) return false;
+            if (assetFilters.status === 'RESERVED' && st !== 'reservada') return false;
+            if (assetFilters.search) {
+                const hay = `${a.id} ${a.model} ${a.serial_number} ${a.assigned_client} ${a.location}`.toLowerCase();
+                if (!hay.includes(assetFilters.search)) return false;
+            }
+            return true;
+        });
+
+        const statusBadge = (a) => {
+            const s = (a.status || '').toLowerCase();
+            if (isAssetAvailable(a) && s !== 'reservada' && s !== 'en retiro') return '<span class="p-badge p-badge-cobalt">Disponible</span>';
             if (s === 'assigned' || s === 'instalada') return '<span class="p-badge p-badge-emerald">Instalada</span>';
             if (s === 'reservada') return '<span class="p-badge p-badge-amber">Reservada</span>';
             if (s === 'en retiro') return '<span class="p-badge p-badge-red">En Retiro</span>';
             return '<span class="p-badge p-badge-cobalt">Disponible</span>';
         };
 
+        const canDelete = currentUserRole === 'Administrador';
+
         container.innerHTML = `
             <div class="p-kpi-grid" style="margin-bottom:16px;">
                 <div class="p-kpi-card"><div class="p-kpi-label">Flota Total Registrada</div><div class="p-kpi-val">${total}</div><div class="p-kpi-sub">Tabla Supabase assets_leasing</div></div>
-                <div class="p-kpi-card"><div class="p-kpi-label">Disponibles p/ Colocar</div><div class="p-kpi-val" style="color:var(--p-cobalt);">${avail}</div><div class="p-kpi-sub">Listas para asignación comercial</div></div>
-                <div class="p-kpi-card"><div class="p-kpi-label">Instaladas en Cliente</div><div class="p-kpi-val" style="color:var(--p-emerald);">${assigned}</div><div class="p-kpi-sub">Custodia comercial vigente</div></div>
-                <div class="p-kpi-card"><div class="p-kpi-label">Reservadas en Cierre</div><div class="p-kpi-val" style="color:var(--p-amber);">${reserved}</div><div class="p-kpi-sub">Apartadas para contrato</div></div>
+                <div class="p-kpi-card"><div class="p-kpi-label">Disponibles (Sin Cliente)</div><div class="p-kpi-val" style="color:var(--p-cobalt);">${avail}</div><div class="p-kpi-sub">Listas para asignar a cliente</div></div>
+                <div class="p-kpi-card"><div class="p-kpi-label">Instaladas con Cliente</div><div class="p-kpi-val" style="color:var(--p-emerald);">${assigned}</div><div class="p-kpi-sub">${reserved} reservadas en cierre</div></div>
+                <div class="p-kpi-card ${pendingPlaced.length > 0 ? 'danger-tint' : ''}" onclick="switchPulsoView('embudo')"><div class="p-kpi-label" style="${pendingPlaced.length > 0 ? 'color:#dc2626;' : ''}">Colocadas Sin Activo</div><div class="p-kpi-val" style="${pendingPlaced.length > 0 ? 'color:#dc2626;' : ''}">${pendingPlaced.length}</div><div class="p-kpi-sub">${pendingPlaced.length > 0 ? pendingPlaced.map(x => x.company_name).join(', ') : 'Todas las colocadas tienen máquina'}</div></div>
             </div>
+
+            ${pendingPlaced.length > 0 ? `
+                <div class="p-card" style="margin-bottom:16px; border-color:rgba(239,68,68,0.4); background:rgba(239,68,68,0.04);">
+                    <div class="p-section-head" style="margin-bottom:6px;">
+                        <span class="p-section-title" style="color:#dc2626;">⚠ Clientes en "Colocada / Activo" pendientes de asignar máquina (${pendingPlaced.length})</span>
+                    </div>
+                    <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                        ${pendingPlaced.map(c => `<button type="button" class="p-btn p-btn-xs p-btn-danger" onclick="openAssignAssetForClient('${c.id}')">Asignar activo a ${escapeHtml(c.company_name)}</button>`).join('')}
+                    </div>
+                </div>
+            ` : ''}
 
             <div class="p-card">
                 <div class="p-section-head">
                     <div>
-                        <span class="p-section-title">Registro de Máquinas Vending</span>
-                        <div class="p-section-sub">Control comercial de serie, estatus, cliente asignado y fecha de colocación.</div>
+                        <span class="p-section-title">Relación Maestra de Activos Vending</span>
+                        <div class="p-section-sub">Registra todas tus máquinas (con o sin cliente) y asígnalas directo a tus clientes del embudo.</div>
                     </div>
-                    <div style="display:flex; gap:8px;">
+                    <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+                        <input id="ast-filter-search" type="text" value="${escapeHtml(assetFilters.search)}" placeholder="Buscar ID, serie, cliente..." oninput="onAssetFilterChange()" style="width:180px; padding:6px 10px; font-size:0.78rem;">
+                        <select id="ast-filter-status" onchange="onAssetFilterChange()" style="width:155px; padding:6px 10px; font-size:0.78rem;">
+                            <option value="ALL">Todos los estatus</option>
+                            <option value="AVAIL" ${assetFilters.status === 'AVAIL' ? 'selected' : ''}>Disponibles</option>
+                            <option value="ASSIGNED" ${assetFilters.status === 'ASSIGNED' ? 'selected' : ''}>Instaladas</option>
+                            <option value="RESERVED" ${assetFilters.status === 'RESERVED' ? 'selected' : ''}>Reservadas</option>
+                        </select>
                         <button type="button" class="p-btn p-btn-xs" onclick="loadAssetsLeasingData(true)">Actualizar</button>
                         <button type="button" class="p-btn p-btn-xs p-btn-primary" onclick="openAssetEditorModal('')">+ Registrar Máquina</button>
                     </div>
@@ -2267,24 +2824,37 @@
                                 <th>No. Serie</th>
                                 <th>Estatus</th>
                                 <th>Cliente Asignado</th>
+                                <th>Vínculo Embudo</th>
                                 <th>Ubicación / Notas</th>
                                 <th>Fecha Colocación</th>
-                                <th>Acción</th>
+                                <th>Acciones</th>
                             </tr>
                         </thead>
                         <tbody>
-                            ${allAssetsLeasing.length ? allAssetsLeasing.map(a => `
-                                <tr>
-                                    <td><strong>${escapeHtml(a.id)}</strong></td>
-                                    <td>${escapeHtml(a.model || 'AMS LTC39')}</td>
-                                    <td>${escapeHtml(a.serial_number || '—')}</td>
-                                    <td>${statusBadge(a.status)}</td>
-                                    <td><strong>${escapeHtml(a.assigned_client || 'En Almacén / Disponible')}</strong></td>
-                                    <td>${escapeHtml(a.location || '—')}</td>
-                                    <td>${formatShortDate(a.assignment_date)}</td>
-                                    <td><button type="button" class="p-btn p-btn-xs" onclick="openAssetEditorModal('${escapeHtml(a.id)}')">Editar / Asignar</button></td>
-                                </tr>
-                            `).join('') : `<tr><td colspan="8" style="text-align:center; padding:26px; color:var(--p-muted);">Sin activos registrados aún.</td></tr>`}
+                            ${filteredAssets.length ? filteredAssets.map(a => {
+                                const linkedClient = findClientForAsset(a);
+                                const linkPill = linkedClient
+                                    ? `<span class="p-badge p-badge-emerald" style="cursor:pointer;" onclick="openLeadQuickDrawer('${linkedClient.id}')">${escapeHtml(STAGE_SHORT[canonicalStage(linkedClient.stage, linkedClient.classification)] || linkedClient.stage)}</span>`
+                                    : (a.assigned_client ? '<span class="p-badge p-badge-slate">Externo / Sin lead</span>' : '<span class="p-badge p-badge-cobalt">Libre</span>');
+                                return `
+                                    <tr>
+                                        <td><strong>${escapeHtml(a.id)}</strong></td>
+                                        <td>${escapeHtml(a.model || 'AMS LTC39')}</td>
+                                        <td>${escapeHtml(a.serial_number || '—')}</td>
+                                        <td>${statusBadge(a)}</td>
+                                        <td><strong>${escapeHtml(a.assigned_client || 'En Almacén / Disponible')}</strong></td>
+                                        <td>${linkPill}</td>
+                                        <td>${escapeHtml(a.location || '—')}</td>
+                                        <td>${formatShortDate(a.assignment_date)}</td>
+                                        <td>
+                                            <div style="display:flex; gap:5px;">
+                                                <button type="button" class="p-btn p-btn-xs p-btn-primary" onclick="openAssetEditorModal('${escapeHtml(a.id)}')">Editar / Asignar</button>
+                                                ${canDelete ? `<button type="button" class="p-btn p-btn-xs p-btn-danger" onclick="deleteAssetRecord('${escapeHtml(a.id)}')">×</button>` : ''}
+                                            </div>
+                                        </td>
+                                    </tr>
+                                `;
+                            }).join('') : `<tr><td colspan="9" style="text-align:center; padding:26px; color:var(--p-muted);">Sin activos que coincidan con el filtro.</td></tr>`}
                         </tbody>
                     </table>
                 </div>
@@ -2294,6 +2864,22 @@
 
     window.loadAssetsLeasingData = loadAssetsLeasingData;
 
+    window.deleteAssetRecord = async function (assetId) {
+        const a = allAssetsLeasing.find(x => x.id === assetId);
+        if (!a || !confirm(`¿Eliminar la máquina "${assetId}" de la relación de activos?`)) return;
+        try {
+            const prevClient = a.assigned_client;
+            const { error } = await sb.from('assets_leasing').delete().eq('id', assetId);
+            if (error) throw error;
+            await loadAssetsLeasingData(false);
+            if (prevClient) await syncClientsWithAssets([prevClient]);
+            showToast(`Máquina ${assetId} eliminada.`);
+            window.refreshPulsoIfReady();
+        } catch (err) {
+            alert('No se pudo eliminar en assets_leasing (verifica políticas RLS): ' + (err.message || err));
+        }
+    };
+
     window.openAssetEditorModal = function (assetId, prefillClient) {
         const a = allAssetsLeasing.find(x => x.id === assetId) || null;
         document.getElementById('ast-is-edit').value = a ? '1' : '0';
@@ -2301,11 +2887,17 @@
         document.getElementById('ast-id').readOnly = Boolean(a);
         document.getElementById('ast-model').value = (a && a.model) || 'AMS LTC39';
         document.getElementById('ast-serial').value = (a && a.serial_number) || '';
-        document.getElementById('ast-status').value = (a && a.status) || (prefillClient ? 'assigned' : 'recibida');
+        const defaultSt = prefillClient ? 'assigned' : ((a && a.status) || 'recibida');
+        document.getElementById('ast-status').value = defaultSt;
 
         const inp = document.getElementById('ast-client');
         const dl = document.getElementById('ast-client-list');
-        const clientNames = [...new Set(allB2bClients.map(c => c.company_name).filter(Boolean))];
+        // Prioritize clients in Colocada / Contrato first inside datalist
+        const ordered = [...allB2bClients].sort((x, y) => {
+            const p = c => canonicalStage(c.stage, c.classification) === 'Máquina Colocada · Onboarding' ? 0 : 1;
+            return p(x) - p(y);
+        });
+        const clientNames = [...new Set(ordered.map(c => c.company_name).filter(Boolean))];
         if (a && a.assigned_client && !clientNames.includes(a.assigned_client)) clientNames.unshift(a.assigned_client);
         if (dl) {
             dl.innerHTML = clientNames.map(n => `<option value="${escapeHtml(n)}"></option>`).join('');
@@ -2327,14 +2919,21 @@
         e.preventDefault();
         const isEdit = document.getElementById('ast-is-edit').value === '1';
         const id = document.getElementById('ast-id').value.trim();
+        const prevAsset = allAssetsLeasing.find(x => x.id === id);
+        const prevClient = prevAsset ? prevAsset.assigned_client : null;
+
         const assignedClient = document.getElementById('ast-client').value.trim() || null;
+        let statusVal = document.getElementById('ast-status').value;
+        if (assignedClient && statusVal === 'recibida') statusVal = 'assigned';
+        if (!assignedClient && statusVal === 'assigned') statusVal = 'recibida';
+
         const payload = {
             id,
             name: assignedClient || 'Equipo Snackeando',
             type: 'vending_machine',
             model: document.getElementById('ast-model').value.trim() || 'AMS LTC39',
             serial_number: document.getElementById('ast-serial').value.trim(),
-            status: document.getElementById('ast-status').value,
+            status: statusVal,
             assigned_client: assignedClient,
             assignment_date: assignedClient ? (document.getElementById('ast-date').value || todayIso()) : null,
             location: document.getElementById('ast-location').value.trim()
@@ -2350,7 +2949,8 @@
             }
             window.closeAssetEditorModal();
             await loadAssetsLeasingData(false);
-            showToast(`Máquina ${id} actualizada en assets_leasing.`);
+            await syncClientsWithAssets([prevClient, assignedClient]);
+            showToast(`Máquina ${id} guardada y vinculada en Relación de Activos.`);
             window.refreshPulsoIfReady();
         } catch (err) {
             alert('No se pudo guardar en assets_leasing: ' + (err.message || err));
