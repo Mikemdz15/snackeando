@@ -1247,9 +1247,9 @@
                                 </div>
                                 <span class="p-badge ${rk.badge}" title="${escapeHtml(rk.label)}">${rk.emoji}</span>
                             </div>
-                            <div class="p-kanban-meta">
-                                ${escapeHtml(c.municipality || 'Sin municipio')} · <strong>${hc > 0 ? hc + ' emp.' : 'Plantilla s/d'}</strong>
-                                ${icpWarn ? '<span class="p-badge p-badge-amber" style="margin-left:4px;">ICP&lt;150</span>' : ''}
+                            <div class="p-kanban-meta" title="${escapeHtml(`${c.municipality || 'Sin municipio'} · ${hc > 0 ? hc + ' emp.' : 'Plantilla s/d'} · ${c.sales_rep || 'Equipo'}`)}">
+                                ${escapeHtml(c.municipality || 'Sin municipio')} · <strong>${hc > 0 ? hc + ' emp.' : 's/d'}</strong> · ${escapeHtml(c.sales_rep || 'Equipo')}
+                                ${icpWarn ? '<span class="p-badge p-badge-amber" style="margin-left:3px;">ICP&lt;150</span>' : ''}
                             </div>
                             <div class="p-kanban-contact-strip">
                                 <div class="p-kanban-contact-row">👤 <strong>${escapeHtml(c.contact_name || 'Contacto pendiente')}</strong>${c.contact_role ? ` · ${escapeHtml(c.contact_role)}` : ''}</div>
@@ -1259,7 +1259,7 @@
                             ${assetBannerHtml}
                             ${showMachCtrl ? `
                                 <div class="p-kanban-mach-row ${machCount === 0 ? 'pending' : ''}" draggable="false" ondragstart="event.stopPropagation(); event.preventDefault();" onmousedown="event.stopPropagation();" onclick="event.stopPropagation();">
-                                    <span style="font-weight:700; color:var(--p-text-secondary); white-space:nowrap;">Máq. contratar</span>
+                                    <span style="font-weight:700; color:var(--p-text-secondary); white-space:nowrap;">Máq.</span>
                                     <div class="p-kanban-mach-ctrl">
                                         <button type="button" class="p-kanban-mach-btn" title="Restar 1" onclick="updatePlannedMachines('${c.id}', ${Math.max(0, machCount - 1)})">−</button>
                                         <input type="number" min="0" max="99" class="p-kanban-mach-input" value="${machCount}" onchange="updatePlannedMachines('${c.id}', this.value)" title="Cantidad de máquinas acordadas">
@@ -1267,16 +1267,15 @@
                                     </div>
                                 </div>
                             ` : ''}
-                            <div style="font-size:0.74rem; color:var(--p-text-secondary); margin-bottom:8px;">
+                            <div class="p-kanban-next" title="${escapeHtml(c.next_action || c.next_steps || 'Definir acción')}">
                                 <strong>Próx.:</strong> ${escapeHtml((c.next_action || c.next_steps || 'Definir acción').slice(0, 56))}
                                 ${c.next_action_date ? `<span style="color:var(--p-indigo);font-weight:700;"> (${formatShortDate(c.next_action_date)})</span>` : ''}
                             </div>
                             <div class="p-kanban-foot" onclick="event.stopPropagation();">
-                                <span style="font-size:0.69rem; color:var(--p-muted); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:58px;">${escapeHtml(c.sales_rep)}</span>
-                                <div style="display:flex; gap:3px; flex-shrink:0;">
+                                <div style="display:flex; gap:2px; flex:1; justify-content:space-between; min-width:0;">
                                     ${prevSt ? `<button type="button" class="p-btn p-btn-xs" title="Regresar a ${escapeHtml(STAGE_SHORT[prevSt])}" onclick="moveLeadStage('${c.id}','${escapeHtml(prevSt)}')">←</button>` : ''}
                                     <button type="button" class="p-btn p-btn-xs" title="Ver/Editar Ficha" onclick="openLeadQuickDrawer('${c.id}')">Ficha</button>
-                                    <button type="button" class="p-btn p-btn-xs" title="Registrar toque" onclick="openQuickTouchModal('${c.id}')">+Toque</button>
+                                    <button type="button" class="p-btn p-btn-xs" title="Registrar toque" onclick="openQuickTouchModal('${c.id}')">Toque</button>
                                     <button type="button" class="p-btn p-btn-xs" title="Kit por Mail" onclick="openShareKitMailModal('${c.id}')">Mail</button>
                                     ${nextSt ? `<button type="button" class="p-btn p-btn-xs p-btn-primary" title="Avanzar a ${escapeHtml(STAGE_SHORT[nextSt])}" onclick="moveLeadStage('${c.id}','${escapeHtml(nextSt)}')">→</button>` : ''}
                                 </div>
@@ -1290,10 +1289,11 @@
                 return `
                     <div class="p-kanban-col" ondragover="onKanbanDragOver(event)" ondragleave="onKanbanDragLeave(event)" ondrop="onKanbanDrop(event,'${escapeHtml(stName)}')">
                         <div class="p-kanban-col-head">
-                            <span>${escapeHtml(STAGE_SHORT[stName] || stName)}</span>
-                            <span class="p-badge p-badge-slate">${colBadgeText}</span>
+                            <span style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${escapeHtml(STAGE_SHORT[stName] || stName)}</span>
+                            <span class="p-badge p-badge-slate" style="flex-shrink:0;">${colBadgeText}</span>
                         </div>
-                        ${cardsHtml}
+                        <div class="p-kanban-col-body">${cardsHtml}</div>
+                        ${colItems.length > 5 ? `<div class="p-kanban-col-foot">Desliza ↓ · ${colItems.length} leads</div>` : ''}
                     </div>
                 `;
             }).join('');
