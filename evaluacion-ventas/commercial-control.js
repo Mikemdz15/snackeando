@@ -359,6 +359,7 @@
         cartera: { title: 'Cartera de Clientes Activos', sub: 'Seguimiento comercial post-colocación, renovaciones a 12 meses y pantalla digital.' },
         kit: { title: 'Kit Comercial y Prospección Zoho Mail', sub: 'Envío de Video, Tríptico y Comparativo de 37 precios con registro automático en bitácora.' },
         'base-clientes': { title: 'Base y Alta de Clientes B2B', sub: 'Directorio maestro exportable de leads y clientes con contacto, máquinas acordadas y activos asignados.' },
+        directorio: { title: 'Directorio Industrial +100 Empleados', sub: 'Base resumida en vivo desde Google Sheets (Toluca 2000, Toluca, Lerma y Ocoyoacac) con teléfono, correo y pase al embudo.' },
         boveda: { title: 'Bóveda Legal, KYC y Evidencias', sub: 'Resguardo de CSF, Acta/Poder, INE, Comprobante, Contratos y Fotos de punto 110V.' },
         activos: { title: 'Relación de Activos y Máquinas Vending', sub: 'Registro de flota propia/arrendada, asignación directa a clientes y control de máquinas pendientes.' },
         dossier: { title: 'Expediente Comercial de Cuenta', sub: 'Resumen, bitácora, factibilidad técnica, bóveda documental y activos asignados.' },
@@ -404,6 +405,9 @@
 
         if (!assetsLoadedOnce) {
             await loadAssetsLeasingData(false);
+        }
+        if (!directory100Loaded && !directory100Loading) {
+            loadDirectory100Data(false);
         }
         updateSidebarCounters();
 
@@ -458,6 +462,7 @@
         setPill('nav-pill-embudo', activeLeads.length, '');
         setPill('nav-pill-cartera', activeClientsCount, '');
         setPill('nav-pill-base-clientes', allB2bClients.length, '');
+        setPill('nav-pill-directorio', allDirectory100.length, '');
         setPill('nav-pill-activos', placedMissingAsset > 0 ? placedMissingAsset : (availMachines || allAssetsLeasing.length), placedMissingAsset > 0 ? 'alert' : '');
         const candsCount = typeof allCandidates !== 'undefined' ? allCandidates.length : 0;
         setPill('nav-pill-talento', candsCount, '');
@@ -472,6 +477,7 @@
             case 'cartera': renderPortfolioView(); break;
             case 'kit': renderKitModuleView(); break;
             case 'base-clientes': renderBaseClientsView(); break;
+            case 'directorio': renderDirectory100View(); break;
             case 'boveda': renderVaultGlobalView(); break;
             case 'activos': renderAssetsView(); break;
             case 'dossier': renderAccountDossierView(); break;
@@ -2006,8 +2012,7 @@
         showToast(`Excel exportado (${rows.length} registros).`);
     };
 
-    window.exportBaseClientsCsv = function () {
-        const rows = buildExportRows();
+    function downloadCsvRows(rows, filename) {
         if (!rows.length) return showToast('No hay filas filtradas para exportar.');
         const headers = Object.keys(rows[0]);
         const esc = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
@@ -2016,12 +2021,462 @@
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
-        a.download = `Base_Clientes_B2B_Snackeando_${todayIso()}.csv`;
+        a.download = filename;
         document.body.appendChild(a);
         a.click();
         document.body.removeChild(a);
         URL.revokeObjectURL(url);
         showToast(`CSV exportado (${rows.length} registros).`);
+    }
+
+    window.exportBaseClientsCsv = function () {
+        downloadCsvRows(buildExportRows(), `Base_Clientes_B2B_Snackeando_${todayIso()}.csv`);
+    };
+
+    // ------------------------------------------------------------------
+    // 4C. DIRECTORIO +100 EMPLEADOS EN VIVO (GOOGLE SHEETS / DRIVE)
+    // ------------------------------------------------------------------
+    const DIRECTORY_SHEETS_API = 'https://script.google.com/macros/s/AKfycbz4cRxVhBSNTNwVdNL_NT1TLbhOnpoGChUk-ak20sXckkJbBX3e1G431hDU2ep6kHxw/exec';
+    let allDirectory100 = [];
+    let directory100Loaded = false;
+    let directory100Loading = false;
+    let directory100Error = '';
+    let directorySheetUrl = '';
+    let dirFilters = { search: '', zone: 'ALL', range: 'ALL', contact: 'ALL', funnel: 'ALL' };
+    let dirSort = { key: null, dir: 'asc' };
+    let dirPage = 1;
+    let dirPageSize = 20;
+
+    function resolveDirZoneBucket(row) {
+        const muni = String(row.Municipio || '').toLowerCase();
+        const zona = String(row.Zona_Parque_Industrial || '').toLowerCase();
+        if (muni.includes('lerma')) return 'Lerma';
+        if (muni.includes('ocoyoacac')) return 'Ocoyoacac';
+        if (zona.includes('toluca 2000')) return 'Toluca 2000';
+        return 'Toluca otros';
+    }
+
+    function normalizeDirectoryRow(r) {
+        const cleanDigits = String(r.Telefono_10 || '').replace(/\D/g, '').slice(-10);
+        return {
+            ...r,
+            ID: String(r.ID || ''),
+            Empresa: String(r.Empresa || r.Razon_Social || ''),
+            Razon_Social: String(r.Razon_Social || ''),
+            Municipio: String(r.Municipio || ''),
+            Zona_Parque_Industrial: String(r.Zona_Parque_Industrial || ''),
+            Giro: String(r.Giro || ''),
+            Empleados_Confirmados: String(r.Empleados_Confirmados || ''),
+            Estrato_INEGI: String(r.Estrato_INEGI || ''),
+            Telefono_10: String(r.Telefono_10 || ''),
+            Correo: String(r.Correo || '').trim(),
+            Sitio_Web: String(r.Sitio_Web || '').trim(),
+            Rating_Google: r.Rating_Google === '' || r.Rating_Google === null || r.Rating_Google === undefined ? '' : Number(r.Rating_Google),
+            Resenas_Google: Number(r.Resenas_Google || 0),
+            Dolor_Detectado: String(r.Dolor_Detectado || ''),
+            _clean10: cleanDigits.length === 10 ? cleanDigits : '',
+            _zoneBucket: resolveDirZoneBucket(r)
+        };
+    }
+
+    async function loadDirectory100Data(forceRefresh) {
+        if (directory100Loading) return;
+        if (directory100Loaded && !forceRefresh) return;
+        directory100Loading = true;
+        directory100Error = '';
+        if (activePulsoView === 'directorio') renderDirectory100View();
+
+        try {
+            const resp = await fetch(`${DIRECTORY_SHEETS_API}?action=list`);
+            if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+            const data = await resp.json();
+            if (!data.ok) throw new Error(data.error || 'Error leyendo Google Sheets');
+            if (data.sheet_url) directorySheetUrl = String(data.sheet_url);
+            const rawList = Array.isArray(data.records) ? data.records : [];
+            allDirectory100 = rawList
+                .filter(r => ['6', '7'].includes(String(r.Estrato_INEGI || '').trim()))
+                .map(normalizeDirectoryRow);
+            directory100Loaded = true;
+        } catch (err) {
+            directory100Error = err && err.message ? err.message : String(err);
+        } finally {
+            directory100Loading = false;
+            updateSidebarCounters();
+            if (activePulsoView === 'directorio') {
+                renderDirectory100View();
+                if (window.lucide) lucide.createIcons();
+            }
+        }
+    }
+
+    window.refreshDirectory100 = function () {
+        loadDirectory100Data(true);
+    };
+
+    function findFunnelMatchForDirectory(row) {
+        if (!row) return null;
+        const nEmp = normalizeCompanyKey(row.Empresa);
+        const nRaz = normalizeCompanyKey(row.Razon_Social);
+        const p10 = row._clean10 || '';
+        return allB2bClients.find(c => {
+            const cName = normalizeCompanyKey(c.company_name);
+            const cLegal = normalizeCompanyKey(c.legal_name);
+            const cPhone = String(c.contact_phone || '').replace(/\D/g, '').slice(-10);
+            if (nEmp && cName && (cName === nEmp || (nEmp.length >= 5 && cName.includes(nEmp)) || (cName.length >= 5 && nEmp.includes(cName)))) return true;
+            if (nRaz && cLegal && cLegal === nRaz) return true;
+            if (p10 && cPhone && p10 === cPhone) return true;
+            return false;
+        }) || null;
+    }
+
+    window.onDirectoryFilterChange = function () {
+        const activeEl = document.activeElement;
+        const activeId = activeEl ? activeEl.id : '';
+        const selStart = activeEl && typeof activeEl.selectionStart === 'number' ? activeEl.selectionStart : null;
+        const selEnd = activeEl && typeof activeEl.selectionEnd === 'number' ? activeEl.selectionEnd : null;
+
+        dirFilters.search = (document.getElementById('dir-search')?.value || '').trim().toLowerCase();
+        dirFilters.zone = document.getElementById('dir-zone')?.value || 'ALL';
+        dirFilters.range = document.getElementById('dir-range')?.value || 'ALL';
+        dirFilters.contact = document.getElementById('dir-contact')?.value || 'ALL';
+        dirFilters.funnel = document.getElementById('dir-funnel')?.value || 'ALL';
+        dirPage = 1;
+        renderDirectory100View();
+
+        if (activeId === 'dir-search') {
+            const el = document.getElementById('dir-search');
+            if (el) {
+                el.focus();
+                if (selStart !== null && selEnd !== null && typeof el.setSelectionRange === 'function') {
+                    try { el.setSelectionRange(selStart, selEnd); } catch (_) { }
+                }
+            }
+        }
+    };
+
+    window.sortDirectoryBy = function (key) {
+        if (dirSort.key === key) {
+            dirSort.dir = dirSort.dir === 'asc' ? 'desc' : 'asc';
+        } else {
+            dirSort.key = key;
+            dirSort.dir = 'asc';
+        }
+        dirPage = 1;
+        renderDirectory100View();
+    };
+
+    window.setDirectoryPage = function (page) {
+        dirPage = Math.max(1, parseInt(page, 10) || 1);
+        renderDirectory100View();
+        const wrap = document.getElementById('dir-table-wrap');
+        if (wrap) wrap.scrollTop = 0;
+    };
+
+    window.setDirectoryPageSize = function (val) {
+        dirPageSize = val === 'ALL' ? 'ALL' : Math.max(1, parseInt(val, 10) || 20);
+        dirPage = 1;
+        renderDirectory100View();
+    };
+
+    function getFilteredDirectoryRows() {
+        return allDirectory100.filter(r => {
+            if (dirFilters.zone !== 'ALL' && r._zoneBucket !== dirFilters.zone) return false;
+            if (dirFilters.range !== 'ALL' && r.Estrato_INEGI !== dirFilters.range) return false;
+            if (dirFilters.contact === 'ANY' && !r.Telefono_10 && !r.Correo) return false;
+            if (dirFilters.contact === 'PHONE' && !r.Telefono_10) return false;
+            if (dirFilters.contact === 'EMAIL' && !r.Correo) return false;
+            if (dirFilters.funnel === 'IN' && !findFunnelMatchForDirectory(r)) return false;
+            if (dirFilters.funnel === 'OUT' && findFunnelMatchForDirectory(r)) return false;
+            if (dirFilters.search) {
+                const hay = `${r.Empresa} ${r.Razon_Social} ${r.Zona_Parque_Industrial} ${r.Municipio} ${r.Telefono_10} ${r.Correo} ${r.Giro}`.toLowerCase();
+                if (!hay.includes(dirFilters.search)) return false;
+            }
+            return true;
+        });
+    }
+
+    function sortDirectoryList(list) {
+        if (!dirSort.key) return [...list];
+        const key = dirSort.key;
+        const mult = dirSort.dir === 'asc' ? 1 : -1;
+        return [...list].sort((a, b) => {
+            if (key === 'Rating_Google') {
+                const na = a.Rating_Google === '' ? -1 : Number(a.Rating_Google);
+                const nb = b.Rating_Google === '' ? -1 : Number(b.Rating_Google);
+                if (na === -1 && nb === -1) return 0;
+                if (na === -1) return 1;
+                if (nb === -1) return -1;
+                return (na - nb) * mult;
+            }
+            if (key === 'Estrato_INEGI') {
+                return (Number(a.Estrato_INEGI || 0) - Number(b.Estrato_INEGI || 0)) * mult;
+            }
+            let va = '';
+            let vb = '';
+            if (key === '_funnel') {
+                va = findFunnelMatchForDirectory(a) ? '1 En Embudo' : '2 Disponible';
+                vb = findFunnelMatchForDirectory(b) ? '1 En Embudo' : '2 Disponible';
+            } else {
+                va = String(a[key] || '').trim();
+                vb = String(b[key] || '').trim();
+            }
+            const ea = !va;
+            const eb = !vb;
+            if (ea && eb) return 0;
+            if (ea) return 1;
+            if (eb) return -1;
+            return va.localeCompare(vb, 'es', { numeric: true, sensitivity: 'base' }) * mult;
+        });
+    }
+
+    function renderDirectory100View() {
+        const container = document.getElementById('pview-directorio');
+        if (!container) return;
+
+        if (!directory100Loaded && !directory100Loading && !directory100Error) {
+            loadDirectory100Data(false);
+        }
+
+        const driveUrl = directorySheetUrl || 'https://drive.google.com/drive/search?q=Empresas_100_Mas';
+
+        if (directory100Loading && allDirectory100.length === 0) {
+            container.innerHTML = `<div class="p-card" style="text-align:center; padding:42px; color:var(--p-muted);">Sincronizando directorio industrial +100 empleados desde Google Sheets...</div>`;
+            return;
+        }
+
+        if (directory100Error && allDirectory100.length === 0) {
+            container.innerHTML = `
+                <div class="p-card" style="text-align:center; padding:36px;">
+                    <div style="color:#dc2626; font-weight:800; margin-bottom:8px;">No se pudo conectar con Google Sheets (${escapeHtml(directory100Error)})</div>
+                    <div style="display:flex; gap:10px; justify-content:center;">
+                        <button type="button" class="p-btn p-btn-primary" onclick="refreshDirectory100()">↻ Reintentar</button>
+                        <a href="${escapeHtml(driveUrl)}" target="_blank" rel="noopener noreferrer" class="p-btn">Abrir en Drive</a>
+                    </div>
+                </div>
+            `;
+            return;
+        }
+
+        const withPhone = allDirectory100.filter(r => r.Telefono_10).length;
+        const withEmail = allDirectory100.filter(r => r.Correo).length;
+        const inFunnelCount = allDirectory100.filter(r => findFunnelMatchForDirectory(r)).length;
+
+        const sorted = sortDirectoryList(getFilteredDirectoryRows());
+        const totalRows = sorted.length;
+        const isAll = dirPageSize === 'ALL';
+        const effSize = isAll ? Math.max(1, totalRows) : dirPageSize;
+        const totalPages = Math.max(1, Math.ceil(totalRows / effSize));
+        if (dirPage > totalPages) dirPage = totalPages;
+        if (dirPage < 1) dirPage = 1;
+
+        const startIdx = isAll ? 0 : (dirPage - 1) * effSize;
+        const endIdx = isAll ? totalRows : Math.min(totalRows, startIdx + effSize);
+        const pageItems = sorted.slice(startIdx, endIdx);
+
+        const thDirSort = (key, label) => {
+            const active = dirSort.key === key;
+            const cls = active ? `p-th-sortable sort-${dirSort.dir}` : 'p-th-sortable';
+            const ind = active ? (dirSort.dir === 'asc' ? '↑' : '↓') : '⇅';
+            return `<th class="${cls}" onclick="sortDirectoryBy('${key}')" title="Clic para ordenar ascendente / descendente">${label}<span class="p-sort-ind">${ind}</span></th>`;
+        };
+
+        const rowsHtml = pageItems.length ? pageItems.map(r => {
+            const match = findFunnelMatchForDirectory(r);
+            const waUrl = r._clean10 ? `https://wa.me/${r._clean10.length === 10 ? '52' + r._clean10 : r._clean10}` : '';
+            const webHref = r.Sitio_Web ? (/^https?:\/\//i.test(r.Sitio_Web) ? r.Sitio_Web : `https://${r.Sitio_Web}`) : '';
+            const ratingBadge = r.Rating_Google !== '' ? `⭐ ${r.Rating_Google}${r.Resenas_Google ? ` (${r.Resenas_Google})` : ''}` : '—';
+            const empBadgeCls = r.Estrato_INEGI === '7' ? 'p-badge-indigo' : 'p-badge-slate';
+            const zoneBadgeCls = r._zoneBucket === 'Toluca 2000' ? 'p-badge-emerald' : 'p-badge-slate';
+
+            return `
+                <tr>
+                    <td style="max-width:210px; overflow:hidden; text-overflow:ellipsis;" title="${escapeHtml(r.Razon_Social || r.Empresa)}"><strong>${escapeHtml(r.Empresa)}</strong></td>
+                    <td style="max-width:210px; overflow:hidden; text-overflow:ellipsis;" title="${escapeHtml(r.Zona_Parque_Industrial)}"><span class="p-badge ${zoneBadgeCls}">${escapeHtml(r.Zona_Parque_Industrial || r.Municipio)}</span></td>
+                    <td>${escapeHtml(r.Municipio)}</td>
+                    <td><span class="p-badge ${empBadgeCls}">${escapeHtml(r.Empleados_Confirmados)}</span></td>
+                    <td>${waUrl ? `<a href="${waUrl}" target="_blank" rel="noopener noreferrer" style="color:var(--p-emerald);font-weight:700;text-decoration:none;">${escapeHtml(r.Telefono_10)}</a>` : (r.Telefono_10 ? escapeHtml(r.Telefono_10) : '—')}</td>
+                    <td>${r.Correo ? `<a href="mailto:${escapeHtml(r.Correo)}" style="color:var(--p-cobalt);text-decoration:none;">${escapeHtml(r.Correo)}</a>` : '—'}</td>
+                    <td style="max-width:170px; overflow:hidden; text-overflow:ellipsis;">${webHref ? `<a href="${escapeHtml(webHref)}" target="_blank" rel="noopener noreferrer" style="color:var(--p-indigo);text-decoration:none;">${escapeHtml(r.Sitio_Web.replace(/^https?:\/\//i, ''))}</a>` : '—'}</td>
+                    <td>${escapeHtml(ratingBadge)}</td>
+                    <td>${match ? `<span class="p-badge p-badge-emerald">✓ En Embudo</span>` : `<span class="p-badge p-badge-slate">Disponible</span>`}</td>
+                    <td>
+                        ${match
+                            ? `<button type="button" class="p-btn p-btn-xs" onclick="openLeadQuickDrawer('${match.id}')">Ver Ficha</button>`
+                            : `<button type="button" class="p-btn p-btn-xs p-btn-primary" onclick="promoteDirectoryToLead('${escapeHtml(r.ID)}')">+ Pasar a Embudo</button>`
+                        }
+                    </td>
+                </tr>
+            `;
+        }).join('') : `<tr><td colspan="10" style="text-align:center; padding:28px; color:var(--p-muted);">No hay empresas que coincidan con los filtros seleccionados.</td></tr>`;
+
+        const shownFrom = totalRows === 0 ? 0 : startIdx + 1;
+        const shownTo = totalRows === 0 ? 0 : endIdx;
+
+        container.innerHTML = `
+            <div class="p-kpi-grid" style="margin-bottom:16px;">
+                <div class="p-kpi-card"><div class="p-kpi-label">Universo +100 Empleados</div><div class="p-kpi-val" style="color:var(--p-indigo);">${allDirectory100.length}</div><div class="p-kpi-sub">Toluca 2000, Toluca, Lerma y Ocoyoacac</div></div>
+                <div class="p-kpi-card"><div class="p-kpi-label">Con Teléfono / Celular</div><div class="p-kpi-val" style="color:var(--p-emerald);">${withPhone}</div><div class="p-kpi-sub">Directo para llamada o WhatsApp</div></div>
+                <div class="p-kpi-card"><div class="p-kpi-label">Con Correo Corporativo</div><div class="p-kpi-val" style="color:var(--p-cobalt);">${withEmail}</div><div class="p-kpi-sub">Listas para envío de Kit Mail</div></div>
+                <div class="p-kpi-card"><div class="p-kpi-label">Ya en tu Embudo B2B</div><div class="p-kpi-val">${inFunnelCount}</div><div class="p-kpi-sub">${allDirectory100.length - inFunnelCount} disponibles por prospectar</div></div>
+            </div>
+
+            <div class="p-card" style="margin-bottom:14px; padding:14px 16px;">
+                <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;">
+                    <div style="display:flex; gap:8px; flex-wrap:wrap; flex:1; min-width:280px;">
+                        <input id="dir-search" type="text" value="${escapeHtml(dirFilters.search)}" placeholder="Buscar empresa, zona, tel, correo, giro..." oninput="onDirectoryFilterChange()" style="max-width:240px;">
+                        <select id="dir-zone" onchange="onDirectoryFilterChange()" style="max-width:165px;">
+                            <option value="ALL">Todas las zonas</option>
+                            <option value="Toluca 2000" ${dirFilters.zone === 'Toluca 2000' ? 'selected' : ''}>Toluca 2000</option>
+                            <option value="Toluca otros" ${dirFilters.zone === 'Toluca otros' ? 'selected' : ''}>Toluca (otras zonas)</option>
+                            <option value="Lerma" ${dirFilters.zone === 'Lerma' ? 'selected' : ''}>Lerma</option>
+                            <option value="Ocoyoacac" ${dirFilters.zone === 'Ocoyoacac' ? 'selected' : ''}>Ocoyoacac</option>
+                        </select>
+                        <select id="dir-range" onchange="onDirectoryFilterChange()" style="max-width:160px;">
+                            <option value="ALL">Todos (+100 emp.)</option>
+                            <option value="6" ${dirFilters.range === '6' ? 'selected' : ''}>101 a 250 emp.</option>
+                            <option value="7" ${dirFilters.range === '7' ? 'selected' : ''}>251+ empleados</option>
+                        </select>
+                        <select id="dir-contact" onchange="onDirectoryFilterChange()" style="max-width:185px;">
+                            <option value="ALL">Todo contacto</option>
+                            <option value="ANY" ${dirFilters.contact === 'ANY' ? 'selected' : ''}>Con Teléfono o Correo</option>
+                            <option value="PHONE" ${dirFilters.contact === 'PHONE' ? 'selected' : ''}>Solo con Teléfono</option>
+                            <option value="EMAIL" ${dirFilters.contact === 'EMAIL' ? 'selected' : ''}>Solo con Correo</option>
+                        </select>
+                        <select id="dir-funnel" onchange="onDirectoryFilterChange()" style="max-width:165px;">
+                            <option value="ALL">Todos (Embudo)</option>
+                            <option value="OUT" ${dirFilters.funnel === 'OUT' ? 'selected' : ''}>Disponibles</option>
+                            <option value="IN" ${dirFilters.funnel === 'IN' ? 'selected' : ''}>Ya en Embudo</option>
+                        </select>
+                    </div>
+                    <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                        <button type="button" class="p-btn p-btn-xs" onclick="refreshDirectory100()">↻ Sincronizar</button>
+                        <button type="button" class="p-btn p-btn-xs" onclick="exportDirectoryCsv()">Exportar CSV</button>
+                        <button type="button" class="p-btn p-btn-xs p-btn-emerald" onclick="exportDirectoryExcel()">Exportar Excel</button>
+                        <a href="${escapeHtml(driveUrl)}" target="_blank" rel="noopener noreferrer" class="p-btn p-btn-xs p-btn-primary">Abrir en Drive</a>
+                    </div>
+                </div>
+            </div>
+
+            <div id="dir-table-wrap" class="p-table-wrap p-table-wrap-scroll">
+                <table class="p-table" data-custom-sort="true">
+                    <thead>
+                        <tr>
+                            ${thDirSort('Empresa', 'Empresa')}
+                            ${thDirSort('Zona_Parque_Industrial', 'Zona / Parque')}
+                            ${thDirSort('Municipio', 'Municipio')}
+                            ${thDirSort('Estrato_INEGI', 'Empleados')}
+                            ${thDirSort('Telefono_10', 'Teléfono / Celular')}
+                            ${thDirSort('Correo', 'Correo')}
+                            ${thDirSort('Sitio_Web', 'Sitio Web')}
+                            ${thDirSort('Rating_Google', 'Rating')}
+                            ${thDirSort('_funnel', 'Embudo')}
+                            <th data-no-sort="true">Acción</th>
+                        </tr>
+                    </thead>
+                    <tbody>${rowsHtml}</tbody>
+                </table>
+            </div>
+            <div class="p-table-pager">
+                <div>Mostrando <strong>${shownFrom}–${shownTo}</strong> de <strong>${totalRows}</strong> empresas +100 empleados · Fuente en vivo: Google Sheets</div>
+                <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                    <select aria-label="Registros por página" onchange="setDirectoryPageSize(this.value)">
+                        <option value="20" ${dirPageSize === 20 ? 'selected' : ''}>20 por página</option>
+                        <option value="50" ${dirPageSize === 50 ? 'selected' : ''}>50 por página</option>
+                        <option value="ALL" ${dirPageSize === 'ALL' ? 'selected' : ''}>Ver todos (${totalRows})</option>
+                    </select>
+                    <button type="button" class="p-btn p-btn-xs" onclick="setDirectoryPage(${dirPage - 1})" ${dirPage <= 1 ? 'disabled' : ''}>← Anterior</button>
+                    <span style="font-weight:700;">Pág. ${dirPage} / ${totalPages}</span>
+                    <button type="button" class="p-btn p-btn-xs" onclick="setDirectoryPage(${dirPage + 1})" ${dirPage >= totalPages ? 'disabled' : ''}>Siguiente →</button>
+                </div>
+            </div>
+        `;
+    }
+
+    window.promoteDirectoryToLead = async function (dirId) {
+        const row = allDirectory100.find(r => r.ID === String(dirId));
+        if (!row) return;
+        const existing = findFunnelMatchForDirectory(row);
+        if (existing) {
+            showToast(`"${existing.company_name}" ya está en tu embudo.`);
+            return window.openLeadQuickDrawer(existing.id);
+        }
+
+        const nowIso = new Date().toISOString();
+        const estHeadcount = row.Estrato_INEGI === '7' ? 300 : 150;
+        const notes = [
+            row.Zona_Parque_Industrial ? `Zona: ${row.Zona_Parque_Industrial}` : '',
+            row.Giro ? `Giro: ${row.Giro}` : '',
+            row.Sitio_Web ? `Web: ${row.Sitio_Web}` : '',
+            row.Dolor_Detectado && !row.Dolor_Detectado.startsWith('Sin dolores') ? `Dolor Google: ${row.Dolor_Detectado}` : ''
+        ].filter(Boolean).join(' | ');
+
+        const rec = normalizeClientRecord({
+            id: genUuid(),
+            created_at: nowIso,
+            updated_at: nowIso,
+            company_name: row.Empresa,
+            legal_name: row.Razon_Social,
+            stage: 'Prospección Inicial',
+            classification: 'Lead por Contratar',
+            headcount: estHeadcount,
+            planned_machines: 1,
+            contact_phone: row.Telefono_10,
+            contact_email: row.Correo,
+            municipality: row.Zona_Parque_Industrial || row.Municipio,
+            sales_rep: (currentAdmin && currentAdmin.username) || 'Equipo Comercial',
+            next_action: 'Enviar Kit Comercial / primer contacto',
+            next_action_date: addDaysIso(3),
+            handoff_notes: notes,
+            machine_status: 'En prospección / Sin máquina aún',
+            commercial_scheme: 'Renta Cero ($0 MXN) · Comodato Integral',
+            source_origin: `Directorio +100 (${row.Fuente || 'Google Sheets'})`,
+            activity_log: [{
+                id: genUuid(),
+                ts: nowIso,
+                type: 'Alta',
+                note: `Importado desde Directorio +100 Emp. (${row.Empleados_Confirmados}).`,
+                author: (currentAdmin && currentAdmin.username) || 'Equipo Comercial'
+            }]
+        });
+
+        try {
+            await persistClientRecord(rec);
+            showToast(`"${rec.company_name}" agregado al Embudo (1- Prospección).`);
+            window.refreshPulsoIfReady();
+        } catch (err) {
+            alert('Error al pasar empresa al embudo: ' + (err.message || err));
+        }
+    };
+
+    function buildDirectoryExportRows() {
+        return sortDirectoryList(getFilteredDirectoryRows()).map(r => ({
+            Empresa: r.Empresa,
+            'Razón Social': r.Razon_Social,
+            'Zona / Parque Industrial': r.Zona_Parque_Industrial,
+            Municipio: r.Municipio,
+            Empleados: r.Empleados_Confirmados,
+            'Teléfono / Celular': r.Telefono_10,
+            Correo: r.Correo,
+            'Sitio Web': r.Sitio_Web,
+            'Rating Google': r.Rating_Google,
+            'Dolor Detectado': r.Dolor_Detectado,
+            'En Embudo': findFunnelMatchForDirectory(r) ? 'Sí' : 'Disponible'
+        }));
+    }
+
+    window.exportDirectoryExcel = function () {
+        const rows = buildDirectoryExportRows();
+        if (!rows.length) return showToast('No hay filas filtradas para exportar.');
+        if (typeof XLSX === 'undefined') return window.exportDirectoryCsv();
+        const ws = XLSX.utils.json_to_sheet(rows);
+        const wb = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(wb, ws, 'Directorio_100_Mas');
+        XLSX.writeFile(wb, `Directorio_Empresas_100_Mas_${todayIso()}.xlsx`);
+        showToast(`Excel exportado (${rows.length} registros).`);
+    };
+
+    window.exportDirectoryCsv = function () {
+        downloadCsvRows(buildDirectoryExportRows(), `Directorio_Empresas_100_Mas_${todayIso()}.csv`);
     };
 
     window.openAssignAssetForClient = function (clientId) {
