@@ -4074,16 +4074,24 @@
         if (assignedClient && statusVal === 'recibida') statusVal = 'assigned';
         if (!assignedClient && statusVal === 'assigned') statusVal = 'recibida';
 
+        const dateVal = document.getElementById('ast-date').value || todayIso();
+        const serialVal = document.getElementById('ast-serial').value.trim() || id;
+        const locationVal = document.getElementById('ast-location').value.trim()
+            || (assignedClient ? `Instalada en ${assignedClient}` : 'Almacén Central');
+
         const payload = {
             id,
             name: assignedClient || 'Equipo Snackeando',
-            type: 'vending_machine',
+            type: (prevAsset && prevAsset.type) || 'vending_machine',
             model: document.getElementById('ast-model').value.trim() || 'AMS LTC39',
-            serial_number: document.getElementById('ast-serial').value.trim(),
+            serial_number: serialVal,
             status: statusVal,
+            lease_start_date: (prevAsset && prevAsset.lease_start_date) || dateVal,
+            lease_months: (prevAsset && prevAsset.lease_months != null) ? prevAsset.lease_months : 48,
+            monthly_cost: (prevAsset && prevAsset.monthly_cost != null) ? prevAsset.monthly_cost : 0,
             assigned_client: assignedClient,
-            assignment_date: assignedClient ? (document.getElementById('ast-date').value || todayIso()) : null,
-            location: document.getElementById('ast-location').value.trim()
+            assignment_date: assignedClient ? dateVal : null,
+            location: locationVal
         };
 
         try {
