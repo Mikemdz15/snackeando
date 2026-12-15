@@ -26,7 +26,7 @@
         poderNotario: '[POR COMPLETAR]',
         rfc: '[POR COMPLETAR — RFC MERCADOTECNIA EN PUNTO]',
         domicilio: '[POR COMPLETAR — DOMICILIO FISCAL OPERADOR]',
-        telefono: '55 3333 2245',
+        telefono: '56 6693 9090',
         correo: 'ventas@snackeando.org',
         vigenciaMeses: 12,
         valorReposicionMaquina: '$145,000.00 MXN',

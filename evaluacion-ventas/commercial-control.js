@@ -3639,7 +3639,7 @@
                         <li><strong>Ahorro Comprobado:</strong> Productos líderes promedio <strong>-42% abajo de OXXO</strong> y <strong>-48% abajo de Auto Vend</strong>.</li>
                         <li><strong>Pantalla Digital Integrada:</strong> Snackeando proyecta pauta publicitaria y ofrece <strong>1 comunicado interno mensual</strong> sin costo para RH de la empresa contratante.</li>
                         <li><strong>Cero Carga Operativa:</strong> Telemetría en tiempo real y atención directa al colaborador vía QR en la máquina.</li>
-                        <li><strong>Contacto Ventas Oficial:</strong> <code>ventas@snackeando.org</code> · Tel/WA <code>55 3333 2245</code>.</li>
+                        <li><strong>Contacto Ventas Oficial:</strong> <code>ventas@snackeando.org</code> · Tel/WA <code>56 6693 9090</code>.</li>
                     </ul>
                 </div>
             </div>

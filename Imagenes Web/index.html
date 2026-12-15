@@ -1234,7 +1234,7 @@
                             <div class="text-[11px] sm:text-xs text-slate-400">¿Prefieres respuesta inmediata?</div>
                             <a href="#" onclick="openWhatsAppModal(event)" class="mt-1.5 inline-flex items-center gap-2 text-emerald-400 font-bold text-xs sm:text-sm hover:underline">
                                 <i data-lucide="message-circle" class="w-4 h-4"></i>
-                                <span>Chatear directamente por WhatsApp &rarr;</span>
+                                <span>Chatear por WhatsApp · 56 6693 9090 &rarr;</span>
                             </a>
                         </div>
                     </div>
@@ -1333,6 +1333,7 @@
 
                 <!-- Socials / Direct Link -->
                 <div class="flex items-center gap-4">
+                    <a href="tel:+525666939090" class="text-slate-300 hover:text-brand-orange font-semibold transition-colors">56 6693 9090</a>
                     <a href="#" onclick="openWhatsAppModal(event)" title="Chatear por WhatsApp" class="w-9 h-9 rounded-xl bg-slate-900 border border-slate-800 flex items-center justify-center text-emerald-400 hover:bg-slate-800 transition-colors">
                         <i data-lucide="message-circle" class="w-4 h-4"></i>
                     </a>
@@ -1555,7 +1556,7 @@
             document.getElementById('resGananciaNeta').textContent = '$' + (netProfit > 0 ? netProfit : 0).toLocaleString('es-MX', { minimumFractionDigits: 0, maximumFractionDigits: 0 }) + ' MXN';
         }
 
-        // Lead Form to Email (ventas@snackeando.org) & WhatsApp (+52 55 3333 2245)
+        // Lead Form to Email (ventas@snackeando.org) & WhatsApp (+52 56 6693 9090)
         function handleFormSubmit(e) {
             e.preventDefault();
             const leadType = document.querySelector('input[name="leadType"]:checked')?.value || 'Modelo Empresas ($0 Pesos - Sin Costo)';
@@ -1592,7 +1593,7 @@
             }
 
             setTimeout(() => {
-                window.open(`https://wa.me/525533332245?text=${msg}`, '_blank');
+                window.open(`https://wa.me/525666939090?text=${msg}`, '_blank');
             }, 600);
         }
 
@@ -1643,7 +1644,7 @@
 
             closeWhatsAppModal();
 
-            window.open(`https://wa.me/525533332245?text=${msg}`, '_blank');
+            window.open(`https://wa.me/525666939090?text=${msg}`, '_blank');
         }
 
         // Initial Calculation
