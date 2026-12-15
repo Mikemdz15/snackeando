@@ -663,19 +663,25 @@ body.theme-dark .p-badge-red { color: #fca5a5; }
 .p-heatmap-table td:first-child {
     text-align: left;
     font-weight: 600;
+    font-size: 0.72rem;
     color: var(--p-text);
     white-space: nowrap;
+}
+
+.p-heatmap-table th,
+.p-heatmap-table td {
+    padding: 6px 3px !important;
 }
 
 .p-hm-cell {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    min-width: 28px;
-    height: 24px;
+    min-width: 24px;
+    height: 22px;
     border-radius: 6px;
     font-weight: 800;
-    font-size: 0.74rem;
+    font-size: 0.7rem;
     cursor: pointer;
 }
 
@@ -844,11 +850,11 @@ body.pulso-shell-active .p-table-pager select {
     font-size: 0.75rem;
 }
 
-/* ---------- KANBAN BOARD ---------- */
+/* ---------- KANBAN BOARD (4 ETAPAS COMERCIALES) ---------- */
 .p-kanban {
     display: grid;
-    grid-template-columns: repeat(5, minmax(0, 1fr));
-    gap: 8px;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px;
     overflow-x: hidden;
     padding-bottom: 6px;
     align-items: start;
@@ -856,9 +862,53 @@ body.pulso-shell-active .p-table-pager select {
 
 @media (max-width: 1024px) {
     .p-kanban {
-        grid-template-columns: repeat(5, minmax(215px, 1fr));
+        grid-template-columns: repeat(4, minmax(230px, 1fr));
         overflow-x: auto;
     }
+}
+
+.p-closure-step {
+    border: 1px solid var(--p-border);
+    border-radius: 12px;
+    padding: 14px 16px;
+    margin-bottom: 12px;
+    background: var(--p-surface-2);
+}
+
+.p-closure-step.done {
+    border-color: rgba(16, 185, 129, 0.45);
+    background: rgba(16, 185, 129, 0.05);
+}
+
+.p-closure-step-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 10px;
+}
+
+.p-closure-step-title {
+    font-size: 0.88rem;
+    font-weight: 800;
+    color: var(--p-text);
+}
+
+.p-kanban-contract-pill {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px;
+    padding: 4px 6px;
+    border-radius: 7px;
+    background: rgba(79, 70, 229, 0.08);
+    border: 1px solid rgba(79, 70, 229, 0.25);
+    font-size: 0.65rem;
+    font-weight: 700;
+    color: var(--p-text-secondary);
+    margin-bottom: 5px;
+    flex-wrap: wrap;
 }
 
 .p-kanban-col {

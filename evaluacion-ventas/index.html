@@ -1115,7 +1115,7 @@
                             <span class="pulso-nav-left"><i data-lucide="mail" style="width:15px;height:15px;"></i><span>Kit Comercial &amp; Mail</span></span>
                         </button>
                         <button type="button" class="pulso-nav-item" data-pview="base-clientes" onclick="switchPulsoView('base-clientes')">
-                            <span class="pulso-nav-left"><i data-lucide="database" style="width:15px;height:15px;"></i><span>Base / Alta Clientes</span></span>
+                            <span class="pulso-nav-left"><i data-lucide="database" style="width:15px;height:15px;"></i><span>Base Maestra (Exportar)</span></span>
                             <span id="nav-pill-base-clientes" class="pulso-nav-pill">0</span>
                         </button>
                         <button type="button" class="pulso-nav-item" data-pview="directorio" onclick="switchPulsoView('directorio')">
@@ -2456,7 +2456,7 @@
                 </div>
                 <div class="grid-3" style="gap:10px; margin-bottom:10px;">
                     <div><label class="field-label">Municipio / Parque Ind.</label><input id="nc-municipality" type="text" placeholder="Ej. Lerma / Toluca 2000"></div>
-                    <div><label class="field-label">Ejecutivo Responsable</label><input id="nc-sales-rep" type="text" value="Eduardo"></div>
+                    <div><label class="field-label">Ejecutivo Responsable</label><select id="nc-sales-rep"></select></div>
                     <div><label class="field-label">Turnos</label>
                         <select id="nc-shifts">
                             <option value="">-- Por validar --</option>
@@ -2484,6 +2484,13 @@
                 </div>
             </form>
         </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- MODAL: CENTRO DE CIERRE, CONTRATO Y ACTIVACIÓN            -->
+    <!-- ========================================================= -->
+    <div id="modal-contract-closure" class="modal-backdrop hidden" onclick="if (event.target === this) closeContractClosureModal()">
+        <div class="modal-box" style="max-width: 880px; max-height: 92vh; overflow-y: auto;" id="contract-closure-body"></div>
     </div>
 
     <script>
@@ -4893,6 +4900,23 @@ create policy "Permitir acceso publico b2b_clients" on public.snackeando_b2b_cli
                 contract_term_months: parseInt(r.contract_term_months, 10) || 12,
                 contract_end_date: r.contract_end_date || '',
                 contract_signed: Boolean(r.contract_signed),
+                legal_rep_name: r.legal_rep_name || '',
+                legal_rep_role: r.legal_rep_role || '',
+                legal_acta_num: r.legal_acta_num || '',
+                legal_acta_date: r.legal_acta_date || '',
+                legal_notary_num: r.legal_notary_num || '',
+                legal_notary_city: r.legal_notary_city || '',
+                legal_poder_num: r.legal_poder_num || '',
+                legal_possession: r.legal_possession || 'Arrendatario autorizado',
+                legal_doc_possession: r.legal_doc_possession || '',
+                fiscal_regime: r.fiscal_regime || '',
+                surface_m2: r.surface_m2 || '1.5',
+                contract_vobo_approved: Boolean(r.contract_vobo_approved),
+                contract_vobo_by: r.contract_vobo_by || '',
+                contract_vobo_at: r.contract_vobo_at || '',
+                contract_generated_at: r.contract_generated_at || '',
+                contract_exception_approved: Boolean(r.contract_exception_approved),
+                contract_exception_by: r.contract_exception_by || '',
                 vault_docs: (r.vault_docs && typeof r.vault_docs === 'object') ? r.vault_docs : {},
                 screen_monthly_log: Array.isArray(r.screen_monthly_log) ? r.screen_monthly_log : [],
                 source_origin: r.source_origin || '',
@@ -6298,6 +6322,7 @@ Tel. / WhatsApp: 55 3333 2245 · Web: https://snackeando.org`;
                 .replace(/"/g, '&quot;');
         }
     </script>
+    <script src="./contract-engine.js"></script>
     <script src="./commercial-control.js"></script>
 </body>
 </html>
