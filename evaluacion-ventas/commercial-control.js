@@ -123,7 +123,8 @@
         { key: 'domicilio', label: 'Comprobante de Domicilio Planta', kycFlag: 'kyc_domicilio', required: true },
         { key: 'contrato', label: 'Contrato Comodato / Servicio Firmado', kycFlag: null, required: true },
         { key: 'acta_entrega', label: 'Acta de Entrega-Recepción de Equipo', kycFlag: null, required: false },
-        { key: 'fotos_sitio', label: 'Evidencia Fotográfica del Punto (110V / Sitio)', kycFlag: null, required: false }
+        { key: 'fotos_sitio', label: 'Evidencia Fotográfica del Punto (110V / Sitio)', kycFlag: null, required: false },
+        { key: 'poder_notarial', label: 'Poder Notarial del Rep. Legal (archivo adicional)', kycFlag: null, required: false }
     ];
 
     let activePulsoView = 'dashboard';
@@ -1685,7 +1686,7 @@
                         </div>
                         <div class="grid-2" style="gap:10px; margin-bottom:8px;">
                             <div>
-                                <label class="field-label">Teléfono / WhatsApp ${waHref ? `<a href="${waHref}" target="_blank" style="color:var(--p-emerald);margin-left:6px;">Abrir WA</a>` : ''}</label>
+                                <label class="field-label">Teléfono / WhatsApp ${waHref ? `<a href="${waHref}" target="_blank" style="color:var(--p-emerald);margin-left:6px;">Abrir WA</a>` : ''} <a href="#" onclick="event.preventDefault(); sendKycRequestWhatsApp('${c.id}')" style="color:var(--p-indigo);margin-left:6px;font-weight:700;" title="Enviar mensaje prediseñado solicitando documentación">· Pedir Docs</a></label>
                                 <input id="drw-contact-phone" type="text" value="${escapeHtml(c.contact_phone)}">
                             </div>
                             <div>
@@ -1726,6 +1727,8 @@
 
                 <div class="p-drawer-footer">
                     <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                        <button type="button" class="p-btn p-btn-xs p-btn-emerald" onclick="sendKycRequestWhatsApp('${c.id}')" title="Enviar solicitud de documentación por WhatsApp">WA Docs</button>
+                        <button type="button" class="p-btn p-btn-xs" onclick="copyKycRequestWhatsApp('${c.id}')" title="Copiar mensaje de solicitud de documentación">Copiar WA</button>
                         <button type="button" class="p-btn p-btn-xs" onclick="openShareKitMailModal('${c.id}')">Kit Mail</button>
                         <button type="button" class="p-btn p-btn-xs" onclick="openShareClientModal('${c.id}')">Liga</button>
                         <button type="button" class="p-btn p-btn-xs" onclick="closeLeadQuickDrawer(); openAccountDossier('${c.id}')">Expediente 4 Tabs</button>
@@ -2720,6 +2723,7 @@
                         </div>
                     </div>
                     <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                        <button type="button" class="p-btn p-btn-xs p-btn-emerald" onclick="sendKycRequestWhatsApp('${c.id}')" title="Enviar mensaje prediseñado solicitando documentación por WhatsApp">WA Docs</button>
                         <button type="button" class="p-btn p-btn-xs" onclick="openShareClientModal('${c.id}')">Liga Cliente</button>
                         <button type="button" class="p-btn p-btn-xs" onclick="openShareKitMailModal('${c.id}')">Kit por Mail</button>
                         <button type="button" class="p-btn p-btn-xs" onclick="downloadClientPdfFromPulso('${c.id}')">PDF Ficha</button>
@@ -2846,6 +2850,61 @@
                         </div>
                     </div>
                 </div>
+
+                ${(() => {
+                    const docsMap = c.vault_docs || {};
+                    const uploadedDocs = VAULT_DOC_TYPES
+                        .map(dt => ({ dt, fileObj: docsMap[dt.key] }))
+                        .filter(item => item.fileObj && item.fileObj.data_url);
+                    return `
+                        <div class="p-card" style="margin-top:16px;">
+                            <div class="p-section-head">
+                                <div>
+                                    <span class="p-section-title">Documentos del Expediente (${uploadedDocs.length})</span>
+                                    <div class="p-section-sub">Descarga directa de documentos cargados en la bóveda o envío de solicitud por WhatsApp.</div>
+                                </div>
+                                <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                                    <button type="button" class="p-btn p-btn-xs p-btn-emerald" onclick="sendKycRequestWhatsApp('${c.id}')">Solicitar Docs por WA</button>
+                                    <button type="button" class="p-btn p-btn-xs" onclick="copyKycRequestWhatsApp('${c.id}')">Copiar Mensaje WA</button>
+                                    <button type="button" class="p-btn p-btn-xs p-btn-primary" onclick="switchDossierTab('legal')">Subir / Gestionar en Bóveda</button>
+                                </div>
+                            </div>
+                            ${uploadedDocs.length ? `
+                                <div class="p-table-wrap">
+                                    <table class="p-table">
+                                        <thead>
+                                            <tr>
+                                                <th>Documento</th>
+                                                <th>Archivo</th>
+                                                <th>Fecha Carga</th>
+                                                <th>Acciones</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            ${uploadedDocs.map(({ dt, fileObj }) => `
+                                                <tr>
+                                                    <td><strong>${escapeHtml(dt.label)}</strong></td>
+                                                    <td>${escapeHtml(fileObj.name)}</td>
+                                                    <td>${formatShortDate(fileObj.uploaded_at)}</td>
+                                                    <td>
+                                                        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                                                            <button type="button" class="p-btn p-btn-xs" onclick="previewVaultDoc('${c.id}','${dt.key}')">Ver</button>
+                                                            <button type="button" class="p-btn p-btn-xs p-btn-primary" onclick="downloadVaultDoc('${c.id}','${dt.key}')">Descargar</button>
+                                                        </div>
+                                                    </td>
+                                                </tr>
+                                            `).join('')}
+                                        </tbody>
+                                    </table>
+                                </div>
+                            ` : `
+                                <div style="font-size:0.82rem; color:var(--p-muted); padding:10px 2px;">
+                                    Aún no hay archivos cargados en este expediente. Usa <strong>Solicitar Docs por WA</strong> para pedirlos al cliente o súbelos en la pestaña <strong>3. Bóveda Legal, KYC y Contrato</strong>.
+                                </div>
+                            `}
+                        </div>
+                    `;
+                })()}
             `;
         } else if (activeDossierTab === 'tecnico') {
             bodyHtml = `
@@ -2940,6 +2999,7 @@
                                     <input type="file" accept=".pdf,image/*" style="display:none;" onchange="handleVaultFileUpload('${c.id}','${dt.key}',this)">
                                 </label>
                                 ${fileObj ? `<button type="button" class="p-btn p-btn-xs" onclick="previewVaultDoc('${c.id}','${dt.key}')">Ver</button>` : ''}
+                                ${fileObj ? `<button type="button" class="p-btn p-btn-xs p-btn-emerald" onclick="downloadVaultDoc('${c.id}','${dt.key}')">Descargar</button>` : ''}
                                 ${fileObj ? `<button type="button" class="p-btn p-btn-xs p-btn-danger" onclick="removeVaultDoc('${c.id}','${dt.key}')">Quitar</button>` : ''}
                             </div>
                         </td>
@@ -2984,6 +3044,10 @@
                         <div>
                             <span class="p-section-title">Bóveda Documental del Cliente (PDF / Imágenes)</span>
                             <div class="p-section-sub">Fotos se comprimen automáticamente; PDFs hasta 1.5 MB directo en expediente.</div>
+                        </div>
+                        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                            <button type="button" class="p-btn p-btn-xs p-btn-emerald" onclick="sendKycRequestWhatsApp('${c.id}')">Solicitar Docs por WA</button>
+                            <button type="button" class="p-btn p-btn-xs" onclick="copyKycRequestWhatsApp('${c.id}')">Copiar WA</button>
                         </div>
                     </div>
                     <div class="p-table-wrap">
@@ -3841,6 +3905,21 @@
         document.getElementById('modal-doc-preview').classList.remove('hidden');
     };
 
+    window.downloadVaultDoc = function (clientId, docKey) {
+        const c = allB2bClients.find(x => x.id === clientId);
+        const doc = c && c.vault_docs && c.vault_docs[docKey];
+        if (!doc || !doc.data_url) {
+            return alert('Este documento aún no tiene un archivo cargado para descargar.');
+        }
+        const a = document.createElement('a');
+        a.href = doc.data_url;
+        a.download = doc.name || `${docKey}.pdf`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        showToast(`Descargando ${a.download}...`);
+    };
+
     window.closeDocPreviewModal = function () {
         document.getElementById('modal-doc-preview').classList.add('hidden');
         document.getElementById('doc-preview-body').innerHTML = '';
@@ -4349,20 +4428,28 @@
     window.sendKycRequestWhatsApp = async function (clientId) {
         const c = allB2bClients.find(x => x.id === clientId);
         if (!c || !window.SnackeandoContractEngine) return;
-        const msg = window.SnackeandoContractEngine.buildKycRequestWhatsAppText(c);
-        const digits = String(c.contact_phone || '').replace(/\D/g, '');
+        const liveContactName = (activeDrawerClientId === clientId && document.getElementById('drw-contact-name')?.value?.trim())
+            || (activeDossierId === clientId && document.getElementById('dos-contact-name')?.value?.trim())
+            || c.contact_name;
+        const livePhone = (activeDrawerClientId === clientId && document.getElementById('drw-contact-phone')?.value?.trim())
+            || (activeDossierId === clientId && document.getElementById('dos-contact-phone')?.value?.trim())
+            || c.contact_phone;
+        const msg = window.SnackeandoContractEngine.buildKycRequestWhatsAppText({ ...c, contact_name: liveContactName });
+        const digits = String(livePhone || '').replace(/\D/g, '');
         if (!digits) {
-            await navigator.clipboard.writeText(msg);
-            return showToast('Sin teléfono guardado: mensaje KYC copiado al portapapeles.');
+            try { await navigator.clipboard.writeText(msg); } catch (_) { }
+            window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank', 'noopener,noreferrer');
+            showToast('Sin teléfono guardado: abriendo WhatsApp para elegir contacto (mensaje también copiado).');
+        } else {
+            const waNum = digits.length === 10 ? `52${digits}` : digits;
+            window.open(`https://wa.me/${waNum}?text=${encodeURIComponent(msg)}`, '_blank', 'noopener,noreferrer');
         }
-        const waNum = digits.length === 10 ? `52${digits}` : digits;
-        window.open(`https://wa.me/${waNum}?text=${encodeURIComponent(msg)}`, '_blank', 'noopener,noreferrer');
         const updated = normalizeClientRecord({
             ...c,
             updated_at: new Date().toISOString(),
             contract_status: c.contract_signed ? c.contract_status : 'Documentación solicitada por WA'
         });
-        addActivityEntry(updated, 'WhatsApp', 'Solicitud de documentación KYC enviada por WhatsApp para elaboración de contrato.');
+        addActivityEntry(updated, 'WhatsApp', 'Solicitud de documentación enviada por WhatsApp para elaboración de contrato.');
         try {
             await persistClientRecord(updated);
             window.refreshPulsoIfReady();
@@ -4372,8 +4459,11 @@
     window.copyKycRequestWhatsApp = function (clientId) {
         const c = allB2bClients.find(x => x.id === clientId);
         if (!c || !window.SnackeandoContractEngine) return;
-        const msg = window.SnackeandoContractEngine.buildKycRequestWhatsAppText(c);
-        navigator.clipboard.writeText(msg).then(() => showToast('Texto WhatsApp para pedir KYC copiado.'));
+        const liveContactName = (activeDrawerClientId === clientId && document.getElementById('drw-contact-name')?.value?.trim())
+            || (activeDossierId === clientId && document.getElementById('dos-contact-name')?.value?.trim())
+            || c.contact_name;
+        const msg = window.SnackeandoContractEngine.buildKycRequestWhatsAppText({ ...c, contact_name: liveContactName });
+        navigator.clipboard.writeText(msg).then(() => showToast('Mensaje WhatsApp de solicitud de documentación copiado.'));
     };
 
     window.saveClosureLegalFields = async function (clientId) {

@@ -122,19 +122,20 @@
     function buildKycRequestWhatsAppText(c) {
         const contact = (c && c.contact_name) ? c.contact_name.trim() : 'equipo';
         const company = (c && c.company_name) ? c.company_name.trim() : 'su empresa';
-        const machCount = Math.max(1, parseInt((c && c.planned_machines) || 1, 10) || 1);
         return [
-            `Hola ${contact}, qué gusto saludarte de *Snackeando* 👋.`,
+            `Hola ${contact}, buen día. Te saluda el equipo de *Snackeando*.`,
             ``,
-            `Para elaborar el *Contrato de Uso de Espacio y Suministro Renta Cero ($0 MXN)* para *${company}* (${machCount} máquina(s) con subsidio de precios por publicidad digital), ¿nos ayudas compartiendo los siguientes documentos legales/fiscales?`,
+            `Para poder elaborar y formalizar nuestro contrato de instalación para *${company}*, ¿nos podrías apoyar compartiéndonos la siguiente documentación?`,
             ``,
-            `1️⃣ *Constancia de Situación Fiscal (CSF)* actualizada`,
-            `2️⃣ *Acta Constitutiva* (carátula e inscripción)`,
-            `3️⃣ *Poder Notarial* del Representante Legal que firmará (si no viene en el acta)`,
-            `4️⃣ *INE o Pasaporte* vigente del Representante Legal`,
-            `5️⃣ *Comprobante de domicilio* de la planta / punto de instalación (recibo CFE/agua o carátula de contrato)`,
+            `1. *Constancia de Situación Fiscal (CSF)* actualizada`,
+            `2. *Acta Constitutiva* (carátula y datos de inscripción)`,
+            `3. *Poder Notarial* del Representante Legal que firmará (en caso de no venir en el Acta)`,
+            `4. *Identificación oficial vigente (INE o Pasaporte)* del Representante Legal`,
+            `5. *Comprobante de domicilio* del punto de instalación (recibo de luz, agua o carátula de contrato)`,
             ``,
-            `En cuanto nos los envíes por este medio o a *ventas@snackeando.org*, generamos el documento definitivo para su revisión y firma. ¡Muchas gracias!`
+            `Puedes enviárnoslos directamente por este WhatsApp o al correo *ventas@snackeando.org*.`,
+            ``,
+            `En cuanto los recibamos, preparamos el documento para tu revisión y firma. ¡Muchas gracias!`
         ].join('\n');
     }
 
