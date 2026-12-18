@@ -120,8 +120,8 @@
     }
 
     function buildKycRequestWhatsAppText(c) {
-        const contact = (c && c.contact_name) ? c.contact_name.trim() : 'equipo';
-        const company = (c && c.company_name) ? c.company_name.trim() : 'su empresa';
+        const contact = ((c && c.contact_name) ? c.contact_name : 'equipo').replace(/\*/g, '').trim() || 'equipo';
+        const company = ((c && c.company_name) ? c.company_name : 'su empresa').replace(/\*/g, '').trim() || 'su empresa';
         return [
             `Hola ${contact}, buen día. Te saluda el equipo de *Snackeando*.`,
             ``,
@@ -133,7 +133,7 @@
             `4. *Identificación oficial vigente (INE o Pasaporte)* del Representante Legal`,
             `5. *Comprobante de domicilio* del punto de instalación (recibo de luz, agua o carátula de contrato)`,
             ``,
-            `Puedes enviárnoslos directamente por este WhatsApp o al correo *ventas@snackeando.org*.`,
+            `Puedes enviárnoslos directamente por este WhatsApp o al correo ventas@snackeando.org`,
             ``,
             `En cuanto los recibamos, preparamos el documento para tu revisión y firma. ¡Muchas gracias!`
         ].join('\n');
